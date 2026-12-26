@@ -1,0 +1,121 @@
+/* Plank & Pin. One stylesheet for all pages: start page, one page per build, the pieces page. */
+@font-face{font-family:Unbounded;src:url(../fonts/unbounded.woff2) format('woff2');font-weight:200 900;font-display:swap}
+@font-face{font-family:Onest;src:url(../fonts/onest.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#fff;--ink:#17181b;--soft:#5a5e66;--line:#dcdde0;--tile:#f1f1ee;--warn:#b3121c;--field:#19a7b5;--fink:#04262b}
+@media(prefers-color-scheme:dark){:root{--bg:#17181b;--ink:#f3f3f0;--soft:#b1b5bc;--line:#383a40;--tile:#232529;--warn:#ff8b8f}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Onest,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Onest,system-ui,sans-serif;font-weight:800;line-height:1.08;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(28px,5vw,44px)}h3{font-size:20px}p{margin:0;max-width:62ch}a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+.band{padding:clamp(44px,7vw,88px) max(5vw,18px)}.in{max-width:1180px;margin:auto}.alt{background:var(--tile)}
+.sub{color:var(--soft);font-size:17px;margin-top:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:26px;font-weight:700;background:var(--fink,var(--ink));color:#fff;white-space:nowrap;text-decoration:none}
+.btn:hover{filter:brightness(1.35)}.btn:active{transform:translateY(1px)}
+.btn.line{background:none;color:inherit;box-shadow:inset 0 0 0 2.5px currentColor}.btn.line:hover{background:#8882;filter:none}
+.btn[aria-pressed=true],.btn[aria-pressed=true]:hover{background:var(--ink);color:var(--bg);box-shadow:none}
+.cols{display:grid;gap:34px 48px;margin-top:34px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}.cols h3{margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ----- top line, on every page ----- */
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.top a{color:inherit;font-weight:700;text-decoration:none;min-height:44px;display:flex;align-items:center;white-space:nowrap}.top a:hover{text-decoration:underline}
+.top .brand{font:800 17px/1 Unbounded,sans-serif;letter-spacing:-.02em}.top nav{display:flex;gap:18px}
+
+/* ----- start page ----- */
+.hero{padding-top:14px;padding-bottom:30px}.hero .top{margin-bottom:clamp(30px,7vw,72px)}
+.hero h1{font-size:clamp(38px,9.4vw,92px);max-width:13em}
+.lead{font-size:clamp(17px,2.1vw,21px);font-weight:500;margin-top:18px;max-width:46ch}
+/* the level switch is a wooden strip: the chosen level gets the pin */
+.chips{display:flex;margin-top:28px;height:56px;border-radius:28px;padding:0 4px;max-width:540px;color:#3b2409;background:linear-gradient(#efcb97,#dfb277);box-shadow:0 3px 0 #a97c43,0 9px 16px #0002}
+.chips button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 4px;font-weight:700;border-radius:28px;white-space:nowrap}.chips span{font-weight:500;margin-left:-2px}
+.chips i{flex:none;width:19px;height:19px;border-radius:50%;background:#7a5127;box-shadow:inset 0 3px 3px #3e2509}
+.chips [aria-pressed=true] i{background:#4c5157;box-shadow:0 0 0 1px #33363b,inset 0 0 0 4.5px #8d939b}.chips button:focus-visible{outline-offset:-5px}
+@media(max-width:400px){.chips{font-size:14.5px;padding:0 2px}.chips button{gap:4px;padding:0 2px}.chips i{width:15px;height:15px}}
+.walls{padding-top:6px}.lv+.lv{margin-top:46px}.lv h2{font-size:clamp(24px,3.6vw,32px)}.lv>p{color:var(--soft);margin:6px 0 16px}
+.wall{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{position:relative;display:block;text-decoration:none;border-radius:18px;padding:6px 14px 14px;background:var(--c);color:var(--k);line-height:1.3;font-size:14.5px;font-weight:500}
+.card img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;display:block;transition:transform .25s}.card:hover img{transform:scale(1.05)}
+.card b{display:block;font:800 17px/1.15 Unbounded,sans-serif;letter-spacing:-.02em;margin:4px 0 5px;text-wrap:balance}
+/* the yellow gear: built by hand with real pieces, and it works */
+.seal{position:absolute;top:-12px;right:-7px;z-index:1;width:56px;font-style:normal;transform:rotate(8deg);pointer-events:none}.seal svg{width:56px;height:56px;display:block;filter:drop-shadow(0 2px 2px #0004)}
+.card .seal b{position:relative;width:fit-content;margin:-13px 0 0 50%;transform:translateX(-50%);font-size:10.5px;line-height:1;letter-spacing:0;white-space:nowrap;background:#17181b;color:#ffbb1b;border-radius:5px;padding:4px 6px}
+#say #tested{display:flex;align-items:center;gap:12px;margin-top:14px;font-weight:700}#tested svg{flex:none;width:56px;height:56px}.building #say #tested{display:none}
+.card .kit{display:block;width:fit-content;margin-top:8px;font-style:normal;font-size:12.5px;font-weight:700;border-radius:8px;padding:2px 8px;box-shadow:inset 0 0 0 1.5px currentColor}
+.card .miss{display:block;width:fit-content;margin-top:7px;font-style:normal;font-size:13px;font-weight:700;background:#fff;color:#b3121c;border-radius:8px;padding:2px 8px}
+@media(min-width:640px){.wall{grid-template-columns:repeat(3,1fr);gap:14px}.card{padding:10px 18px 18px;font-size:15px}.card b{font-size:19px}.seal,.seal svg{width:68px}.seal svg{height:68px}.card .seal b{font-size:12px}}
+@media(min-width:1000px){.wall{grid-template-columns:repeat(4,1fr)}}
+
+/* ----- the stage of a build ----- */
+#stage{position:relative;background:var(--field);color:var(--fink);min-height:600px;min-height:min(92svh,860px);display:grid;grid-template:auto auto minmax(250px,1fr) auto/minmax(0,1fr);overflow:hidden;isolation:isolate}
+#gl{position:absolute;inset:0;width:100%;height:100%;z-index:-1;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .35s}#gl:active{cursor:grabbing}#stage.live #gl{opacity:1}
+#stage .top{padding:14px max(5vw,18px) 0;pointer-events:none}#stage .top>*{pointer-events:auto}
+#say{padding:10px max(5vw,18px) 0;pointer-events:none;max-width:660px}
+#say h1{font-size:clamp(36px,8.6vw,76px)}.building #say h1{font-size:clamp(25px,5.4vw,46px)}
+#say p{margin-top:10px;font-size:17px;font-weight:500;max-width:40ch}.building #say p{max-width:46ch;font-size:16px;line-height:1.45}
+#room{position:relative;pointer-events:none}
+#poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:-1;transition:opacity .35s}#stage.live #poster,#stage.building #poster{opacity:0;visibility:hidden}
+#hint{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:var(--fink);color:#fff;border-radius:16px;padding:5px 14px;font-size:14px;font-weight:700;white-space:nowrap}
+#stage .top{grid-row:1}#say{grid-row:2}#room{grid-row:3}#deck{grid-row:4}
+#deck{padding:0 max(5vw,18px) 22px;display:grid;gap:12px;align-content:end}
+#facts{font-weight:700;font-size:15px}
+#moving{display:flex;align-items:center;gap:14px;flex:1 1 210px;max-width:400px;font-weight:700}#moving label{flex:none}
+#moving button{width:52px;height:52px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 2.5px currentColor;display:grid;place-items:center}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;color:inherit;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:currentColor}input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:currentColor}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-11.5px;border-radius:50%;background:#fff;border:7px solid var(--fink)}input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:7px solid var(--fink)}
+#walk{flex-wrap:nowrap;max-width:440px}#next{flex:1 1 auto}
+#scrub{display:flex;align-items:center;gap:16px;max-width:440px}#scrub .btn{flex:none}
+/* progress: a strip whose holes take a pin for each finished step */
+#plank{display:flex;justify-content:space-between;width:min(100%,440px);height:48px;border-radius:24px;padding:0 2px;background:linear-gradient(#efcb97,#dfb277);box-shadow:0 3px 0 #a97c43,0 9px 16px #0003}
+#plank button{flex:1 1 44px;max-width:52px;height:48px;display:grid;place-items:center;border-radius:24px}
+#plank i{width:21px;height:21px;border-radius:50%;background:#7a5127;box-shadow:inset 0 3px 3px #3e2509}
+#plank .in-hole{background:#4c5157;box-shadow:0 0 0 1px #33363b,inset 0 0 0 5px #767c84}#plank [aria-current=step] i{outline:3px solid #fff;outline-offset:2px}
+#need{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(5vw,18px));padding-inline:max(5vw,18px)}#need::-webkit-scrollbar{display:none}
+.pc{flex:none;display:flex;align-items:center;gap:4px;background:#fffffff2;color:#17181b;border-radius:14px;padding:3px 13px 3px 5px;font-size:14px;font-weight:500;line-height:1.2}.pc img{width:50px;height:50px;display:block}.pc b{font-size:18px;font-weight:700;margin-right:4px}
+@media(min-width:900px){#stage{min-height:min(88svh,820px);grid-template-rows:auto auto minmax(16px,1fr) auto}#room{position:absolute;inset:64px 2vw 24px 42vw}#say{max-width:41vw}#say h1{font-size:clamp(36px,5vw,72px)}.building #say h1{font-size:clamp(28px,3.4vw,46px)}#deck{max-width:41vw;gap:16px;padding-bottom:34px}#need{flex-wrap:wrap;overflow:visible;margin:0;padding:0}}
+
+/* ----- pieces, steps and more builds, below the stage ----- */
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:26px 10px;margin-top:34px}
+.tray div{text-align:center;font-size:15px;line-height:1.3}.tray small,.kit small{display:block;font-size:13px;color:var(--soft)}.tray img{width:104px;height:104px;display:block;margin:auto}.tray b{font:800 22px/1 Unbounded,sans-serif;display:block;margin:2px 0 5px}
+.steps{list-style:none;margin:34px 0 0;padding:0;display:grid;gap:36px 18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.steps button{display:block;width:100%;background:var(--c);border-radius:18px;overflow:hidden}.steps img{width:100%;height:auto;aspect-ratio:4/3;display:block;transition:transform .25s}.steps button:hover img{transform:scale(1.04)}
+.steps h3{display:flex;gap:10px;align-items:center;margin:14px 0 6px;font-size:19px}
+.steps h3 i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:15px}
+.steps .pcs{color:var(--soft);font-size:14.5px;margin-top:6px}
+#how .row{margin-top:34px}
+#more .wall{margin-top:26px}#more p{margin-top:22px}#more .btn{color:var(--ink)}
+
+/* ----- the pieces page ----- */
+#can{position:sticky;top:0;z-index:2;background:var(--tile);padding:12px 0}#can p{font-weight:700;margin-bottom:10px}
+#can ul{list-style:none;margin:0;padding:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}#can ul::-webkit-scrollbar{display:none}
+#can li{flex:none}#can a{display:block;text-decoration:none;border-radius:14px;padding:9px 14px;min-height:58px;background:var(--c);color:var(--k);font-size:14px;line-height:1.3;white-space:nowrap}#can b{display:block;font-size:16px}
+#can a.no{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}#can a.no span{color:var(--warn)}
+#kits{margin-top:8px}#kits details{border-bottom:1px solid var(--line)}
+#kits summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:64px;font:800 19px/1.2 Unbounded,sans-serif;letter-spacing:-.02em}#kits summary::-webkit-details-marker{display:none}
+#kits summary::before{content:'';width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 5px currentColor;flex:none}#kits [open] summary::before{background:currentColor}
+#kits summary span{font:400 15px/1.3 Onest,sans-serif;letter-spacing:0;color:var(--soft);margin-left:auto;white-space:nowrap}
+.kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:2px 28px;padding-bottom:22px}
+.kit div{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:5px 0;line-height:1.3}.kit div:last-child{border:0}
+.kit img{width:64px;height:64px;display:block}.kit b{font-weight:500}.kit span{display:flex;align-items:center}
+.kit span button{width:44px;height:44px;border-radius:50%;font-size:24px;line-height:1;font-weight:500}.kit span button:hover{background:var(--line)}
+.kit output{min-width:30px;text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}.kit .less output{color:var(--warn)}
+#mybox{margin-top:26px;flex-wrap:wrap}#sets .cols p{line-height:1.9}#pitch{width:100%;height:auto;display:block;margin-top:34px}
+
+footer{background:#17181b;color:#e9e9e6;padding:34px max(5vw,18px) 40px;font-size:15px}footer p{max-width:none}footer p+p{margin-top:10px}footer a{display:inline-block;margin-right:18px;padding:6px 0}.langs b{margin-right:18px;color:#fff}.langs{margin-top:14px!important;padding-top:14px;border-top:1px solid #fff2}#themes .cols p{line-height:1.9}h1,h2,h3,.card b{overflow-wrap:break-word}html:not([lang=en]) :is(h1,h2,h3,.card b){hyphens:auto}
+
+/* ----- on paper: title, picture, pieces and steps ----- */
+@media print{
+  *,*::before,*::after{transition:none!important}
+  body{background:#fff;color:#000}.band{padding:5mm 0}.alt{background:none}
+  #gl,#deck,#hint,.top nav,#more,#how .row,.sub,footer p+p,.chips{display:none!important}
+  #stage{display:block;min-height:0;background:none!important;color:#000;overflow:visible}#stage .top,#say{padding:0;max-width:none}
+  #room{position:static!important;height:62mm}#poster{position:static;display:block;width:auto;height:100%;opacity:1!important;visibility:visible!important}
+  .tray{grid-template-columns:repeat(7,1fr);gap:3mm;margin-top:4mm}.tray img{width:16mm;height:16mm}.tray b{font-size:13pt}
+  .steps{grid-template-columns:repeat(3,1fr);gap:5mm;margin-top:4mm}.steps li{break-inside:avoid}.steps button{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  h2{font-size:16pt;break-after:avoid}footer{background:none;color:#000;padding:4mm 0;font-size:8pt}
+}
