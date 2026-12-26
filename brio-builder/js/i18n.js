@@ -10,7 +10,7 @@
   const LANGS = {
     de: {
       name: 'Deutsch', lang: 'de', og: 'de_DE',
-      title: 'BRIO Builder Ideen und Bauanleitungen: kostenlos, Schritt für Schritt | Plank & Pin',
+      title: 'BRIO Builder Ideen und Bauanleitungen: kostenlos, Schritt für Schritt | Boltwood',
       desc: 'Kostenlose BRIO Builder Anleitungen in 3D: Kran, Radlader, Motorrad, Autos, Tiere und Maschinen zum Nachbauen. Jedes Modell drehen, in Bewegung sehen und Schritt für Schritt bauen.',
       h1: 'Bauideen für BRIO Builder',
       lead: 'Kostenlose Bauanleitungen in 3D für das große Kindergartenset. Jedes Modell drehen, in Bewegung sehen und Schritt für Schritt nachbauen.',
@@ -34,7 +34,7 @@
     },
     sv: {
       name: 'Svenska', lang: 'sv', og: 'sv_SE',
-      title: 'BRIO Builder idéer, ritningar och instruktioner: gratis, steg för steg | Plank & Pin',
+      title: 'BRIO Builder idéer, ritningar och instruktioner: gratis, steg för steg | Boltwood',
       desc: 'Gratis BRIO Builder ritningar i 3D: lyftkran, hjullastare, motorcykel, bilar, djur och maskiner att bygga. Vrid varje modell, se den röra sig och bygg steg för steg.',
       h1: 'Byggidéer för BRIO Builder',
       lead: 'Gratis bygginstruktioner i 3D för den stora byggsatsen. Vrid varje modell, se den röra sig och bygg steg för steg.',
@@ -58,7 +58,7 @@
     },
     fi: {
       name: 'Suomi', lang: 'fi', og: 'fi_FI',
-      title: 'BRIO Builder ohjeet ja ideat: ilmaiset rakennusohjeet vaihe vaiheelta | Plank & Pin',
+      title: 'BRIO Builder ohjeet ja ideat: ilmaiset rakennusohjeet vaihe vaiheelta | Boltwood',
       desc: 'Ilmaiset BRIO Builder ohjeet 3D:nä: nosturi, pyöräkuormaaja, moottoripyörä, autoja, eläimiä ja koneita rakennussetistä. Käännä mallia, katso sen liikkuvan ja rakenna vaihe vaiheelta.',
       h1: 'BRIO Builder: ideat ja ohjeet',
       lead: 'Ilmaiset 3D-rakennusohjeet isolle rakennussetille. Käännä mallia, katso sen liikkuvan ja rakenna vaihe vaiheelta.',
@@ -82,7 +82,7 @@
     },
     da: {
       name: 'Dansk', lang: 'da', og: 'da_DK',
-      title: 'BRIO Builder idéer og byggevejledninger: gratis, trin for trin | Plank & Pin',
+      title: 'BRIO Builder idéer og byggevejledninger: gratis, trin for trin | Boltwood',
       desc: 'Gratis BRIO Builder vejledninger i 3D: kran, gummiged, motorcykel, biler, dyr og maskiner til byggesættet. Drej hver model, se den bevæge sig, og byg trin for trin.',
       h1: 'Byggeidéer til BRIO Builder',
       lead: 'Gratis byggevejledninger i 3D til det store byggesæt. Drej hver model, se den bevæge sig, og byg trin for trin.',
@@ -106,7 +106,7 @@
     },
     no: {
       name: 'Norsk', lang: 'nb', og: 'nb_NO',
-      title: 'BRIO Builder ideer og byggeoppskrifter: gratis, steg for steg | Plank & Pin',
+      title: 'BRIO Builder ideer og byggeoppskrifter: gratis, steg for steg | Boltwood',
       desc: 'Gratis BRIO Builder oppskrifter i 3D: heisekran, hjullaster, motorsykkel, biler, dyr og maskiner til byggesettet. Snu hver modell, se den bevege seg og bygg steg for steg.',
       h1: 'Byggeideer til BRIO Builder',
       lead: 'Gratis bruksanvisninger i 3D til det store byggesettet. Snu hver modell, se den bevege seg og bygg steg for steg.',
@@ -130,7 +130,7 @@
     },
     nl: {
       name: 'Nederlands', lang: 'nl', og: 'nl_NL',
-      title: 'BRIO Builder voorbeelden en bouwtekeningen: gratis, stap voor stap | Plank & Pin',
+      title: 'BRIO Builder voorbeelden en bouwtekeningen: gratis, stap voor stap | Boltwood',
       desc: 'Gratis BRIO Builder voorbeelden in 3D: hijskraan, shovel, motor, auto’s, dieren en machines om na te bouwen. Draai elk model, zie het bewegen en bouw het stap voor stap.',
       h1: 'Bouwideeën voor BRIO Builder',
       lead: 'Gratis bouwinstructies in 3D voor de grote Creative Set. Draai elk model, zie het bewegen en bouw het stap voor stap na.',
@@ -154,7 +154,7 @@
     },
     fr: {
       name: 'Français', lang: 'fr', og: 'fr_FR',
-      title: 'Idées et notices BRIO Builder : modèles gratuits, étape par étape | Plank & Pin',
+      title: 'Idées et notices BRIO Builder : modèles gratuits, étape par étape | Boltwood',
       desc: 'Notices BRIO Builder gratuites en 3D : grue, chargeuse, moto, voitures, animaux et machines à construire. Faites tourner chaque modèle, regardez-le bouger et construisez-le étape par étape.',
       h1: 'Idées de construction pour BRIO Builder',
       lead: 'Des notices de montage gratuites en 3D pour le grand coffret créatif. Faites tourner chaque modèle, regardez-le bouger et construisez-le étape par étape.',
@@ -178,7 +178,7 @@
     },
     ja: {
       name: '日本語', lang: 'ja', og: 'ja_JP',
-      title: 'ブリオ ビルダーの作り方と作品例：無料の3D説明書 | Plank & Pin',
+      title: 'ブリオ ビルダーの作り方と作品例：無料の3D説明書 | Boltwood',
       desc: 'ブリオ ビルダーの作品例と作り方を無料で紹介。クレーン、ホイールローダー、バイク、車、動物、歯車マシンなど。3Dでモデルを回して動きを確かめ、手順どおりに組み立てられます。',
       h1: 'ブリオ ビルダー 作品例と作り方',
       lead: 'クリエイティブセットで作れる作品を、無料の3D説明書で紹介します。モデルを回して動きを確かめ、1ステップずつ組み立てられます。',

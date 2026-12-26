@@ -3,7 +3,7 @@
 (function (root) {
   const node = typeof module !== 'undefined', KIT = node ? require('./parts.js') : root.KIT, IDEAS = node ? require('./more.js') : root.IDEAS, I18N = node ? require('./i18n.js') : root.I18N;
   const { PARTS, COLORS, GEAR_HOLES, KITS } = KIT, BUILDS = IDEAS.BUILDS, ORDER = Object.keys(PARTS);
-  const SET = 'BRIO Builder Creative Set', SET_NO = '34606', SITE = 'Plank & Pin';
+  const SET = 'BRIO Builder Creative Set', SET_NO = '34606', SITE = 'Boltwood';
   const LEVELS = [['easy', 'Easy', 'Few pieces, quick to build.'], ['medium', 'Medium', 'More pieces and a few more steps.'], ['hard', 'Hard', 'Many pieces and many moving parts.']];
   const count = list => list.reduce((c, p) => (c[p.t] = (c[p.t] || 0) + 1, c), {});
   const many = (n, s) => n === 1 ? s : /box$|ch$/.test(s) ? s + 'es' : s.includes(',') ? s.replace(',', 's,') : s + 's';
@@ -20,8 +20,10 @@
 
   /* ---------- words of the start page: English here, the other languages in i18n.js ---------- */
   const BRIO_URL = 'https://www.ravensburger.us/en-US/brio/discover/brio-builder/brio-builder-instructions';
-  /* Builds that Tomer has put together with real pieces and that work: they carry the yellow gear. Add an id only when he says so. */
+  /* Builds that Tomer has put together with real pieces and that work: their tile carries the gold band. Add an id only when he says so. */
   const TESTED = ['submarine', 'snail', 'sailcar', 'train'];
+  /* The band is gold. On a tile whose own colour is close to that gold it turns dark, so it still stands out. */
+  const GOLD = [255, 187, 27], likeGold = hex => { const h = hex.replace('#', ''), f = h.length === 3 ? h.replace(/./g, '$&$&') : h; return Math.hypot(...GOLD.map((g, n) => g - parseInt(f.slice(n * 2, n * 2 + 2), 16))) < 70; };
   const SEAL = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M92.3 45.6L98.9 47.1L98.9 52.9L92.3 54.4L91.2 60.3L97.0 64.0L95.0 69.5L88.2 68.6L85.2 73.8L89.3 79.2L85.6 83.7L79.5 80.6L75.0 84.4L77.0 90.9L71.9 93.8L67.3 88.8L61.7 90.9L61.4 97.7L55.6 98.7L53.0 92.4L47.0 92.4L44.4 98.7L38.6 97.7L38.3 90.9L32.7 88.8L28.1 93.8L23.0 90.9L25.0 84.4L20.5 80.6L14.4 83.7L10.7 79.2L14.8 73.8L11.8 68.6L5.0 69.5L3.0 64.0L8.8 60.3L7.7 54.4L1.1 52.9L1.1 47.1L7.7 45.6L8.8 39.7L3.0 36.0L5.0 30.5L11.8 31.4L14.8 26.2L10.7 20.8L14.4 16.3L20.5 19.4L25.0 15.6L23.0 9.1L28.1 6.2L32.7 11.2L38.3 9.1L38.6 2.3L44.4 1.3L47.0 7.6L53.0 7.6L55.6 1.3L61.4 2.3L61.7 9.1L67.3 11.2L71.9 6.2L77.0 9.1L75.0 15.6L79.5 19.4L85.6 16.3L89.3 20.8L85.2 26.2L88.2 31.4L95.0 30.5L97.0 36.0L91.2 39.7Z" fill="#ffbb1b"/><circle cx="50" cy="50" r="32" fill="#17181b"/><path d="M34 51l11.5 11.5L67 40" fill="none" stroke="#ffbb1b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const THEMES = [['racecar', 'motorbike', 'gokart', 'clockwork', 'sailcar', 'crawler', 'skateboard', 'highwheeler', 'rover', 'train', 'tractor', 'firetruck', 'plane', 'helicopter', 'rocket', 'submarine', 'cablecar', 'garbagetruck', 'binlorry', 'steamer', 'ship'], ['crane', 'excavator', 'digger', 'wheelbarrow', 'forklift', 'swingbridge'], ['snail', 'owl', 'rabbit', 'dino', 'trex'], ['robot', 'gears', 'flower', 'cuckoo', 'smiths', 'scale', 'grabber', 'cooker', 'stethoscope', 'fishingrod']];
   const EN = {
@@ -56,8 +58,8 @@
   const img = (src, alt, w, h, x) => `<img src="${up()}img/${src}.webp" alt="${esc(alt)}" width="${w}" height="${h}" ${x || 'loading="lazy" decoding="async"'}>`;
   const pic = k => img('piece-' + k, '', 208, 208).replace('<img ', PARTS[k].ps ? `<img style="transform:scale(${PARTS[k].ps})" ` : '<img ');
   const size = k => PARTS[k].sz ? `<small>${PARTS[k].sz}</small>` : '';
-  const top = () => { const S = str(); return `<header class="top"><a class="brand" data-home href="${href('home')}">Plank &amp; Pin</a><nav><a data-home href="${href('home')}">${esc(S.nav[0])}</a><a href="${href('pieces')}">${esc(S.nav[1])}</a></nav></header>`; };
-  const card = (b, i, L, now) => { const S = str(), nm = nameOf(b); return `<a class="card" href="${href(b.id)}"${lang ? ' hreflang="en"' : ''} data-b="${b.id}" style="--c:${b.field};--k:${b.ink}">${img('brio-builder-' + b.id, S.alt.replace('{name}', nm), 880, 660, now === true ? 'decoding="async"' : '')}<b>${esc(nm)}</b><span>${esc(S.pcs.replace('{n}', b.total))}${lang ? '' : ', ' + esc(b.does)}</span><em class="kit">${esc((S.kit || EN.kit)[b.kits[0]])}</em>${TESTED.includes(b.id) ? `<i class="seal">${SEAL}<b>${esc(S.tested)}</b></i>` : ''}</a>`; };
+  const top = () => { const S = str(); return `<header class="top"><a class="brand" data-home href="${href('home')}">${esc(SITE)}</a><nav><a data-home href="${href('home')}">${esc(S.nav[0])}</a><a href="${href('pieces')}">${esc(S.nav[1])}</a></nav></header>`; };
+  const card = (b, i, L, now) => { const S = str(), nm = nameOf(b); return `<a class="card" href="${href(b.id)}"${lang ? ' hreflang="en"' : ''} data-b="${b.id}" style="--c:${b.field};--k:${b.ink}">${TESTED.includes(b.id) ? `<i class="seal${likeGold(b.field) ? ' dark' : ''}">${SEAL}<b>${esc(S.tested)}</b></i>` : ''}${img('brio-builder-' + b.id, S.alt.replace('{name}', nm), 880, 660, now === true ? 'decoding="async"' : '')}<b>${esc(nm)}</b><span>${esc(S.pcs.replace('{n}', b.total))}${lang ? '' : ', ' + esc(b.does)}</span><em class="kit">${esc((S.kit || EN.kit)[b.kits[0]])}</em></a>`; };
   const foot = () => { const S = str(); return `<footer><div class="in"><p>${esc(S.foot[0])}</p><p>${esc(S.foot[1])}</p><p><a data-home href="${href('home')}">${esc(S.nav[0])}</a> <a href="${href('pieces')}">${esc(S.nav[1])}</a> <a href="${BRIO_URL}">${esc(S.foot[2])}</a></p><p class="langs">${['', ...Object.keys(I18N.LANGS)].map(l => { const n = l ? I18N.LANGS[l] : EN; return l === lang ? `<b>${n.name}</b>` : `<a href="${homeOf(l)}" hreflang="${n.lang}" lang="${n.lang}">${n.name}</a>`; }).join(' ')}</p></div></footer>`; };
 
   /* ---------- start page ---------- */

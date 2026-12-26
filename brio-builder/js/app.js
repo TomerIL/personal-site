@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id), { PARTS } = KIT, { BUILDS, ORDER, many, pic } = VIEW, body = document.body;
   const hashed = body.dataset.route === 'hash', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   VIEW.setRoute(body.dataset.route); VIEW.setLang(body.dataset.lang || '');
+  /* The keys keep the prefix they had before the site was renamed Boltwood, so that visitors keep the pieces they saved. */
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('plankpin-' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('plankpin-' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } } };
   const full = Object.fromEntries(ORDER.map(k => [k, PARTS[k].q])), have = Object.assign({}, full, store.get('box', {}));
   const at = store.get('at', {}); try { localStorage.removeItem('plankpin-done'); } catch (e) { /* private mode; the list of built models was dropped in December 2026 */ }
