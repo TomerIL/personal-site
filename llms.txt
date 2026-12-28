@@ -51,6 +51,18 @@ Not measured: load on the spine, injury risk, flexibility, training outcomes. Th
 - [The Jefferson curl, measured](https://www.tomeryona.com/jefferson-curl/)
 - [The paper, open access](https://doi.org/10.26603/001c.172559): Yona T, Kalifa B, Gildar S, Margi R, Har-Nir I, Fischer AG. Surface EMG Characterization of the Jefferson Curl at a Submaximal Load Matched to the Romanian Deadlift: A Cross-Sectional Study in Resistance-Trained Adults. International Journal of Sports Physical Therapy. 2026;21(11):1100-1116.
 
+## Learn OpenSim (interactive guide)
+
+Learn OpenSim is a free interactive guide to OpenSim 4.6 by Tomer Yona, for people in biomechanics, physiotherapy and sports science. It follows one recorded walk through the whole analysis, for the OpenSim program and for Python. Beta version, December 2026.
+
+- The 13 steps: choose a model, record the person, make the files, place the markers, scale, check the standing fit, inverse kinematics, judge the angles, ground forces, inverse dynamics, static optimization (muscle forces), joint reaction (knee load), report.
+- Further chapters: marker numbers and placement, joint centres, scaling, uncertainty, residuals, muscles, Moco, and a list of common errors with their causes.
+- Limits and recommendations name their source, or are marked "Not based on a source".
+- Not done yet: a test with real learners.
+- [Open the guide](https://www.tomeryona.com/learn-opensim/)
+- [The guide as plain text](https://www.tomeryona.com/learn-opensim/learn-opensim.txt)
+- To draw the results, see [KineFigure](https://www.tomeryona.com/kinefigure/), a tool by the same author.
+
 ## Other tools
 
 - [MVNX Viewer](https://www.tomeryona.com/mvnx-viewer/): free browser-based viewer for .mvnx motion-capture files (Movella / Xsens MVN export): 3D skeleton playback, joint-angle charts, foot contacts, centre of mass. Files are not uploaded.

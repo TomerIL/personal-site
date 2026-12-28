@@ -1,0 +1,80 @@
+"""case_ab11.py: the same walk analysed with the wrong and with the right standing trial (the guide's first case).
+
+    python fetch_example.py AB11/ViconData/static_1.c3d AB11/ViconData/static_8.c3d AB11/ViconData/normal_walk_1.c3d
+    then run this script in the folder AB11 (with opensim_guide.py and RajagopalLaiUhlrich2023.osim)."""
+import json
+import numpy as np
+import opensim as osim
+import opensim_guide as g
+
+osim.Logger.setLevelString('error')
+MODEL, MASS, RATE, WALK = 'RajagopalLaiUhlrich2023.osim', 65.1, 200.0, (30.16, 49.545)
+END = WALK[1] - WALK[0]
+found = {}
+raw_walk = g.smooth(g.read_c3d('normal_walk_1.c3d')).window(*WALK)
+frame = g.facing(raw_walk)
+
+
+def spread_and_distance(m, group, bone):
+    """Mean distance of a marker group's centre to a landmark midpoint of the same bone, and between its markers (mm)."""
+    p = np.stack([m[n] for n in group], axis=1)
+    to = np.linalg.norm(p.mean(axis=1) - (m[bone[0]] + m[bone[1]]) / 2, axis=1)
+    pairs = [np.linalg.norm(p[:, i] - p[:, j], axis=1) for i in range(len(group)) for j in range(i)]
+    return float(1000 * np.nanmean(to)), float(1000 * np.nanmean(pairs))
+
+
+for trial in ('static_8', 'static_1'):
+    stand = g.smooth(g.read_c3d(trial + '.c3d'))
+    stand = g.face(stand, g.facing(stand))
+    leg = g.leg_length(stand)
+    stand = g.add_joint_centres(stand, leg)
+    walk = g.add_joint_centres(g.face(raw_walk, frame), leg)
+    g.write_trc(trial + '.trc', stand)
+    g.write_trc(trial + '_walk.trc', walk)
+    g.put_markers_on_model(MODEL, trial + '_marked.osim')
+    g.scale_setup(trial + '_scale.xml', trial + '_marked.osim', trial + '.trc', (0, (len(stand.xyz) - 1) / RATE), MASS, trial,
+                  g.pelvis_factors(stand, trial + '_marked.osim'), g.standing_ankles(stand, trial + '_marked.osim'))
+    g.run_scale(trial + '_scale.xml')
+    errors, angles = g.standing_errors(trial + '_scaled.osim', trial + '_standing.mot', stand)
+    fixed = [np.linalg.norm(e) for n, e in errors.items() if n not in g.TRACKING]
+    g.ik_setup(trial + '_ik.xml', trial + '_scaled.osim', trial + '_walk.trc', (0, END), trial + '_walk.mot')
+    g.run_ik(trial + '_ik.xml')
+    t, a = g.read_motion(trial + '_walk.mot')
+    _, names, E = g.walking_errors(walk, trial + '_walk_ik_model_marker_locations.sto')
+    group = {k: E[:, [j for j, n in enumerate(names) if n.startswith(v)]] for k, v in g.GROUPS.items() if any(n.startswith(v) for n in names)}
+    over_time = {k: np.sqrt((e ** 2).mean(axis=1)) for k, e in group.items()}
+    print(f'>> {trial}: standing {g.rms(fixed):.1f} mm RMS (largest {max(fixed):.1f}); walk {np.sqrt((E ** 2).mean(axis=1)).mean():.1f} mm RMS per frame')
+    print('>>   by group: RMS (SD over time)', {k: (round(g.rms(group[k]), 1), round(float(v.std()), 1)) for k, v in over_time.items()})
+    contacts = {s: g.foot_contacts(walk, s)[0] for s in 'RL'}
+    curves = {f'{c}_{s.lower()}': g.to_cycles(t, a[f'{c}_{s.lower()}'], contacts[s]).mean(axis=0).tolist() for s in 'RL' for c in ('knee_angle', 'hip_flexion', 'hip_rotation')}
+    dist = {(s, seg): [round(x) for x in spread_and_distance(m, [f'{seg}{k}_{s}' for k in (1, 2, 3)], (f'{b}_LAT_{s}', f'{b}_MED_{s}'))]
+            for m in (stand,) for s in 'RL' for seg, b in (('THIGH', 'KNEE'), ('SHANK', 'MAL'))}
+    print('>>   to landmark; spread (standing)', dist)
+    found[trial] = dict(standing=g.rms(fixed), groups={k: [g.rms(group[k]), float(v.std())] for k, v in over_time.items()},
+                        series={k: v[::20].tolist() for k, v in over_time.items() if k in ('Thigh', 'Shank', 'Foot')}, curves=curves,
+                        cluster={f'{s} {seg}': v for (s, seg), v in dist.items()}, motion={k: a[k] for k in ('knee_angle_r', 'hip_rotation_r', 'hip_flexion_r')})
+w = {(s, seg): [round(x) for x in spread_and_distance(g.face(raw_walk, frame), [f'{seg}{k}_{s}' for k in (1, 2, 3)], (f'{b}_LAT_{s}', f'{b}_MED_{s}'))]
+     for s in 'RL' for seg, b in (('THIGH', 'KNEE'), ('SHANK', 'MAL'))}
+print('>> in the walk', w)
+found['walk_cluster'] = {f'{s} {seg}': v for (s, seg), v in w.items()}
+for k in ('knee_angle_r', 'hip_rotation_r', 'hip_flexion_r'):
+    d = found['static_8']['motion'][k] - found['static_1']['motion'][k]
+    print(f'>> {k}: static_8 minus static_1 {d.mean():.1f} degrees on average, largest {np.abs(d).max():.1f}')
+# the plates of this session: what do they read when empty, and what is left over at the pelvis?
+for plate in (0, 1):
+    print('>> plate', plate, 'with nobody on it reads', g.empty_reading('normal_walk_1.c3d', plate, frame, WALK).round(1), 'N (ahead, up, right)')
+loads = g.read_plates('normal_walk_1.c3d', {'l': 1, 'r': 0}, frame, WALK, RATE, flip_origin=(0, 1))
+g.write_loads('grf.mot', 'loads.xml', loads, RATE)
+g.id_setup('id.xml', 'static_1_scaled.osim', 'static_1_walk.mot', 'loads.xml', (0, END), 'id.sto')
+g.run_id('id.xml')
+t, q = g.read_motion('id.sto')
+c = {s: g.foot_contacts(walk, s)[0] for s in 'RL'}
+strides = (t > c['L'][0]) & (t < c['L'][-1])
+print('>> residuals over whole strides, mean (RMS):', {k: f'{q[k][strides].mean():.1f} ({g.rms(q[k][strides]):.1f})' for k in q if k.startswith('pelvis')})
+for m in ('hip_adduction', 'knee_angle', 'ankle_angle'):
+    for s in 'LR':
+        y = g.to_cycles(t, q[f'{m}_{s.lower()}_moment'] / MASS, c[s]).mean(axis=0)
+        print(f'>>   {m} {s}: {y.min():.2f} (at {y.argmin()}%) to {y.max():.2f} N m/kg')
+for k in ('static_8', 'static_1'):
+    found[k].pop('motion')
+json.dump(found, open('case_ab11.json', 'w'), default=float)

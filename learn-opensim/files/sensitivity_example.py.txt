@@ -1,0 +1,138 @@
+"""sensitivity_example.py: change one choice at a time and follow it from the angle to the load on the knee.
+One left gait cycle of the walk; about 2 minutes per row. Run run_example.py first (same folder).
+It also needs Rajagopal2016.osim (folder Models/Rajagopal, beside the 2023 model)."""
+import json, os, shutil, sys
+import numpy as np
+import opensim as osim
+import opensim_guide as g
+
+osim.Logger.setLevelString('error')
+NEW, OLD = 'RajagopalLaiUhlrich2023.osim', 'Rajagopal2016.osim'
+MASS, RATE, WALK = 84.1, 200.0, (35.73, 54.115)
+SPAN = (3.46, 4.66)                                             # one left gait cycle with a little to spare
+
+
+def shifted(m, names, mm, axis=0):
+    """The same recording with some markers stuck mm millimetres away (axis 0 forward, 1 up, 2 right)."""
+    xyz = m.xyz.copy()
+    for n in names:
+        xyz[:, m.names.index(n), axis] += mm / 1000
+    return g.Markers(m.names, m.rate, xyz)
+
+
+def run(name, model=NEW, cutoff=6.0, force_cutoff=None, places=None, weight=g.walking_weight, scale=True, hips=None,
+        ankles=None, leave_out=(), zero=True, cop_shift=0.0, exponent=2, strength=1.0, most=None, least=None, accuracy=1e-7, angle_filter=None):
+    os.makedirs('runs/' + name, exist_ok=True)
+    stand = g.smooth(g.read_c3d('static_2.c3d'), cutoff)
+    stand = g.face(stand, g.facing(stand))
+    leg = g.leg_length(stand)
+    walk = g.smooth(g.read_c3d('normal_walk_1.c3d'), cutoff).window(*WALK)
+    frame = g.facing(walk)
+    walk = g.face(walk, frame)
+    if hips:
+        g_hips, g.hip_centres = g.hip_centres, hips
+    stand, walk = g.add_joint_centres(stand, leg), g.add_joint_centres(walk, leg)
+    if hips:
+        g.hip_centres = g_hips
+    d = 'runs/' + name + '/'
+    g.write_trc(d + 'static.trc', stand)
+    g.write_trc(d + 'walk.trc', walk)
+    g.put_markers_on_model(model, d + 'marked.osim', places=places)
+    here = os.getcwd()
+    os.chdir(d)
+    try:
+        axes = ('width', 'width', 'width') if scale == 'width only' else ('width', 'height', 'width')
+        pelvis = g.pelvis_factors(stand, 'marked.osim', axes) if scale else (1.0, 1.0, 1.0)
+        held = ankles or g.standing_ankles(stand, 'marked.osim')
+        g.scale_setup('s.xml', 'marked.osim', 'static.trc', (0, 2.995), MASS, 'p', pelvis, held, measurements=None if scale else [('none', [('C7', 'PSIS_R')], [])])
+        g.run_scale('s.xml')
+        g.ik_setup('ik.xml', 'p_scaled.osim', 'walk.trc', (SPAN[0] - 0.4, SPAN[1] + 0.4), 'ik.mot',
+                   lambda n: 0.0 if n in leave_out else weight(n), accuracy)
+        g.run_ik('ik.xml')
+        os.chdir(here)
+        loads = g.read_plates('normal_walk_1.c3d', {'l': 1, 'r': 0}, frame, WALK, RATE, cutoff=force_cutoff or cutoff, flip_origin=(0, 1), empty=None if zero else False)
+        os.chdir(d)
+        loads['l'][1][:, 0] += cop_shift / 1000
+        g.write_loads('grf.mot', 'loads.xml', loads, RATE)
+        g.id_setup('id.xml', 'p_scaled.osim', 'ik.mot', 'loads.xml', (SPAN[0] - 0.3, SPAN[1] + 0.3), 'id.sto', cutoff=angle_filter or cutoff)
+        g.run_id('id.xml')
+        g.write_helpers('helpers.xml', 'p_scaled.osim')
+        strong = 'p_scaled.osim'
+        if most or least or strength != 1.0:                    # other muscles than the model's own
+            m = osim.Model('p_scaled.osim')
+            for k in range(m.getMuscles().getSize()):
+                muscle = m.updMuscles().get(k)
+                muscle.setMaxIsometricForce(strength * muscle.getMaxIsometricForce())
+            for muscle, value in (most or {}).items():          # may not work harder than this
+                m.updMuscles().get(muscle).setMaxControl(value)
+            for muscle, value in (least or {}).items():         # must work at least this much
+                m.updMuscles().get(muscle).setMinControl(value)
+            m.finalizeConnections()
+            m.printToXML('p_changed.osim')
+            strong = 'p_changed.osim'
+        g.so_setup('so.xml', strong, 'ik.mot', 'loads.xml', 'helpers.xml', SPAN, 'x', cutoff=angle_filter or cutoff, exponent=exponent)
+        g.run_analysis('so.xml')
+        g.jr_setup('jr.xml', strong, 'ik.mot', 'loads.xml', 'helpers.xml', 'x_StaticOptimization_force.sto', SPAN, 'x', ['walker_knee_l', 'hip_l'], cutoff=angle_filter or cutoff)
+        g.run_analysis('jr.xml')
+        contacts, _ = g.foot_contacts(walk, 'L')
+        one = contacts[(contacts > SPAN[0]) & (contacts < SPAN[1])]
+        t, a = g.read_motion('ik.mot'); ti, q = g.read_motion('id.sto'); tj, j = g.read_motion('x_JointReaction_ReactionLoads.sto')
+        cyc = lambda t, y: g.to_cycles(t, y, one)[0]
+        size = lambda k: np.linalg.norm([j[next(c for c in j if c.startswith(k) and c.endswith('_f' + x))] for x in 'xyz'], axis=0) / MASS / 9.81
+        out = {k: cyc(t, a[k + '_l']).tolist() for k in ('hip_flexion', 'hip_adduction', 'knee_angle', 'ankle_angle')}
+        out.update({k + '_moment': (cyc(ti, q[k + '_l_moment']) / MASS).tolist() for k in ('hip_flexion', 'hip_adduction', 'knee_angle', 'ankle_angle')})
+        ta, act = g.read_motion('x_StaticOptimization_activation.sto')
+        out['activation'] = {m: cyc(ta, act[m]).tolist() for m in ('recfem_l', 'gasmed_l', 'soleus_l', 'glmed1_l', 'vaslat_l', 'psoas_l', 'bflh_l')}
+        _, fo = g.read_motion('x_StaticOptimization_force.sto')
+        out['reserve'] = max(float(np.abs(v).max()) for k, v in fo.items() if k.startswith(('reserve_hip', 'reserve_knee', 'reserve_ankle')) and k.endswith('_l'))
+        out.update(knee_load=cyc(tj, size('walker_knee_l')).tolist(), hip_load=cyc(tj, size('hip_l')).tolist())
+    finally:
+        os.chdir(here)
+    k, m = np.array(out['knee_load']), np.array(out['knee_angle_moment'])
+    print(f'>> {name}: knee angle {np.min(out["knee_angle"]):.1f}..{np.max(out["knee_angle"]):.1f}, knee moment {m[:35].min():.2f}, '
+          f'hip abduction {np.min(out["hip_adduction_moment"]):.2f}, knee load {k[:30].max():.2f} / {k[35:70].max():.2f}', flush=True)
+    json.dump(out, open(f'runs/{name}.json', 'w'))
+
+
+def harrington(m, leg):
+    """Hip centres from pelvic width, depth and leg length (Harrington et al. 2007, with leg length)."""
+    origin = (m['ASIS_R'] + m['ASIS_L']) / 2
+    right = m['ASIS_R'] - m['ASIS_L']; width = np.linalg.norm(right, axis=1, keepdims=True); right = right / width
+    ahead = origin - (m['PSIS_R'] + m['PSIS_L']) / 2
+    ahead -= (ahead * right).sum(axis=1, keepdims=True) * right
+    depth = np.linalg.norm(ahead, axis=1, keepdims=True); ahead = ahead / depth
+    up = np.cross(right, ahead)
+    f, s, u = -0.24 * depth - 0.0099, 0.33 * width + 0.0073, -0.30 * width - 0.0109
+    return origin + f * ahead + s * right + u * up, origin + f * ahead - s * right + u * up
+
+
+def ten_to_one(name):
+    return 0.0 if name in g.CENTRES else 10.0 if name.startswith(('THIGH', 'SHANK', 'HEEL', 'MTP')) else 1.0
+
+
+def knee_places(mm):
+    """The model's left knee points moved forward, as if the markers had been stuck that much further forward on the person.
+    In the fit, the knee joint then lies that much further back."""
+    model = osim.Model(NEW)                                     # kept in a variable: its markers live only as long as it does
+    points = {mine: [model.getMarkerSet().get(own).get_location()[k] for k in range(3)] for mine, own in (('KNEE_LAT_L', 'LLFC'), ('KNEE_MED_L', 'LMFC'))}
+    points['KJC_L'] = [sum(p) / 2 for p in zip(*points.values())]
+    return {name: ('femur_l', (p[0] + mm / 1000, p[1], p[2])) for name, p in points.items()}
+
+
+STIFF = [f'{m}_l' for m in ('vaslat', 'vasmed', 'vasint', 'bflh', 'bfsh', 'semimem', 'semiten')]
+VARIANTS = {
+    'core': {},
+    'knee_markers_10mm_forward': dict(places=knee_places(10)), 'knee_markers_10mm_back': dict(places=knee_places(-10)),
+    'cop_10mm_forward': dict(cop_shift=10.0), 'plate_not_zeroed': dict(zero=False),
+    'hip_centre_harrington': dict(hips=harrington), 'pelvis_width_only': dict(scale='width only'), 'unscaled': dict(scale=False),
+    'ankles_at_zero': dict(ankles={'ankle_angle_r': 0.0, 'ankle_angle_l': 0.0}),
+    'weights_10_to_1': dict(weight=ten_to_one), 'centres_tracked': dict(weight=lambda n: 1.0), 'worst_marker_left_out': dict(leave_out=('THIGH3_L',)),
+    'model_2016': dict(model=OLD), 'ik_default_accuracy': dict(accuracy=1e-5),
+    'filter_12hz': dict(cutoff=12.0), 'force_50hz_markers_6hz': dict(force_cutoff=50.0), 'angles_filtered_once': dict(angle_filter=-1.0),
+    'exponent_3': dict(exponent=3), 'exponent_5': dict(exponent=5), 'muscles_30_percent_weaker': dict(strength=0.7),
+    'rectus_femoris_quiet': dict(most={'recfem_l': 0.05}), 'knee_stiffened': dict(least={m: 0.1 for m in STIFF})}
+
+if __name__ == '__main__':
+    for name in sys.argv[1:] or VARIANTS:
+        run(name, **VARIANTS[name])
+

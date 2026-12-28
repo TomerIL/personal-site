@@ -1,0 +1,64 @@
+"""stand_up.py: predict how someone stands up from a squat, with and without a spring at the knee.
+After OpenSim's exampleSquatToStand (planar leg and trunk, 3 joint angles, 9 muscles); here the whole movement is predicted.
+Needs one more file in this folder: squatToStand_3dof9musc.osim, from OpenSim's own example, on GitHub in opensim-org/opensim-core,
+folder Bindings/Java/Matlab/examples/Moco/exampleSquatToStand.
+
+    python stand_up.py            # spring stiffnesses 0 to 125 N m/rad, about five minutes each"""
+import sys, time
+import opensim as osim
+
+
+def muscle_model(stiffness):
+    model = osim.Model('squatToStand_3dof9musc.osim')
+    model.finalizeConnections()
+    osim.DeGrooteFregly2016Muscle().replaceMuscles(model)      # smooth curves, made for this kind of solver
+    if stiffness:
+        spring = osim.SpringGeneralizedForce('knee_angle_r')   # torque = stiffness x knee angle: pushes towards straight
+        spring.setName('spring')
+        spring.setStiffness(stiffness); spring.setRestLength(0); spring.setViscosity(0)
+        model.addForce(spring)
+    processor = osim.ModelProcessor(model)
+    processor.append(osim.ModOpIgnoreTendonCompliance())
+    processor.append(osim.ModOpIgnorePassiveFiberForcesDGF())
+    processor.append(osim.ModOpScaleActiveFiberForceCurveWidthDGF(1.5))
+    processor.append(osim.ModOpScaleMaxIsometricForce(2.0))    # one leg of the model carries the whole body
+    processor.append(osim.ModOpAddReserves(2.0))
+    return processor
+
+
+def stand_up(stiffness, out, intervals=25, guess=None):
+    study = osim.MocoStudy()
+    problem = study.updProblem()
+    problem.setModelProcessor(muscle_model(stiffness))
+    problem.setTimeBounds(0, 1)                                # start at 0 s, stand at 1 s
+    #                     coordinate                              allowed      start  end   (radians)
+    problem.setStateInfo('/jointset/hip_r/hip_flexion_r/value', [-2, 0.5], -2, 0)
+    problem.setStateInfo('/jointset/knee_r/knee_angle_r/value', [-2, 0], -2, 0)
+    problem.setStateInfo('/jointset/ankle_r/ankle_angle_r/value', [-0.5, 0.7], -0.5, 0)
+    problem.setStateInfoPattern('/jointset/.*/speed', [], 0, 0)          # still at both ends
+    problem.addGoal(osim.MocoInitialActivationGoal('start'))   # muscles may not start the movement already switched on for free
+    problem.addGoal(osim.MocoControlGoal('effort'))            # among all movements that fit, the one with least effort
+    solver = study.initCasADiSolver()
+    solver.set_num_mesh_intervals(intervals)
+    solver.set_optim_convergence_tolerance(1e-3)
+    solver.set_optim_finite_difference_scheme('forward')       # twice as fast as 'central'
+    solver.set_optim_constraint_tolerance(1e-4)
+    solver.set_parallel(1)
+    if guess:
+        solver.setGuessFile(guess)                             # start from a solved neighbour
+    start = time.time()
+    solution = study.solve()
+    if not solution.success():
+        solution.unseal()                                      # an unsolved problem: look, but do not report
+    solution.write(out)
+    print(f'>> spring {stiffness} N m/rad: solved {solution.success()}, effort {solution.getObjective():.3f}, {time.time() - start:.0f} s', flush=True)
+    return solution
+
+
+if __name__ == '__main__':
+    osim.Logger.setLevelString('warn')
+    guess = None
+    for k in [float(x) for x in sys.argv[1:]] or [0, 25, 50, 75, 100, 125]:
+        stand_up(k, f'stand_up_{k:g}.sto', guess=guess)
+        guess = f'stand_up_{k:g}.sto'
+

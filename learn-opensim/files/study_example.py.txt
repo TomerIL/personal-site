@@ -1,0 +1,92 @@
+"""study_example.py: steps 3 to 10 for several people, and one table with the checks of every trial.
+
+    python scripts/study_example.py          # start it in the folder that holds people.csv, raw/ and the model
+
+It reads people.csv, writes work/<id>/ for each person, and checks.csv.
+
+people.csv has one row per person:   id,mass,standing,movement,start,end,left_plate,right_plate
+opensim_guide.py lies beside this script, RajagopalLaiUhlrich2023.osim beside people.csv. About 3 minutes for each person."""
+import csv
+import os
+from pathlib import Path
+
+import numpy as np
+import opensim as osim
+import opensim_guide as g
+
+HOME = Path.cwd()                                                  # the folder in which you started the script
+MODEL = str(HOME / 'RajagopalLaiUhlrich2023.osim')
+RATE = 200.0                                                       # ADAPT: marker frames per second
+osim.Logger.setLevelString('error')
+
+
+def analyse(p):
+    """One person: every file goes into the current folder, the checks come back as a dictionary."""
+    name, mass, window = p['id'], float(p['mass']), (float(p['start']), float(p['end']))
+    standing, movement = str(HOME / p['standing']), str(HOME / p['movement'])
+    end = window[1] - window[0]
+
+    stand = g.smooth(g.read_c3d(standing))                                                   # step 3
+    stand = g.face(stand, g.facing(stand))
+    leg = g.leg_length(stand)
+    stand = g.add_joint_centres(stand, leg)
+    g.write_trc('static.trc', stand)
+    walk = g.smooth(g.read_c3d(movement)).window(*window)
+    frame = g.facing(walk)
+    walk = g.add_joint_centres(g.face(walk, frame), leg)
+    g.write_trc('walk.trc', walk)
+
+    g.put_markers_on_model(MODEL, 'marked.osim')                                             # steps 4 and 5
+    g.scale_setup('setup_scale.xml', 'marked.osim', 'static.trc', (0, (len(stand.xyz) - 1) / RATE), mass, name,
+                  g.pelvis_factors(stand, 'marked.osim'), g.standing_ankles(stand, 'marked.osim'))
+    g.run_scale('setup_scale.xml')
+    scaled = f'{name}_scaled.osim'
+    miss, _ = g.standing_errors(scaled, f'{name}_standing.mot', stand)                       # step 6
+    miss = {k: np.linalg.norm(v) for k, v in miss.items() if k not in g.TRACKING}
+
+    g.ik_setup('setup_ik.xml', scaled, 'walk.trc', (0, end), 'walk_ik.mot')                  # steps 7 and 8
+    g.run_ik('setup_ik.xml')
+    _, names, error = g.walking_errors(walk, 'walk_ik_ik_model_marker_locations.sto')
+    thigh = np.sqrt((error[:, [i for i, n in enumerate(names) if n.startswith('THIGH')]] ** 2).mean(axis=1))
+    strides = {s: g.foot_contacts(walk, s)[0] for s in 'LR'}
+
+    plates = {'l': int(p['left_plate']), 'r': int(p['right_plate'])}                         # step 9
+    empty = max(np.linalg.norm(g.empty_reading(movement, k, frame, window)) for k in plates.values())
+    loads = g.read_plates(movement, plates, frame, window, RATE, flip_origin=(0, 1))         # ADAPT: () unless step 9 finds a wrong sign
+    g.write_loads('walk_grf.mot', 'walk_loads.xml', loads, RATE)
+    whole = slice(int(strides['L'][0] * RATE), int(strides['L'][-1] * RATE))
+    carried = sum(loads[s][0][whole, 1].mean() for s in 'lr') / 9.81
+
+    g.id_setup('setup_id.xml', scaled, 'walk_ik.mot', 'walk_loads.xml', (0, end), 'walk_id.sto')     # step 10
+    g.run_id('setup_id.xml')
+    t, moment = g.read_motion('walk_id.sto')
+    k = (t > strides['L'][0]) & (t < strides['L'][-1])
+    knee = {s: g.to_cycles(t, moment[f'knee_angle_{s.lower()}_moment'] / mass, strides[s]).mean(axis=0) for s in 'LR'}
+    return {'standing RMS, mm': round(g.rms(list(miss.values())), 1), 'standing largest, mm': round(float(max(miss.values())), 1),
+            'walk RMS, mm': round(float(np.sqrt((error ** 2).mean(axis=1)).mean()), 1), 'walk largest, mm': round(float(error.max()), 1),
+            'thigh error, mm': round(float(thigh.mean()), 1), 'its SD over time, mm': round(float(thigh.std()), 1),
+            'empty plate, N': round(float(empty), 1), 'plates carry, kg': round(float(carried), 1), 'body mass, kg': mass,
+            'residual force up, N RMS': round(g.rms(moment['pelvis_ty_force'][k])), 'residual tilt, N m RMS': round(g.rms(moment['pelvis_tilt_moment'][k])),
+            'knee moment left, N m/kg': round(float(knee['L'][5:31].min()), 2), 'knee moment right, N m/kg': round(float(knee['R'][5:31].min()), 2)}
+
+
+if __name__ == '__main__':
+    with open('people.csv', newline='') as f:
+        people = list(csv.DictReader(f))
+    rows = []
+    for p in people:
+        folder = HOME / 'work' / p['id']
+        folder.mkdir(parents=True, exist_ok=True)
+        os.chdir(folder)                                            # OpenSim writes its results into the current folder
+        try:
+            rows.append({'id': p['id'], **analyse(p)})
+        except Exception as problem:                                # one bad recording must not stop the others
+            print(p['id'], 'was not finished:', problem)
+        finally:
+            os.chdir(HOME)
+        with open('checks.csv', 'w', newline='') as f:              # written after every person
+            table = csv.DictWriter(f, rows[0].keys()) if rows else None
+            if table:
+                table.writeheader()
+                table.writerows(rows)
+        print(rows[-1] if rows else 'nothing yet')

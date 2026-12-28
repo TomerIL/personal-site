@@ -1,0 +1,250 @@
+"""run_example.py: the guide's example, from the recordings to the load on the knee. Every number in steps 3 to 13 comes from here.
+
+    python fetch_example.py        # once: static_2.c3d and normal_walk_1.c3d (Scherpereel et al. 2023, CC BY 4.0)
+    python run_example.py          # about 6 minutes; with  all  steps 11 and 12 take all 14 strides (half an hour in total)
+
+Needs opensim_guide.py and RajagopalLaiUhlrich2023.osim in the same folder.
+The lines "# %%" cut the script into cells, one for each step. VS Code, Spyder and PyCharm can run them one at a time.
+Every step has two parts: the work, and after "# numbers" what the guide reports about it.
+For your own recording, change the lines under ADAPT in the first cell, the marker names in opensim_guide.py, and the
+muscle signals in step 11. Whenever you have changed opensim_guide.py, run the first cell again."""
+# %% ---- start: names and numbers of this recording
+import importlib, json, sys
+import numpy as np
+import opensim as osim
+import opensim_guide as g
+importlib.reload(g)                                             # takes over what you changed in opensim_guide.py
+
+MODEL = 'RajagopalLaiUhlrich2023.osim'
+# ADAPT these lines to your own recording
+STANDING, WALKING = 'static_2.c3d', 'normal_walk_1.c3d'
+MASS = 84.1                                                     # kilograms, in the shoes of the test
+RATE = 200.0                                                    # marker frames per second
+STILL = (0, 2.995)                                              # seconds in which the person stands still
+WALK = (35.73, 54.115)                                          # seconds of the walk to analyse
+SPEED = '1.2'                                                   # m/s, the nearest of 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8
+PLATES = {'l': 1, 'r': 0}                                       # left foot on plate 1, right foot on plate 0 (counted from 0)
+FLIP = (0, 1)                                                   # plates whose zero point has the wrong sign; () if none has
+STRIDE = (3.46, 4.66)                                           # for steps 11 and 12: from just before one heel strike to just after the next (step 8)
+
+END = WALK[1] - WALK[0]                                         # the cut-out walk runs from 0 to END
+BW = MASS * 9.81                                                # body weight in newtons
+# numbers
+osim.Logger.setLevelString('error')
+say = lambda *words: print('>>', *words, flush=True)
+found = {}
+
+# %% ---- step 3: marker files
+stand = g.smooth(g.read_c3d(STANDING)).window(*STILL)           # filter the whole recording at 6 Hz, then cut
+stand = g.face(stand, g.facing(stand))                          # turn the person towards +x
+leg = g.leg_length(stand)
+stand = g.add_joint_centres(stand, leg)
+g.write_trc('static.trc', stand)
+
+walk = g.smooth(g.read_c3d(WALKING)).window(*WALK)
+frame = g.facing(walk)                                          # kept: the force plates need the same turn
+walk = g.add_joint_centres(g.face(walk, frame), leg)
+g.write_trc('walk.trc', walk)
+
+print(f"C7 is {np.nanmean(stand['C7'][:, 1]):.2f} m above the floor")
+for side in 'RL':
+    front_to_ankle = np.linalg.norm(stand[f'ASIS_{side}'] - stand[f'MAL_MED_{side}'], axis=1)
+    print(side, 'leg, front of the pelvis to inner ankle:', round(100 * np.nanmean(front_to_ankle), 1), 'cm')
+print('frames with a gap in the walk:', int(np.isnan(walk.xyz).any(axis=(1, 2)).sum()))
+# numbers
+say(f'leg length {leg:.3f} m; walk {len(walk.xyz)} frames, 0 to {END:.3f} s')
+
+# %% ---- step 4: markers on the model
+g.put_markers_on_model(MODEL, 'marked.osim')
+
+on_model = g.model_markers('marked.osim').names
+print(len(set(on_model) & set(stand.names)), 'of', len(stand.names), 'names match')
+
+# %% ---- step 5: scale
+pelvis = g.pelvis_factors(stand, 'marked.osim')                 # depth, height, width; the depth takes the ratio of the width
+ankles = g.standing_ankles(stand, 'marked.osim')                # feet flat on the floor: the lean of the shanks
+g.scale_setup('setup_scale.xml', 'marked.osim', 'static.trc', (0, STILL[1] - STILL[0]), MASS, 'AB09', pelvis, ankles)
+g.run_scale('setup_scale.xml')
+
+factors = g.scale_factors('AB09_scale_factors.xml')
+print(factors['pelvis'], factors['femur_l'], factors['tibia_l'])
+# numbers
+say('ankles in the standing fit', {k: round(v, 1) for k, v in ankles.items()})
+say('scale factors', {k: [round(x, 4) for x in v] for k, v in factors.items() if not k.startswith(('humerus', 'ulna', 'radius', 'hand'))})
+
+# %% ---- step 6: the standing fit
+errors, angles = g.standing_errors('AB09_scaled.osim', 'AB09_standing.mot', stand)
+fixed = [name for name in errors if name not in g.TRACKING]     # the 19 that were not moved
+size = {name: np.linalg.norm(errors[name]) for name in fixed}
+for name in sorted(size, key=size.get, reverse=True):
+    ahead, up, right = errors[name]
+    print(f'{name:11} {size[name]:5.1f} mm:  ahead {ahead:5.1f}  up {up:5.1f}  right {right:5.1f}')
+print('RMS', round(g.rms(list(size.values())), 1), 'mm;', round(g.rms([size[n] for n in g.LANDMARKS]), 1), 'mm over the bony points')
+for joint in ('hip_flexion', 'knee_angle', 'ankle_angle'):
+    print(joint, 'right', round(angles[joint + '_r'], 1), 'left', round(angles[joint + '_l'], 1), 'degrees')
+print('pelvis_list', round(angles['pelvis_list'], 1), 'degrees (plus: the right side is lower)')
+# numbers
+worst = max(size, key=size.get)
+say(f'standing: {g.rms(list(size.values())):.1f} mm RMS over {len(size)} fixed markers, largest {size[worst]:.1f} mm ({worst}); '
+    f'landmarks only {g.rms([size[n] for n in g.LANDMARKS]):.1f} mm')
+say('standing angles', {k: round(v, 1) for k, v in angles.items() if k.startswith(('pelvis_t', 'pelvis_l', 'hip', 'knee', 'ankle', 'lumbar')) and 'beta' not in k})
+found.update(leg=leg, pelvis=pelvis, ankles=ankles, factors=factors, standing_errors={k: v.tolist() for k, v in errors.items()}, standing_angles=angles)
+
+# %% ---- step 7: inverse kinematics
+g.ik_setup('setup_ik.xml', 'AB09_scaled.osim', 'walk.trc', (0, END), 'walk_ik.mot')
+g.run_ik('setup_ik.xml')
+
+t, angle = g.read_motion('walk_ik.mot')
+_, names, error = g.walking_errors(walk, 'walk_ik_ik_model_marker_locations.sto')     # mm, every frame and marker
+frame_rms = np.sqrt(np.nanmean(error ** 2, axis=1))             # nan: a marker with a gap in this frame
+when, which = np.unravel_index(np.nanargmax(error), error.shape)
+print(f'RMS {frame_rms.mean():.1f} mm on average, {frame_rms.max():.1f} at most')
+print(f'largest error {error[when, which]:.1f} mm, {names[which]}, at {t[when]:.2f} s')
+
+# %% ---- step 8: judge the angles
+for group, starts in g.GROUPS.items():
+    mine = [j for j, name in enumerate(names) if name.startswith(starts)]
+    if mine:
+        each = np.sqrt(np.nanmean(error[:, mine] ** 2, axis=1))                       # one value for each frame
+        low, high = np.nanpercentile(each, [5, 95])
+        print(f'{group:20} {g.rms(error[:, mine]):5.1f} mm, in 90% of the frames {low:.0f} to {high:.0f}')
+
+contacts = {side: g.foot_contacts(walk, side)[0] for side in 'RL'}                    # heel strikes, seconds
+print('left heel strikes:', *contacts['L'].round(3))
+band = json.load(open('published_bands.json'))['young'][SPEED]                        # 23 young adults at this speed
+for side in 'LR':
+    knee = angle[f'knee_angle_{side.lower()}']
+    curve = g.to_cycles(t, knee, contacts[side]).mean(axis=0)                         # the average stride, 0 to 100%
+    inside = np.abs(curve - band['knee_angle']['m']) < band['knee_angle']['s']
+    simple = g.three_point_angle(walk[f'HJC_{side}'], walk[f'KJC_{side}'], walk[f'AJC_{side}'])
+    print(f'{side} knee: {100 * inside.mean():.0f}% of the stride inside the band; '
+          f'OpenSim minus three points: {np.nanmean(knee - simple):.1f} degrees')
+# numbers
+per_frame = frame_rms
+say(f'walking: RMS {per_frame.mean():.1f} mm on average ({per_frame.min():.1f} to {per_frame.max():.1f}), '
+    f'largest {error.max():.1f} mm ({names[int(error.max(axis=0).argmax())]})')
+groups = {k: g.rms(error[:, [j for j, n in enumerate(names) if n.startswith(v)]]) for k, v in g.GROUPS.items() if any(n.startswith(v) for n in names)}
+say('RMS by group', {k: round(v, 1) for k, v in groups.items()})
+for c in ('hip_flexion', 'knee_angle', 'ankle_angle'):
+    rows = {s: g.to_cycles(t, angle[f'{c}_{s.lower()}'], contacts[s]) for s in 'RL'}
+    both = np.vstack(list(rows.values())).mean(axis=0)
+    say(f'{c}: mean curve {both.min():.1f} to {both.max():.1f} degrees over {len(rows["R"])} right and {len(rows["L"])} left strides')
+for s in 'RL':
+    d = angle[f'knee_angle_{s.lower()}'] - g.three_point_angle(walk[f'HJC_{s}'], walk[f'KJC_{s}'], walk[f'AJC_{s}'])
+    say(f'knee {s}: OpenSim minus three-point angle {d.mean():.1f} degrees (SD {d.std():.1f}, {d.min():.1f} to {d.max():.1f})')
+found.update(error_groups=groups, frame_rms=[float(per_frame.mean()), float(per_frame.min()), float(per_frame.max())], error_max=float(error.max()))
+
+# %% ---- step 9: the force under the feet
+for foot, plate in PLATES.items():                              # an empty plate must read zero in every direction
+    print('plate', plate, 'reads', g.empty_reading(WALKING, plate, frame, WALK).round(1), 'N ahead, up, right')
+
+stored = g.read_plates(WALKING, PLATES, frame, WALK, RATE, empty=False)                 # as the file has it
+forces = g.read_plates(WALKING, PLATES, frame, WALK, RATE, flip_origin=FLIP)            # both faults repaired
+g.write_loads('walk_grf.mot', 'walk_loads.xml', forces, RATE)
+
+for side in 'LR':                                               # is the force under the foot?
+    foot = side.lower()
+    before = g.distance_to_foot(walk, side, stored[foot][0], stored[foot][1])           # force, and where it acts
+    after = g.distance_to_foot(walk, side, forces[foot][0], forces[foot][1])
+    print(side, 'force to middle of the foot:', round(before), 'cm as stored,', round(after), 'cm repaired')
+whole = slice(int(contacts['L'][0] * RATE), int(contacts['L'][-1] * RATE))                   # whole strides
+ahead, up, right = (forces['l'][0] + forces['r'][0])[whole].mean(axis=0)
+print('both plates, average:', round(up / 9.81, 1), 'kg;', round(ahead), 'N ahead,', round(right), 'N to the right')
+# numbers
+g.write_loads('stored_grf.mot', 'stored_loads.xml', stored, RATE)
+g.write_loads('notzeroed_grf.mot', 'notzeroed_loads.xml', g.read_plates(WALKING, PLATES, frame, WALK, RATE, flip_origin=FLIP, empty=False), RATE)
+total = sum(forces[s][0] for s in 'lr')[whole].mean(axis=0)
+say(f'mean force of both plates over {len(contacts["L"]) - 1} strides: ahead {total[0]:.1f}, up {total[1]:.1f} ({total[1] / 9.81:.1f} kg), right {total[2]:.1f} N')
+
+# %% ---- step 10: inverse dynamics
+g.id_setup('setup_id.xml', 'AB09_scaled.osim', 'walk_ik.mot', 'walk_loads.xml', (0, END), 'walk_id.sto')
+g.run_id('setup_id.xml')
+
+ti, moment = g.read_motion('walk_id.sto')
+strides = (ti > contacts['L'][0]) & (ti < contacts['L'][-1])    # the 14 complete strides
+for name in ('pelvis_tx_force', 'pelvis_ty_force', 'pelvis_tz_force',                        # ahead, up, right
+             'pelvis_list_moment', 'pelvis_rotation_moment', 'pelvis_tilt_moment'):
+    left_over = moment[name][strides]
+    print(f'{name:23} RMS {g.rms(left_over):3.0f}, largest {np.abs(left_over).max():3.0f}')
+for joint in ('hip_flexion', 'hip_adduction', 'knee_angle', 'ankle_angle'):
+    for side in 'LR':
+        curve = g.to_cycles(ti, moment[f'{joint}_{side.lower()}_moment'] / MASS, contacts[side]).mean(axis=0)
+        inside = np.abs(curve - band[joint + '_moment']['m']) < band[joint + '_moment']['s']
+        print(f'{joint:13} {side} {curve.min():5.2f} to {curve.max():5.2f} N m/kg, {100 * inside.mean():2.0f}% of the stride inside the band')
+# numbers
+for name in ('notzeroed', 'stored'):
+    g.id_setup(f'setup_{name}_id.xml', 'AB09_scaled.osim', 'walk_ik.mot', f'{name}_loads.xml', (0, END), f'{name}_id.sto')
+    g.run_id(f'setup_{name}_id.xml')
+other = {name: g.read_motion(f'{name}_id.sto')[1] for name in ('notzeroed', 'stored')}
+for r in ('pelvis_tx_force', 'pelvis_ty_force', 'pelvis_tz_force', 'pelvis_list_moment', 'pelvis_rotation_moment', 'pelvis_tilt_moment'):
+    now, before = moment[r][strides], other['notzeroed'][r][strides]
+    say(f'  {r}: mean {now.mean():.1f}, RMS {g.rms(now):.1f}, largest {np.abs(now).max():.0f}; not zeroed: mean {before.mean():.1f}, RMS {g.rms(before):.1f}')
+for m in ('hip_flexion', 'hip_adduction', 'hip_rotation', 'knee_angle', 'ankle_angle'):
+    for s in 'LR':
+        rows, before = [g.to_cycles(ti, q[f'{m}_{s.lower()}_moment'] / MASS, contacts[s]) for q in (moment, other['notzeroed'])]
+        curve, before = rows.mean(axis=0), before.mean(axis=0)
+        say(f'  {m} {s}: {curve.min():.2f} (at {curve.argmin()}%) to {curve.max():.2f} N m/kg (at {curve.argmax()}%); SD between strides {rows.std(axis=0, ddof=1).max():.2f} at most; '
+            f'not zeroed {before.min():.2f} to {before.max():.2f}')
+say('knee moment with the plate origin as stored: up to', round(float(np.abs(other['stored']['knee_angle_l_moment'][strides]).max())), 'N m')
+
+# %% ---- step 11: muscle forces
+every = max(1.0, contacts['L'][0] - 0.02), min(END - 1.0, contacts['L'][-1] + 0.02)     # all strides, not the first and last second
+span = every if 'all' in sys.argv else STRIDE
+g.write_helpers('helpers.xml', 'AB09_scaled.osim')
+g.so_setup('setup_so.xml', 'AB09_scaled.osim', 'walk_ik.mot', 'walk_loads.xml', 'helpers.xml', span, 'walk')
+g.run_analysis('setup_so.xml')
+
+ts, activation = g.read_motion('walk_StaticOptimization_activation.sto')
+_, force = g.read_motion('walk_StaticOptimization_force.sto')
+for name, f in force.items():
+    if name.startswith(('reserve_hip', 'reserve_knee', 'reserve_ankle')):
+        joint = np.abs(moment[name[8:] + '_moment'][(ti >= span[0]) & (ti <= span[1])]).max()      # the largest moment there
+        print(f'{name:23} at most {np.abs(f).max():5.2f} N m, {100 * np.abs(f).max() / joint:4.1f}% of the joint moment')
+muscles = g.muscle_names('AB09_scaled.osim')                    # the 80 muscles; the arms have motors instead
+print('at the limit:', [m for m in muscles if activation[m].max() > 0.99])
+
+# ---- step 11, the muscle signals: the recorded EMG against the activation in the model
+# ADAPT: the muscle, the name of its channel in the C3D file, and the same muscle in the model. Without EMG write EMG = {}
+EMG = {'tibialis anterior': ('Sensor 1.IM EMG1', ['tibant_l']), 'rectus femoris': ('Sensor 3.IM EMG3', ['recfem_l']),
+       'biceps femoris': ('Sensor 5.IM EMG5', ['bflh_l']), 'gluteus medius': ('Sensor 7.IM EMG7', ['glmed1_l', 'glmed2_l', 'glmed3_l']),
+       'medial gastrocnemius': ('Sensor 9.IM EMG9', ['gasmed_l']), 'vastus lateralis': ('Sensor 11.IM EMG11', ['vaslat_l']),
+       'gracilis': ('Sensor 13.IM EMG13', ['grac_l']), 'gluteus maximus': ('Sensor 15.IM EMG15', ['glmax1_l', 'glmax2_l', 'glmax3_l'])}
+emg = g.read_emg(WALKING, {m: c for m, (c, _) in EMG.items()}, WALK, RATE)                # band-pass, no sign, 6 Hz
+late = 0.04                                                     # a muscle pulls about 40 ms after its signal
+for m, (_, parts) in EMG.items():
+    model_curve = g.to_cycles(ts, np.mean([activation[p] for p in parts], axis=0), contacts['L']).mean(axis=0)
+    signal = g.to_cycles(t + late, emg[m], contacts['L']).mean(axis=0)
+    print(f'{m:21} signal highest at {signal.argmax():3}%, model at {model_curve.argmax():3}%, '
+          f'r = {np.corrcoef(signal, model_curve)[0, 1]:.2f}')
+# numbers
+compared = {}
+for m, (_, parts) in EMG.items():
+    model_curve = g.to_cycles(ts, np.mean([activation[p] for p in parts], axis=0), contacts['L'])
+    signal = g.to_cycles(t, emg[m], contacts['L'])
+    compared[m] = dict(model=model_curve.mean(axis=0).tolist(), emg=(signal / signal.mean(axis=0).max()).mean(axis=0).tolist())
+    say(f'  {m}: model peaks at {int(np.argmax(compared[m]["model"]))}% ({max(compared[m]["model"]):.2f}), EMG at {int(np.argmax(compared[m]["emg"]))}%, '
+        f'correlation {np.corrcoef(compared[m]["model"], compared[m]["emg"])[0, 1]:.2f}')
+highest = {k: float(v.max()) for k, v in activation.items() if k.endswith(('_l', '_r')) and not k.startswith(('reserve', 'residual'))}
+say('highest activation', {k: round(v, 2) for k, v in sorted(highest.items(), key=lambda x: -x[1])[:5]})
+found.update(muscles=compared)
+
+# %% ---- step 12: joint loads
+JOINTS = [f'{joint}_{side}' for side in 'lr' for joint in ('hip', 'walker_knee', 'patellofemoral', 'ankle')]
+g.jr_setup('setup_jr.xml', 'AB09_scaled.osim', 'walk_ik.mot', 'walk_loads.xml', 'helpers.xml',
+           'walk_StaticOptimization_force.sto', span, 'walk', JOINTS)
+g.run_analysis('setup_jr.xml')
+
+tj, load = g.read_motion('walk_JointReaction_ReactionLoads.sto')
+knee_load = np.stack([load[f'walker_knee_l_on_tibia_l_in_tibia_l_f{axis}'] for axis in 'xyz'])              # newtons
+print('largest load on the left knee:', round(np.linalg.norm(knee_load, axis=0).max() / BW, 1), 'body weights')
+# numbers
+say('largest downward push on the left shin bone (fy):', round(load['walker_knee_l_on_tibia_l_in_tibia_l_fy'].min()), 'N')
+for j in JOINTS:
+    f = np.stack([load[next(k for k in load if k.startswith(j) and k.endswith('_f' + a))] for a in 'xyz'], axis=1) / BW
+    rows = g.to_cycles(tj, np.linalg.norm(f, axis=1), contacts[j[-1].upper()])
+    if len(rows):
+        curve = rows.mean(axis=0)
+        say(f'  {j}: {curve[:30].max():.2f} body weights at {curve[:30].argmax()}%, {curve[35:70].max():.2f} at {35 + curve[35:70].argmax()}% ({len(rows)} strides)')
+        found[f'load_{j}'] = curve.tolist()
+        found[f'load_sd_{j}'] = rows.std(axis=0).tolist()
+json.dump(found, open('example_numbers.json', 'w'), default=float)

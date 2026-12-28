@@ -1,0 +1,4 @@
+id,mass,standing,movement,start,end,left_plate,right_plate
+P01,84.1,raw/P01/standing.c3d,raw/P01/walk.c3d,35.73,45.73,1,0
+P02,65.1,raw/P02/standing.c3d,raw/P02/walk.c3d,30.16,40.16,1,0
+P02_other,65.1,raw/P02/standing_other.c3d,raw/P02/walk.c3d,30.16,40.16,1,0
