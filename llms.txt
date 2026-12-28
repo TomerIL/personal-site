@@ -57,6 +57,18 @@ Not measured: load on the spine, injury risk, flexibility, training outcomes. Th
 
 - [Jiu-jitsu biomechanics in 3D](https://www.tomeryona.com/jiu-jitsu-biomechanics/): two grappling positions (an arm bar and an Americana) reconstructed in 3D from single photos with computer vision. SAM 3 separates the two people, MoGe-2 estimates the camera and the mat, and SAM 3D Body estimates each person's 3D joint centres and body mesh; eight joint angles per person are computed from the joint centres, and an anatomical skeleton (BodyParts3D) is posed inside each body. Interactive 3D view in the browser. The values are estimates from one image.
 
+## KineFigure (viewer for OpenSim results)
+
+KineFigure is a free web page by Tomer Yona that opens OpenSim files (.osim models, .mot and .sto results) in the browser and draws them: a musculoskeletal model with muscles coloured by activation or force, ground reaction forces, and curves of joint angles and moments over time or over the gait cycle. Beta version, December 2026.
+
+- Kinds of picture: many poses of one movement in one picture, poses above their curves, films, and a 3D view.
+- Saves PDF, SVG, PNG, TIFF, MP4, an interactive web page and a scene for Blender.
+- It shows results. It does not run scaling, inverse kinematics or any other OpenSim tool.
+- Checked against OpenSim 4.6 on 331 model files and 85 recordings: bones agree to within 0.01 mm, and all but 13 of 389,975 muscle lengths agree to within 0.05 mm.
+- Independent of the OpenSim project.
+- [Open KineFigure](https://www.tomeryona.com/kinefigure/)
+- To produce the files, see [Learn OpenSim](https://www.tomeryona.com/learn-opensim/), a guide by the same author.
+
 ## Open data
 
 - [COMPWALK-ACL dataset on Zenodo](https://doi.org/10.5281/zenodo.15624356): multi-pace IMU gait kinematics (Xsens Awinda) from 92 participants: healthy adults, healthy adolescents, and people with an ACL injury before and three months after reconstruction. CC BY 4.0. Trials are .mvnx files with paired .xlsx spreadsheets.

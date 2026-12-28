@@ -1,0 +1,134 @@
+KineFigure 0.4
+Pictures from OpenSim files, made in the browser.
+
+What comes from others, and under which licence
+
+
+1. Bone shapes of the Rajagopal model (data/bones.json)
+   Rajagopal A, Dembia CL, DeMers MS, Delp DD, Hicks JL, Delp SL. Full-body musculoskeletal model for
+   muscle-driven simulation of human gait. IEEE Trans Biomed Eng 2016;63(10):2068-2079. doi:10.1109/TBME.2016.2586891
+   Copyright (c) 2015 Stanford University
+   Changed for this page: coarse shapes were made smoother, inner walls were removed, coordinates are stored with 16 bits.
+
+   MIT License
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+   documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+   to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+   the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+   THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+   CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+   IN THE SOFTWARE.
+
+
+2. Shapes of the leg muscles (data/muscles.json)
+   BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution 4.0 International
+   https://creativecommons.org/licenses/by/4.0/, https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+   Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical
+   concepts. Nucleic Acids Res 2009;37:D782-D785. doi:10.1093/nar/gkn613
+   Version 4.0. Used: 34 muscles and the Achilles tendon of the right leg; the left leg is their mirror image. The
+   iliotibial tract and the patellar tendon are not from the atlas, they are drawn by the page.
+   Changed for this page: every bone of the atlas was fitted to the same bone of the Rajagopal model (stretched, turned and
+   moved), and the muscles were moved with the bones that they lie on. The surfaces were made smoother and got triangles of
+   even size; coordinates are stored with 16 bits. Six thin or flat muscles were moved outwards by 1 to 2 mm, so that
+   coarse surfaces do not cut through each other. The quadriceps tendon was cut at the kneecap. On the page the shapes
+   follow the muscle paths of the model.
+
+
+3. Bone shapes of the other OpenSim models (data/bones-gait.json, bones-arm.json, bones-spine.json)
+   From opensim-viewer, https://github.com/opensim-org/opensim-viewer, folder src/backend/backend/Geometry
+   Apache License, Version 2.0, https://www.apache.org/licenses/LICENSE-2.0
+   Changed for this page: coarse shapes were made smoother, coordinates are stored with 16 bits.
+
+
+4. Muscle wrapping, the joint between shoulder blade and rib cage, frames built from stations (app/osim.js),
+   and the rules for reading motion and storage tables (app/files.js)
+   The steps follow the source code of OpenSim, https://github.com/opensim-org/opensim-core
+   (GeometryPath, WrapCylinder, WrapSphere, WrapEllipsoid, ScapulothoracicJoint, StationDefinedFrame, Storage)
+   Copyright (c) 2005-2026 Stanford University and the Authors
+   Apache License, Version 2.0, https://www.apache.org/licenses/LICENSE-2.0
+   Changed: written again in JavaScript. Of the points along a wrap over an ellipsoid, about thirty are kept for drawing;
+   the length is taken from all of them.
+
+
+5. The example walk (data/example.json)
+   From example3DWalking in OpenSim, https://github.com/opensim-org/opensim-core, Apache License, Version 2.0
+   Data and model: Rajagopal et al. 2016 (see 1), with changes after Lai AKM, Arnold AS, Wakeling JM. Ann Biomed Eng
+   2017;45:2762-2774, and Uhlrich SD, Jackson RW, Seth A, Kolesar JA, Delp SL. Sci Rep 2022;12:9842.
+   Changed for this page: joint angles, muscle activations, muscle forces and joint moments were calculated again
+   with OpenSim 4.6. Ground force and EMG were cut to 0.6 to 2.2 s and thinned to 500 values per second; markers
+   were cut to the same time.
+
+
+6. The examples squat, kick and hop (data/example-squat.json, example-kick.json, example-hop.json)
+   From the AddBiomechanics dataset, core dataset 1.0, https://addbiomechanics.org/download_data.html
+   Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+   Werling K, Kaneda J, Tan A, et al. AddBiomechanics dataset: capturing the physics of human motion at scale. ECCV
+   2024. doi:10.1007/978-3-031-73223-2_27
+   Squats: subject 3, trial squats1, recorded by Uhlrich SD, Falisse A, Kidzinski L, et al. OpenCap: human movement
+   dynamics from smartphone videos. PLoS Comput Biol 2023;19(10):e1011462. doi:10.1371/journal.pcbi.1011462
+   Kick: subject 6, trial soccerkick_2; hop: subject 6, trial hopping_1, segment 1; both recorded by Han X, Senderling B,
+   To S, Kumar D, Whiting E, Saito J. GroundLink: a dataset unifying human body movement and ground reaction dynamics.
+   SIGGRAPH Asia 2023 Conference Papers. doi:10.1145/3610548.3618247
+   The model in these files is the Rajagopal model (see 1), scaled to each person by AddBiomechanics.
+   Changed for this page: joint angles, ground force and its moment were filtered with a second-order Butterworth filter
+   forwards and backwards (squats 6 Hz, kick and hop 10 Hz) and thinned; the times were cut and start at zero. Joint
+   moments and muscle activations were calculated from them with OpenSim 4.6 (inverse dynamics and static
+   optimization). The force left over at the pelvis was at most 4.8 % (squats), 7.0 % (kick) and 6.6 % (hop) of the
+   largest ground force, the moment left over at most 20, 79 and 96 N m.
+
+
+7. Example: a sharp turn while running (data/example-turn.json)
+   Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+   Nitschke M, Marzilger R, Leyendecker S, Eskofier BM. Optical motion capturing of change of direction motions
+   reconstructed with inverse kinematics and dynamics and optimal control simulation. Zenodo 2022.
+   doi:10.5281/zenodo.6949012. Participant 2, v-cut, trial 122, marker tracking simulation: model, joint angles,
+   ground forces and joint moments.
+   Nitschke M, Dorschky E, Leyendecker S, Eskofier BM. 3D kinematics and kinetics of change of direction motions
+   reconstructed from virtual inertial sensor data through optimal control simulation. Zenodo 2023.
+   doi:10.5281/zenodo.8183292. From it: the muscle forces of the same marker tracking simulation.
+   Changed for this page: comments were removed from the model, numbers were shortened to seven digits.
+
+
+8. Example: a running ostrich (data/example-ostrich_run.json)
+   Creative Commons Zero 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+   Rankin JW, Rubenson J, Hutchinson JR. Data from: Inferring muscle functional roles of the ostrich pelvic limb
+   during walking and running. Dryad 2017. doi:10.5061/dryad.fh3h6 (Zenodo record 4953932). Model with compliant
+   tendons, motion and ground forces of the run, bone shapes.
+   Changed for this page: comments were removed from the model, numbers were shortened to seven digits, the bone
+   shapes were made coarser and stored with 16 bits. The file ostrich_external_loads.xml, which says that the forces
+   act on the feet, was written for this page and does not come from the authors.
+
+
+9. Example: a simulated emu (data/example-emu.json)
+   Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+   van Bijlert PA. Supplementary data, models, and code for "Scaling contact force parameters across body
+   size". Zenodo 2026. doi:10.5281/zenodo.20730121. Model Dromaius_model_v4_intermed with its bone shapes,
+   and one periodic solution of the parameter sweep. The model comes from Van Bijlert PA, Van Soest AJ, Schulp AS,
+   Bates KT. Muscle-controlled physics simulations of bird locomotion resolve the grounded running paradox.
+   Sci Adv 2024;10(39):eado0936. doi:10.1126/sciadv.ado0936
+   This is a computer simulation, not a recorded bird.
+   Changed for this page: comments were removed from the model, numbers were shortened to seven digits, the bone
+   shapes were made coarser and stored with 16 bits.
+
+
+10. Letters like Arial, on request: Arimo (fonts/arimo-400.woff2, arimo-700.woff2, data/pdffont.json)
+   Copyright 2020 The Arimo Project Authors, https://github.com/googlefonts/arimo
+   SIL Open Font License, Version 1.1, https://openfontlicense.org. Reduced to the characters that are used.
+
+
+11. Letters on the page and in the pictures: Archivo (fonts/archivo.woff2, archivo-500.woff2, archivo-700.woff2,
+   data/pdffont-archivo.json)
+   Copyright 2020 The Archivo Project Authors, https://github.com/Omnibus-Type/Archivo
+   SIL Open Font License, Version 1.1, https://openfontlicense.org. Reduced to the characters that are used.
+
+
+12. Films: mp4-muxer 5.2.2 (app/lib/mp4-muxer.js)
+   Copyright (c) 2023 Vanilagy
+   MIT License (same text as under 1)

@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en" data-look="black" data-mode="plate">
+  <head>
+    <meta charset="utf-8" />
+    <title>KineFigure: turn OpenSim results into figures and videos</title>
+    <meta
+      name="description"
+      content="Free online visualizer for OpenSim musculoskeletal models. Open .osim, .mot and .sto files in the browser: muscle activation, forces, gait cycle, video."
+    />
+    <meta name="author" content="Tomer Yona, PhD" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://www.tomeryona.com/kinefigure/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tomer Yona" />
+    <meta property="og:title" content="KineFigure: turn OpenSim results into figures and videos" />
+    <meta
+      property="og:description"
+      content="Free online visualizer for OpenSim musculoskeletal models. Open .osim, .mot and .sto files in the browser: muscle activation, forces, gait cycle, video."
+    />
+    <meta property="og:url" content="https://www.tomeryona.com/kinefigure/" />
+    <meta property="og:image" content="https://www.tomeryona.com/kinefigure/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Seven moments of a hop on the left leg, drawn by KineFigure: a skeleton with leg muscles coloured by activation, and the ground reaction force of the left foot"
+    />
+    <meta property="og:locale" content="en_US" />
+    <link rel="alternate" type="text/plain" title="Site summary for AI assistants" href="https://www.tomeryona.com/llms.txt" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="KineFigure: turn OpenSim results into figures and videos" />
+    <meta
+      name="twitter:description"
+      content="Free online visualizer for OpenSim musculoskeletal models. Open .osim, .mot and .sto files in the browser: muscle activation, forces, gait cycle, video."
+    />
+    <meta name="twitter:image" content="https://www.tomeryona.com/kinefigure/share.jpg" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://www.tomeryona.com/kinefigure/#page",
+      "url": "https://www.tomeryona.com/kinefigure/",
+      "name": "KineFigure: turn OpenSim results into figures and videos",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://www.tomeryona.com/#website"
+      },
+      "mainEntity": {
+        "@id": "https://www.tomeryona.com/kinefigure/#app"
+      },
+      "breadcrumb": {
+        "@id": "https://www.tomeryona.com/kinefigure/#breadcrumb"
+      },
+      "relatedLink": "https://www.tomeryona.com/learn-opensim/",
+      "datePublished": "2026-12-28",
+      "dateModified": "2026-12-28"
+    },
+    {
+      "@type": "WebApplication",
+      "name": "KineFigure",
+      "alternateName": "KineFigure: turn OpenSim results into figures and videos",
+      "url": "https://www.tomeryona.com/kinefigure/",
+      "description": "Free online visualizer for OpenSim musculoskeletal models. Open .osim, .mot and .sto files in the browser: muscle activation, forces, gait cycle, video.",
+      "inLanguage": "en",
+      "applicationCategory": "EducationalApplication",
+      "applicationSubCategory": "Biomechanics, musculoskeletal modelling",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript and WebGL 2",
+      "softwareVersion": "0.4.11 beta",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      },
+      "image": "https://www.tomeryona.com/kinefigure/share.jpg",
+      "author": {
+        "@type": "Person",
+        "@id": "https://www.tomeryona.com/#person",
+        "name": "Tomer Yona",
+        "honorificSuffix": "PhD",
+        "url": "https://www.tomeryona.com/"
+      },
+      "isPartOf": {
+        "@id": "https://www.tomeryona.com/#website"
+      },
+      "keywords": "OpenSim, OpenSim viewer, OpenSim visualizer, .osim file, .mot file viewer, .sto file viewer, musculoskeletal model, muscle activation, ground reaction force, gait cycle, inverse kinematics, static optimization, biomechanics",
+      "@id": "https://www.tomeryona.com/kinefigure/#app",
+      "creativeWorkStatus": "Beta",
+      "publisher": {
+        "@id": "https://www.tomeryona.com/#person"
+      },
+      "datePublished": "2026-12-28",
+      "dateModified": "2026-12-28",
+      "featureList": [
+        "Opens .osim models and .mot and .sto results in the browser",
+        "Colours leg muscles by activation or force",
+        "Shows ground reaction forces and muscle paths",
+        "Curves of joint angles, moments and forces over time or over the gait cycle",
+        "3D view",
+        "Saves PDF, SVG, PNG, TIFF, MP4, an interactive web page and a scene for Blender"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://www.tomeryona.com/kinefigure/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Tomer Yona",
+          "item": "https://www.tomeryona.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "KineFigure",
+          "item": "https://www.tomeryona.com/kinefigure/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <meta
+      name="claude:search"
+      content="KineFigure turns OpenSim results into pictures for papers, slides and posters. Drop in a model, a motion, ground forces and muscle activations, then choose poses (many moments of a movement in one picture, like a chronophotograph), a figure (each pose above its own moment on the curves), a film, or a 3D view to turn, enlarge and ask. Leg muscles have anatomical shapes, coloured by activation. Navy, white and line looks; saves PDF, TIFF, SVG, PNG, MP4, an interactive web page and a scene for Blender. Works for walking and running, for repetitions such as squats, for single movements such as a kick, and for animal models such as an ostrich. Opens with an example, a sharp turn while running."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="icon-48.png" sizes="48x48" type="image/png" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#070b24" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="more.css" />
+  </head>
+  <body class="wait">
+    <header>
+      <h1><button type="button" id="about" aria-haspopup="dialog" title="About KineFigure and its limits">KineFigure</button><span class="beta" title="Beta version: still being tested">Beta</span></h1>
+      <div class="modes" role="tablist" aria-label="Kind of picture">
+        <button type="button" role="tab" data-m="plate" aria-selected="true"><i></i>Poses</button>
+        <button type="button" role="tab" data-m="figure" aria-selected="false" tabindex="-1"><i></i>Curves</button>
+        <button type="button" role="tab" data-m="film" aria-selected="false" tabindex="-1"><i></i>Film</button>
+        <button type="button" role="tab" data-m="solid" aria-selected="false" tabindex="-1"><i></i>3D</button>
+      </div>
+      <p id="say"></p>
+      <div class="acts">
+        <button type="button" id="undo" class="plain icon" aria-label="Undo" title="Undo" disabled>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8h8.2a4.3 4.3 0 0 1 0 8.6H8M4 8l4-4M4 8l4 4" /></svg>
+        </button>
+        <button type="button" id="redo" class="plain icon" aria-label="Redo" title="Redo" disabled>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8H7.8a4.3 4.3 0 0 0 0 8.6H12M16 8l-4-4M16 8l-4 4" /></svg>
+        </button>
+        <button
+          type="button"
+          id="bare"
+          class="plain icon"
+          aria-pressed="false"
+          aria-label="Only the picture"
+          title="Only the picture (F)"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5V3h4.5M17 7.5V3h-4.5M3 12.5V17h4.5M17 12.5V17h-4.5" /></svg>
+        </button>
+        <button type="button" id="files" class="plain">Open files<i id="count"></i></button>
+        <button type="button" id="save" class="solid">Save</button>
+      </div>
+    </header>
+    <main>
+      <section id="desk" aria-label="Picture">
+        <div
+          id="sheet"
+          tabindex="0"
+          role="application"
+          aria-label="The picture. Arrow keys turn it, plus and minus come closer or go back, Enter asks the most active muscles one after the other."
+          aria-describedby="alt"
+        >
+          <canvas id="page" width="16" height="9"></canvas>
+          <canvas id="veil" hidden></canvas>
+          <div id="hair" hidden></div>
+          <i class="crop a"></i><i class="crop b"></i><i class="crop c"></i><i class="crop d"></i>
+        </div>
+        <p id="only" hidden><span></span><button type="button">Show all muscles</button></p>
+        <p id="hint"><span></span><button type="button" id="large" class="link" hidden>Larger</button></p>
+        <button type="button" id="play2" aria-label="Play" hidden>
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path class="p" d="M5 3v14l12-7z" />
+            <path class="s" d="M4 3h4v14H4zM12 3h4v14h-4z" />
+          </svg>
+        </button>
+        <div id="card" role="status" hidden></div>
+        <p id="alt" class="unseen"></p>
+        <div id="toast" role="status" hidden></div>
+        <p id="wait" role="status">Loading the skeleton, the muscles and an example</p>
+      </section>
+      <section id="strip" aria-label="Time">
+        <button type="button" id="play" aria-label="Play" hidden>
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path class="p" d="M5 3v14l12-7z" />
+            <path class="s" d="M4 3h4v14H4zM12 3h4v14h-4z" />
+          </svg>
+        </button>
+        <div id="track">
+          <canvas id="reel"></canvas>
+          <div id="head" role="slider" tabindex="0" aria-label="Moment" hidden></div>
+          <div id="marks"></div>
+          <div id="gA" class="grip" role="slider" tabindex="0" aria-label="Start"></div>
+          <div id="gB" class="grip" role="slider" tabindex="0" aria-label="End"></div>
+        </div>
+        <p class="times">
+          <span class="who"><span id="tag"></span><span id="tries" data-tries hidden></span></span>
+          <span class="when"
+            ><span id="span"></span
+            ><span id="part" hidden
+              ><button type="button" class="nudge" id="prev">
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1.5 3.5 6 8 10.5" /></svg></button
+              ><span id="name"></span
+              ><button type="button" class="nudge" id="next">
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 1.5 8.5 6 4 10.5" /></svg></button></span
+            ><button type="button" class="link" id="back" hidden></button
+            ><button type="button" class="link" id="all" hidden>Whole file</button></span
+          >
+          <a id="toMore" href="#more"
+            >What KineFigure is<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 4 6 8.5 10.5 4" /></svg
+          ></a>
+        </p>
+      </section>
+      <aside id="panel" aria-label="Settings"></aside>
+    </main>
+    <section id="more" aria-labelledby="hMore">
+      <div class="in">
+        <div class="g">
+          <div class="top">
+            <h2 id="hMore" tabindex="-1">KineFigure: turn OpenSim results into figures and videos</h2>
+            <p class="by">by <a href="https://www.tomeryona.com">Tomer Yona, PhD</a></p>
+            <p class="lead">
+              KineFigure opens the files that OpenSim writes (.osim, .mot, .sto) and draws them in your browser: the musculoskeletal
+              model with its muscles coloured by activation or force, the ground reaction forces, and joint angles and moments
+              over time or over the gait cycle. It makes figures for papers, slides and posters, films of a movement, and a 3D
+              view to explore. It does not run the tools of OpenSim. It shows their results.
+            </p>
+          </div>
+          <div class="how">
+            <h3>How to use it</h3>
+            <ol>
+              <li>
+                Press Open files, or drop the files of one trial on the page: the model (.osim), the motion, and what else you
+                have.
+              </li>
+              <li>Choose Poses, Curves, Film or 3D.</li>
+              <li>Press Save.</li>
+            </ol>
+            <p>Without files, the page opens with an example, a sharp turn while running, and offers a hop, a walk, squats, a kick, a running ostrich and a simulated emu.</p>
+            <h3>Privacy</h3>
+            <p>Your files stay on your device. The page reads them in the browser and sends nothing to a server.</p>
+          </div>
+          <div class="col">
+            <h3>What it reads</h3>
+            <ul>
+              <li>Models: .osim files of OpenSim 1.9 to 4.6</li>
+              <li>Motion: .mot or .sto from inverse kinematics, or a states file</li>
+              <li>Ground reaction forces: .mot or .sto, with the ExternalLoads .xml if there is one</li>
+              <li>Muscles: activations and forces (.sto) from static optimization, CMC or Moco</li>
+              <li>Joint moments: .sto from inverse dynamics</li>
+              <li>Measured EMG, markers (.trc), and other .sto, .mot or .csv tables as curves</li>
+              <li>Bone shapes of your own model: .vtp (as text), .stl or .obj</li>
+            </ul>
+            <p>
+              It was tested with models and result files from public projects, among them OpenCap, AddBiomechanics, Pose2Sim,
+              PredSim, OpenSim Moco and OpenSim Creator, and with arm, shoulder, spine and neck models as well as legs.
+            </p>
+          </div>
+          <div class="col">
+            <h3>What you get</h3>
+            <ul>
+              <li>Poses: many moments of a movement in one picture</li>
+              <li>
+                Curves: the poses above joint angles, forces and muscle activation, over time or in per cent of the gait cycle
+              </li>
+              <li>Film: the body moves while the curves are drawn</li>
+              <li>3D: turn the body and click a muscle to read its value</li>
+              <li>Files to keep: PNG, TIFF at 600 dpi, SVG, PDF, MP4, a web page in one file, and a scene for Blender</li>
+            </ul>
+          </div>
+          <div class="col">
+            <h3>What .osim, .mot and .sto files are</h3>
+            <p>
+              An .osim file holds the model: bodies, joints, muscles and their paths, written as XML. A .mot file is a table over
+              time, most often joint angles from inverse kinematics or ground reaction forces. A .sto file is a table of the same
+              kind. Most results of OpenSim's tools are stored in one: muscle activations and forces, joint moments, states.
+            </p>
+            <p>
+              All three are plain text. A text editor or a spreadsheet shows them as numbers. KineFigure shows them as a moving body.
+            </p>
+          </div>
+          <div class="ask">
+            <h3>Questions</h3>
+            <dl class="faq">
+              <div>
+                <dt>How do I open a .sto or .mot file online?</dt>
+                <dd>
+                  Open it here together with its .osim model. A motion moves the body, and other tables appear as curves. The list
+                  under Open files says what each file was taken for. Without the model, the page asks for it.
+                </dd>
+              </div>
+              <div>
+                <dt>Can I look at an .osim model without installing OpenSim?</dt>
+                <dd>
+                  Yes. Open the .osim file alone and the model stands in its default pose. The bone shapes of common models are
+                  built in. For other models, add the shape files that came with the model.
+                </dd>
+              </div>
+              <div>
+                <dt>Can I colour the muscles by activation and save a video?</dt>
+                <dd>
+                  Yes. Add the activation file from static optimization, CMC or Moco. Film plays the movement with coloured
+                  muscles, and Save writes an MP4. Equal steps of activation are equal steps of lightness, and the scale stands in
+                  the picture.
+                </dd>
+              </div>
+              <div>
+                <dt>Can I plot joint angles over the gait cycle in per cent?</dt>
+                <dd>
+                  Yes. KineFigure looks for gait cycles in the recording, from the ground reaction force and the movement of the feet,
+                  and Curves can run from 0 to 100 % of a cycle. In other movements it looks for repetitions, such as squats.
+                </dd>
+              </div>
+              <div>
+                <dt>Does it work with results from OpenCap, AddBiomechanics or Pose2Sim?</dt>
+                <dd>Yes. Result files from these three, from PredSim and from OpenSim Moco were part of the tests.</dd>
+              </div>
+              <div>
+                <dt>Can I take the scene to Blender?</dt>
+                <dd>
+                  Yes. Save offers a scene for Blender: a zip file with a script that builds the bones, the muscles and the
+                  motion.
+                </dd>
+              </div>
+              <div>
+                <dt>Does it run inverse kinematics or static optimization?</dt>
+                <dd>No. It draws finished results. The calculations are done in OpenSim.</dd>
+              </div>
+              <div>
+                <dt>Is it free, and what do I need?</dt>
+                <dd>It is free, with no account and nothing to install. A current browser on a computer or a phone is enough.</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="exact">
+            <h3>How exact it is</h3>
+            <p>
+              The page calculates bones and muscle paths itself. It was compared with OpenSim 4.6 on 331 model files and 85
+              recordings. In all models every bone is in the same place to within 0.01 mm, and all but 13 of 389,975 muscle
+              lengths agree to within 0.05 mm.
+            </p>
+            <p>The rules of reading, the numbers and the limits are under About, which opens from the name KineFigure at the top.</p>
+          </div>
+          <div class="end">
+            <p>
+              KineFigure is one of several tools from <a href="https://www.tomeryona.com">Tomer Yona, PhD</a>.
+              <a href="https://www.tomeryona.com/learn-opensim/" data-guide>Learn OpenSim</a>, the guide on the same site, teaches the steps that
+              produce these files. OpenSim is open-source software for musculoskeletal modelling and simulation. KineFigure is
+              independent of the OpenSim project.
+            </p>
+            <p class="links"><a href="https://www.tomeryona.com/learn-opensim/">Learn OpenSim, the guide</a><a href="https://www.tomeryona.com">Visit tomeryona.com</a><a href="#">Back to the tool</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <dialog id="dFiles" aria-labelledby="hFiles">
+      <div class="dtop">
+        <h2 id="hFiles" tabindex="-1">Open files</h2>
+        <button type="button" class="x" data-close aria-label="Close"></button>
+      </div>
+      <p id="howFiles">
+        Drop them anywhere on this page, all at once: the model (.osim) and what you have from the same trial. They stay on this
+        device.
+      </p>
+      <div class="row2">
+        <button type="button" id="pickFiles" class="solid">Choose files</button>
+      </div>
+      <p class="line"><span>Or look at an example:</span><span data-tries></span></p>
+      <input type="file" id="input" multiple hidden accept=".osim,.mot,.sto,.trc,.csv,.txt,.xml,.vtp,.stl,.obj,.png" />
+      <input type="file" id="folder" webkitdirectory hidden />
+      <h3 id="hLog">What was read</h3>
+      <ul id="log"></ul>
+      <h3>What you can add</h3>
+      <dl>
+        <dt>Motion</dt>
+        <dd>.mot or .sto from inverse kinematics</dd>
+        <dt>Forces</dt>
+        <dd>
+          .mot with force and point of application. Add the ExternalLoads .xml if a force acts on another body than the feet, for
+          example a hand
+        </dd>
+        <dt>Muscles</dt>
+        <dd>activation and force .sto from static optimization, CMC or Moco</dd>
+        <dt>Joint moments</dt>
+        <dd>.sto from inverse dynamics</dd>
+        <dt>EMG</dt>
+        <dd>a table with muscle names and &ldquo;emg&rdquo; in the file name</dd>
+        <dt>Markers</dt>
+        <dd>.trc, drawn as dots on the body</dd>
+        <dt>Other tables</dt>
+        <dd>any .sto, .mot or .csv with time in the first column</dd>
+        <dt>Bones</dt>
+        <dd>
+          your own shapes: the Geometry folder of your OpenSim installation.
+          <button type="button" class="link" id="pickFolder">Choose the folder</button>
+        </dd>
+      </dl>
+    </dialog>
+
+    <dialog id="dList"></dialog>
+    <dialog id="dSave" aria-label="Save"></dialog>
+
+    <dialog id="dAbout" aria-labelledby="hAbout">
+      <div class="dtop">
+        <h2 id="hAbout" tabindex="-1">About and limits</h2>
+        <button type="button" class="x" data-close aria-label="Close"></button>
+      </div>
+      <p>
+        KineFigure draws OpenSim results for papers, slides and posters. The idea of many moments in one picture comes from
+        &Eacute;tienne-Jules Marey, who put a whole movement on one photographic plate in the 1880s. What it reads and how to use it are described
+        <a href="#more" data-close>below the tool</a>. How to produce the files is taught in
+        <a href="https://www.tomeryona.com/learn-opensim/">Learn OpenSim</a>, a guide by the same author.
+      </p>
+      <p>This is a beta version. It is still being tested; please report errors through <a href="https://www.tomeryona.com/#contact">tomeryona.com</a>.</p>
+      <h3>Keys</h3>
+      <p>
+        Space plays and stops. Comma and full stop go 0.01 s back and forward, with Shift 0.1 s. With the picture chosen: arrows
+        turn it, + and &minus; change the size, 0 shows the whole picture, Enter goes from muscle to muscle and shows its numbers.
+        F shows only the picture. Ctrl Z takes a step back, Ctrl Shift Z does it again.
+      </p>
+      <h3>How exact it is</h3>
+      <p>
+        The page calculates bones and muscle paths itself, in the browser. It was compared with OpenSim 4.6 on 331 model files
+        (leg, whole body, spine, arm, wrist, shoulder and neck, in old and new file formats), in 25 poses each: the models that
+        come with OpenSim, and models from other public projects, among them those used by OpenCap, AddBiomechanics, Pose2Sim,
+        PredSim and OpenSim Creator, and the MoBL-ARMS arm model. In all of them every bone is in the same place to within 0.01
+        mm. Of 389,975 muscle lengths, all but 13 agree to within 0.05 mm with the length along the path points that OpenSim gives
+        for the same pose, and all but five to within 0.5 mm. The five belong to the long head of the triceps in three arm models:
+        in poses at the ends of the joint ranges it winds more than once around a thin cylinder.
+      </p>
+      <p>
+        Whole recordings were checked in the same way. 85 recordings from eleven public projects, among them OpenCap, the test
+        files of the program behind AddBiomechanics, Pose2Sim, PredSim and the files of the OpenSim Moco paper (walking, running,
+        sprinting, squats, sit-to-stand, drop jumps, arm movements, and knee tests on a model with ligaments) were loaded as in
+        the page and posed at up to twelve moments each. In 84 of them every bone is where OpenSim 4.6 puts it for the same row of
+        the file, to within 0.01 mm, and all 70,954 muscle lengths agree to within 0.01 mm. In the other one, two locked
+        coordinates take the values of the file by the rule described below, which moves the foot by 0.05 mm. For this test
+        OpenSim set the values of the file and solved its constraints, without holding clamped coordinates in their range, as its
+        own program does when it shows a motion. Six more motions were written by OpenSim itself for an arm, a shoulder and a neck
+        model, in degrees and in radians; the page read all six back to within 0.01 mm.
+      </p>
+      <p>
+        Rules that these models seldom need were checked against OpenSim 4.6 on small test models built for the purpose: joints
+        written from the far body to the near one or marked as reversed, frames with the same name on two bodies (also where the
+        parts that hold them share a name), coordinates of two joints with the same name, step and stair functions, locked,
+        coupled and prescribed coordinates, and motions in degrees for model files older than OpenSim 4.
+      </p>
+      <p>
+        Where a muscle runs over two wrapping surfaces in a row, OpenSim 4.6 itself reports a length that can differ from the
+        length along its own path points: in 2,693 of the 389,975 cases by more than 0.5 mm, in the calf muscles of common leg
+        models by up to 11 mm, in shoulder muscles of an arm model by up to 29 mm. The change log of OpenSim lists this as an
+        error that is repaired in version 4.6.1 (pull request 4485). This page follows the path points.
+      </p>
+      <p>
+        Tables are read by the rules of OpenSim's own reader: degrees or radians, rows with the same time, labels. Of 390 motion
+        and storage files that come with OpenSim, 375 gave the same rows and numbers here and in OpenSim 4.6. The others hold
+        several numbers in each cell or only a time column; the page declines them and says why.
+      </p>
+      <h3>How the files are read</h3>
+      <p>
+        The reader follows OpenSim 4.6, also where that differs from what a file says. Whether a coordinate is an angle, a length
+        or coupled is worked out from its joint, as OpenSim 4 does; the word that older model files hold for this is not used. It
+        decides which columns of a motion in degrees are converted. A locked coordinate keeps the value of the model, whatever the
+        motion file says. Only if all values of the file stay within 0.02 (radians or metres) of it are they taken from the file,
+        because OpenSim holds a lock as exactly as it solves its constraints and writes that value down (the 0.02 are a choice of
+        this page). A coordinate that follows another one (the kneecap) is always calculated from its function. Values outside a
+        range are drawn as the file gives them; the list under Open files names clamped coordinates that sit at the end of their
+        range. Three things differ from OpenSim and are named in that list when they occur: a coordinate that the model moves by a
+        function of time (prescribed) takes its values from the motion file; a function that the page cannot calculate (GCVSpline,
+        ExpressionBasedFunction) counts as 0; rows without numbers in a motion use the model's own value.
+      </p>
+      <p>
+        Frames, points and coordinates are found by their whole path, as in OpenSim, because two of them may share a name. Two
+        joints may each have a coordinate called rx: the first keeps its name, a later one is called joint/rx here, and a motion
+        file has to name it by its path (/jointset/joint/rx/value), as a states file does. A muscle whose file leaves out the
+        largest force, the fibre length or the tendon length gets the default values of OpenSim (1000 N, 0.1 m, 0.2 m). Wrapping
+        surfaces are read from bodies and from frames on bodies. A body that no joint holds floats, as in OpenSim (a free joint to
+        the ground, called free_ and the name of the body). A joint that closes a ring of bodies is not used; the bodies follow
+        the other joints, and the list under Open files names the joint.
+      </p>
+      <p>
+        Forces are drawn where the file puts them. If the ExternalLoads file says that a force or its point is written in the axes
+        of a body, it is turned into the axes of the lab first. Without that file the page takes both as written in the lab.
+        Between two rows, force and point lie on a straight line, as in OpenSim. One exception is a choice of this page: next to a
+        row without force (below 20 N) the point is taken from the row with force, because many files hold the point 0, 0, 0 while
+        the foot is in the air. The free moment of a force plate (the torque columns) is not read. If the point of a force lies
+        more than half a metre from every foot while the force is above a fifth of body weight, the list under Open files says so
+        and the force is still drawn where the file puts it (the half metre is a choice of this page). Where a loads file puts
+        several plates on one foot, the curve of that foot is the sum of their forces, as in OpenSim. Where it puts a force on one
+        foot while the point of the force lies under the other one, the page follows the file and says so in the list. In the
+        curves, upward is the lab's Y axis, forward is the direction in which the body travels, or faces over the whole recording
+        if it stays in place, and sideways is to the right of that. Within 14 degrees of an axis of the lab the axis itself counts
+        (a choice of this page).
+      </p>
+      <p>
+        Joint moments are the generalized forces that OpenSim's inverse dynamics writes: the net moment about each coordinate, not
+        the moment of single muscles. The page calls them residual only for the body that floats over the ground (the pelvis in
+        most models), where they show how far motion and measured forces disagree. For a coupled coordinate OpenSim writes a
+        column that ends in "force"; the page shows it as a generalized force without a unit.
+      </p>
+      <h3>What the picture does not say</h3>
+      <p>
+        Leg muscles have shapes from an anatomical atlas of one body (BodyParts3D), fitted to the bones of your model and carried
+        along by its muscle paths. A muscle gets thicker when its path gets shorter. None of this was measured in your
+        participant. In two places the drawing follows the anatomy more than the path in the model: the quadriceps tendons end at
+        the kneecap, and the gluteus maximus is held partly by the pelvis and the thigh bone. The iliotibial tract does not come
+        from the atlas. The page draws it as a narrow, tight band from the end of the tensor fasciae latae over the outside of the
+        thigh to the place on the shin bone where the model attaches that muscle. The wide sheet around it and other connective
+        tissue are left out, because they would hide the muscles under them.
+      </p>
+      <p>
+        The stains, pores and fine grain on the bones are decoration. They are the same for everyone and say nothing about the
+        bones of your participant.
+      </p>
+      <p>
+        All other muscles, and all muscles if you choose Simple, are spindles. The model holds no volume, so the page works one
+        out: maximum isometric force divided by 60 N/cm&sup2;, times optimal fibre length. The 60 N/cm&sup2; are a choice of this
+        page; it is the value of the model of Rajagopal et al. 2016, and other models were built with other values. A short,
+        strong muscle is drawn thinner than that. Fine lines on a muscle show the direction of its fibres, not single fibres. In
+        the vasti, the rectus femoris, the biceps femoris, the semimembranosus and the muscles of the lower leg they are tilted by
+        the pennation angle of the model. In the other leg muscles they run without this angle.
+      </p>
+      <p>
+        The page draws results. It does not test whether they are right. Marker errors, residual forces and measured EMG are still
+        yours to check.
+      </p>
+      <h3>How true the colours are</h3>
+      <p id="true">
+        Equal steps of activation are equal steps of lightness. Light and shade make a muscle look round, but they would also
+        change what its colour says: a muscle that faces the lamp would look more active than it is on navy, and less active on
+        white. So the page first draws a small trial picture and measures how bright each muscle comes out from this side. Then it
+        raises or lowers the colour of the muscle, so that the middle of what you see of it has the colour of the scale. Within a
+        muscle, light and shade stay.
+      </p>
+      <p>
+        As a test, the values were read back from 72 pictures of six examples in the red scale, 900 pixels wide (3D views from four
+        directions, poses and curves), by the middle colour of each muscle of which at least 350 pixels could be seen (1116 times).
+        On navy the mean error was 0.006, 95 % were within 0.02, and the largest error was 0.08 (1 is the end of the scale). On white
+        it was 0.02, 0.06 and 0.13: there, muscles at rest look a little more active than they are. Thinner strips can be further off.
+        80 % of the surface of these muscles was within 5 steps of lightness (of 100) from the scale. While the body moves, in a film
+        or under your hand, this correction is not made, because small pieces of muscle would flicker. Without it, in 3D views of the
+        hop and the walk, the mean error was 0.02 on navy and 0.04 on white, 95 % were within 0.06 and 0.09, and the largest was 0.12.
+        Blender has its own light; there the correction is not made either. In the line look, the share of ink is 0.94
+        times the activation, so that a little white stays at 1; of 96 large muscle areas, 95 % were within 0.03 of that. For an
+        exact number, point at the muscle.
+      </p>
+      <p>
+        Where poses overlap, one whole body lies in front of the other. Side by side, it is the one whose muscles are more active
+        (activation squared, added over all muscles, large ones counting more) or, without activation, the later one; where the
+        poses are at different distances from the eye, as in a walk seen at an angle, it is the nearer one; overlaid, it is the
+        later one. Colours are never mixed. The glow in the navy look lies behind the body. If the files hold no activation and
+        no muscle force, all muscles have the colour of clay (in the line look, an even light grey). It is not on the scale and
+        stands for no value. A muscle that is missing in the file has this colour too, and the caption names it. So have all
+        muscles at a moment that the file does not cover. Nothing is filled in.
+      </p>
+      <p>
+        Many OpenSim files have one column for every muscle: activations and forces, but also controls (excitations), moment arms,
+        lengths, velocities, pennation angles and powers. Only activations and forces colour the muscles. The page tells them
+        apart by the title of the table and by the end of the file name, as OpenSim writes them. A table with EMG in its name or
+        title counts as measured EMG, unless the name also says that a model made the numbers (the name of an OpenSim tool,
+        EMG-driven, EMG-informed, activation, force). Some programs (PredSim is one) write joint angles and activations into one
+        table. Such a table also moves the body if no other file holds the motion and its joint columns can be angles: none beyond
+        two full turns, at least one that changes by more than 0.05 rad (both limits are choices of this page). A table whose name
+        ends in torques or moments is not taken for a motion, even if its columns are named like joints. If neither says anything,
+        the numbers decide, and the list under Open files says so. The other tables are offered as curves. Activations that go
+        above 10 are read as per cent. Muscle forces have to be in newtons. If the largest one is more than five times the maximum
+        isometric force of the strongest muscle of the model, the list says so; the factor five is a choice of this page. From
+        100,000 on, an axis or a scale counts in a power of ten, which stands with the unit. Of two files of one kind the one that
+        came last is used.
+      </p>
+      <h3>Which moments, lines and names are shown</h3>
+      <p>
+        No standard says which moments a picture must show, so these are choices of this page. Poses at events: the first and the
+        last moment, a foot that lands or leaves the ground (force above 20 N), the highest and the lowest point of the centre of
+        mass (from the masses in the model), the largest force from the ground (the forces on all feet added as vectors), the
+        moment when the muscles are most active (activation squared, added over all muscles, large ones counting more), and in a
+        kick the moments when the foot is fastest and, after that, farthest ahead of the pelvis. The centre of mass is used only
+        for a model that is free to move over the ground, not for an arm on a fixed trunk. If there is room, more poses go into
+        the gaps with most movement, where long gaps count a little more.
+      </p>
+      <p>
+        The thin force lines and the curve over their tips are drawn from a force of 20 % of body weight on, because the place
+        where a small force acts is uncertain. The arrow of a pose is always drawn. Names go to the muscles that are most active
+        and of which enough can be seen; activation counts more than visible surface. A muscle of which less can be seen than the
+        dot at the end of its line gets no name. Only if its activation is above 0.5, it gets one with a smaller dot. If both legs
+        use the same muscle about equally (difference below 0.05), it is named once.
+      </p>
+      <h3>Quick, Fine, Finest</h3>
+      <p>
+        These three draw the same data at the same places. They differ in the number of directions the light comes from (15, 50 or
+        160 on the screen; 40, 75 or 200 in saved pictures) and in how round the muscles are. For still more, take the scene to
+        Blender: under Save, or with the button under these three.
+      </p>
+      <h3>How it cuts a recording</h3>
+      <p>
+        First it looks for gait cycles: a foot lands (force above 20 N or, where a step missed the plate, the moment when the foot
+        is farthest ahead of the pelvis) and lands again, the other foot lands in between, and the legs end as they began. An end
+        of a cycle for which no force was measured is called estimated, under the pose and in the caption. If there are none, it
+        looks for repetitions: the joints leave their resting posture together and come back. If there is only one movement with
+        rest before or after it, it is shown from its first to its last moment. If the body moves from the first row to the last,
+        the whole file is shown. You can always move both ends yourself.
+      </p>
+      <p>
+        The limits for this are choices of this page, not a standard. They were set on 323 recordings from the AddBiomechanics
+        dataset and then tried on 237 others. There, a gait cycle was found in 120 of 127 recordings of walking, running, stairs
+        and ramps, and in none of the 110 other recordings. In 18 of 20 sets of squats and sit-to-stands every repetition was
+        found; the reason for the two misses was corrected afterwards.
+      </p>
+      <p>
+        Poses spaced by movement: the page adds up how far all joints turn and how far the pelvis moves, and draws a pose each
+        time the same distance is covered. This spacing says nothing about time; the times are written under the poses.
+      </p>
+      <h3>Not read</h3>
+      <p>
+        Binary .vtp shapes, moving path points that use functions this page does not know, the free moment of a force plate,
+        tables of orientations or marker positions (.sto with several numbers in each cell), model files older than OpenSim 1.9
+        (OpenSim 4 does not open them either), and C3D files. If something is left out, the list under Open files says so.
+        Ligaments, path springs and path actuators are read with their paths but not drawn; only muscles are.
+      </p>
+      <h3>Credits</h3>
+      <p>
+        Leg muscles: BodyParts3D, &copy; The Database Center for Life Science licensed under CC Attribution 4.0 International
+        (Mitsuhashi et al. 2009), changed for this page. Bone shapes: Rajagopal et al. 2016, &copy; 2015 Stanford University, MIT
+        License; for other models, opensim-viewer by the OpenSim project, Apache License 2.0. Muscle wrapping (cylinder, sphere,
+        ellipsoid and ring, with the least-squares routine that OpenSim uses for the ring), the joint between shoulder blade and
+        rib cage, the spine joint of constant curvature and the rules for reading tables follow the OpenSim source code, Apache
+        License 2.0. The walk is example3DWalking from OpenSim, Apache License 2.0, with data and model from Rajagopal et al. 2016
+        and changes after Lai et al. 2017 and Uhlrich et al. 2022. For this page, joint angles, activations and moments were
+        calculated again with OpenSim 4.6; force and EMG were cut to 0.6 to 2.2 s and thinned to 500 values per second. The EMG
+        file does not name the leg; it is shown for the right leg, whose calculated activations it follows. Because the leg was
+        chosen in this way, the match says nothing about how good the model is. The squats, the kick and the hop come from the
+        AddBiomechanics dataset (Werling et al. 2024, CC BY 4.0); Uhlrich et al. 2023 recorded the squats, Han et al. 2023 the
+        kick and the hop. For this page, motion and force were filtered (6 Hz for the squats, 10 Hz for the others), and moments
+        and activations were calculated with OpenSim 4.6. Where an activation reaches 1 or a joint reaches the end of its range,
+        the model held the value back; the list under Open files says where. The sharp turn comes from Nitschke et al. 2022 and 2023 (CC BY 4.0), the running ostrich from Rankin, Rubenson and Hutchinson 2017 (CC0), and the emu from van Bijlert 2026 (CC BY 4.0); the emu is a computer simulation, not a recorded bird. For this page, their numbers were shortened and the bone shapes of the two birds were made coarser. The file that says where the ground force acts on the ostrich was written for this page and does not come from the authors. Letters: Archivo, and Arimo on request. Films:
+        mp4-muxer, MIT License.
+      </p>
+      <details id="lic">
+        <summary>Full licence notes</summary>
+        <pre id="lictext"></pre>
+      </details>
+    </dialog>
+    <div id="dropzone" aria-hidden="true">Drop the files here</div>
+    <script type="module" src="app/main.js"></script>
+  </body>
+</html>
