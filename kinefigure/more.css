@@ -1,0 +1,225 @@
+/* The text under the tool, for readers who scroll on and for search engines. On a wide screen the tool keeps the whole first
+   screen: this part has no height of its own in the grid of the page and hangs below it. */
+#more {
+  height: 0;
+  overflow: visible;
+}
+#more .in {
+  background: var(--bg);
+  border-top: 1px solid var(--rule);
+  padding: 72px 26px 88px;
+  color: color-mix(in srgb, var(--ink) 84%, var(--bg));
+  font-size: 16px;
+  line-height: 1.55;
+}
+#more .g {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 64px 40px;
+  max-width: 1340px;
+}
+#more .top {
+  grid-column: span 7;
+}
+#more .how {
+  grid-column: 9 / span 4;
+}
+#more .col,
+#more .exact {
+  grid-column: span 4;
+}
+#more .ask {
+  grid-column: span 8;
+}
+#more .end {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--rule);
+  padding-top: 24px;
+  color: var(--soft);
+  font-size: 14.5px;
+}
+#more .end p {
+  max-width: 76ch;
+}
+#more h2 {
+  font-size: clamp(30px, 3.5vw, 48px);
+  line-height: 1.04;
+  font-weight: 700;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+#more .by {
+  margin-top: 14px;
+  color: var(--soft);
+}
+#more .lead {
+  margin-top: 30px;
+  font-size: 20px;
+  line-height: 1.45;
+  max-width: 62ch;
+  color: var(--ink);
+}
+#more h3 {
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 700;
+  font-stretch: 125%;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+#more * + h3 {
+  margin-top: 36px;
+}
+#more p + p,
+#more ul + p,
+#more ol + p {
+  margin-top: 12px;
+}
+#more ul,
+#more ol {
+  margin: 0;
+  padding-left: 1.2em;
+}
+#more li + li {
+  margin-top: 6px;
+}
+#more li::marker {
+  color: var(--soft);
+}
+#more ol li::marker {
+  color: var(--ink);
+  font-weight: 700;
+}
+#more .faq {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px 40px;
+}
+#more dt {
+  font-weight: 650;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+#more dd {
+  color: inherit;
+}
+#more a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+#more a:hover {
+  color: var(--ink);
+  text-decoration-thickness: 2px;
+}
+#more .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-top: 16px;
+}
+#more .links a {
+  color: var(--ink);
+}
+#dAbout a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+[data-bare] #more {
+  display: none;
+}
+/* on the first screen of a computer, one quiet line at the end of the row under the strip says that text follows.
+   On a phone the page scrolls anyway and the text comes after the settings. */
+#toMore {
+  display: none;
+}
+@media (min-width: 900px) {
+  #toMore {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    min-height: 32px;
+    color: var(--soft);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    white-space: nowrap;
+  }
+  #toMore:hover {
+    color: var(--ink);
+    text-decoration-thickness: 2px;
+  }
+  #toMore svg {
+    width: 11px;
+    height: 11px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+  [data-bare] #toMore {
+    display: none;
+  }
+}
+@media (min-width: 900px), (max-height: 520px) and (min-width: 620px) {
+  /* the tool has its own scroll bars; a second one at the edge of the window would only take room */
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+  /* a list that is scrolled to its end must not pull the page down to this part. On a phone the page is meant to scroll,
+     so this holds only where the tool fills the screen */
+  #panel,
+  #desk,
+  dialog {
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 1099px) {
+  #more .g {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px 32px;
+  }
+  #more .top,
+  #more .ask {
+    grid-column: 1 / -1;
+  }
+  #more .how,
+  #more .col,
+  #more .exact {
+    grid-column: span 1;
+  }
+}
+@media (max-width: 619px), (max-width: 899px) and (min-height: 521px) {
+  #more {
+    height: auto;
+  }
+  #more .in {
+    padding: 44px 16px 56px;
+  }
+  #more .g {
+    display: block;
+  }
+  #more .g > * + * {
+    margin-top: 40px;
+  }
+  #more .lead {
+    font-size: 18px;
+    margin-top: 22px;
+  }
+  #more .faq {
+    display: block;
+  }
+  #more .faq > * + * {
+    margin-top: 20px;
+  }
+}
+@media print {
+  #more {
+    display: none;
+  }
+}
