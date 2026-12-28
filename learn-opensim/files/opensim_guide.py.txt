@@ -1,0 +1,669 @@
+"""opensim_guide.py: the functions behind "Learn OpenSim" (tomeryona.com).
+
+Everything here is ordinary Python around OpenSim 4.6's own classes. Lines marked ADAPT depend on your lab.
+Install:  pip install opensim ezc3d scipy matplotlib requests
+Licence:  CC BY 4.0. Written with AI assistance; every number in the guide comes from running these files."""
+import os
+from dataclasses import dataclass
+from functools import lru_cache
+import numpy as np
+import opensim as osim
+
+
+# ------------------------------------------------------------------ step 3: marker files
+@dataclass
+class Markers:
+    """One recording. m['ASIS_R'] is that marker's path: frames x 3, metres, OpenSim axes (x forward, y up, z right)."""
+    names: list
+    rate: float
+    xyz: np.ndarray                                    # frames x markers x 3
+
+    def __getitem__(self, name):
+        return self.xyz[:, self.names.index(name)]
+
+    def window(self, start, end):
+        i, j = int(round(start * self.rate)), int(round(end * self.rate)) + 1
+        return Markers(self.names, self.rate, self.xyz[i:j])
+
+
+# ADAPT: your lab's marker names -> the names used from here on
+LAB_NAMES = {'C7': 'C7', 'STRN': 'STERNUM', 'LSHO': 'ACROM_L'}
+for S in 'RL':
+    LAB_NAMES.update({f'{S}ASI': f'ASIS_{S}', f'{S}PSI': f'PSIS_{S}', f'{S}GTR': f'TROCH_{S}',
+                      f'{S}KNE': f'KNEE_LAT_{S}', f'{S}MKNE': f'KNEE_MED_{S}',
+                      f'{S}ANK': f'MAL_LAT_{S}', f'{S}MANK': f'MAL_MED_{S}',
+                      f'{S}CAL': f'HEEL_{S}', f'{S}MT1': f'MTP1_{S}', f'{S}MT5': f'MTP5_{S}'})
+    LAB_NAMES.update({f'{S}TH{a}': f'THIGH{k}_{S}' for k, a in enumerate('CLR', 1)})
+    LAB_NAMES.update({f'{S}SH{a}': f'SHANK{k}_{S}' for k, a in enumerate('CLR', 1)})
+
+
+def to_opensim_axes(v):
+    """ADAPT: this lab's z points up, so OpenSim's (x, y, z) = the lab's (x, z, -y)."""
+    return v[..., [0, 2, 1]] * np.array([1.0, 1.0, -1.0])
+
+
+def recording(path, plates=False):
+    """The contents of a C3D file. The last file stays in memory, because a long recording takes up to a minute to read."""
+    return _open(path, os.path.getmtime(path), plates)          # a file that changed on the disk is read again
+
+
+@lru_cache(maxsize=1)
+def _open(path, changed, plates):
+    import ezc3d
+    return ezc3d.c3d(path, extract_forceplat_data=plates)
+
+
+def read_c3d(path):
+    c = recording(path)
+    point = c['parameters']['POINT']
+    labels = [name.strip().split(':')[-1] for name in point['LABELS']['value']]     # 'AB11:RKNE' -> 'RKNE'
+    xyz = c['data']['points'][:3].transpose(2, 1, 0)[:, :len(labels)].astype(float)
+    xyz[np.abs(xyz).sum(axis=2) == 0] = np.nan                  # ADAPT: this lab writes a gap as (0, 0, 0)
+    xyz = to_opensim_axes(xyz) / 1000.0                         # ADAPT: this lab records millimetres
+    return Markers([LAB_NAMES.get(n, n) for n in labels], float(point['RATE']['value'][0]), xyz)
+
+
+def low_pass(x, rate, cutoff=6.0, order=5):
+    """Butterworth low-pass, forwards and backwards (no time shift), along axis 0; each unbroken stretch on its own.
+    Cut-off and order as in the dataset's paper; markers and forces go through the same filter."""
+    from scipy.signal import butter, filtfilt
+    b, a = butter(order, cutoff / (rate / 2))
+    y = np.array(x, float)
+    flat = y.reshape(len(y), -1)
+    for k in range(flat.shape[1]):
+        ok = ~np.isnan(flat[:, k])
+        edges = np.flatnonzero(np.diff(np.r_[0, ok.astype(int), 0]))
+        for i, j in zip(edges[::2], edges[1::2]):
+            if j - i > 3 * len(b):
+                flat[i:j, k] = filtfilt(b, a, flat[i:j, k])
+    return flat.reshape(y.shape)
+
+
+def smooth(m, cutoff=6.0, order=5):
+    return Markers(m.names, m.rate, low_pass(m.xyz, m.rate, cutoff, order))
+
+
+def facing(m):
+    """The turn (about the vertical) and the floor shift that make the person face +x with the pelvis over the origin.
+    Use the same pair for the markers and the force plates of a trial."""
+    front, back = (m['ASIS_R'] + m['ASIS_L']) / 2, (m['PSIS_R'] + m['PSIS_L']) / 2
+    d = np.nanmean(front - back, axis=0)
+    a = np.arctan2(-d[2], d[0])                                 # heading, 0 = already facing +x
+    turn = np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]])
+    centre = np.nanmean((front + back) / 2 @ turn.T, axis=0)
+    return turn, np.array([centre[0], 0.0, centre[2]])
+
+
+def face(m, frame):
+    turn, shift = frame
+    return Markers(m.names, m.rate, m.xyz @ turn.T - shift)
+
+
+def leg_length(m):
+    """ASIS to medial malleolus, mean of both legs, from the standing trial (metres)."""
+    return float(np.nanmean([np.linalg.norm(m[f'ASIS_{s}'] - m[f'MAL_MED_{s}'], axis=1) for s in 'RL']))
+
+
+def hip_centres(m, leg):
+    """Hip joint centres from leg length (Hara et al. 2016), in axes built from the pelvis markers."""
+    origin = (m['ASIS_R'] + m['ASIS_L']) / 2
+    right = m['ASIS_R'] - m['ASIS_L']
+    right /= np.linalg.norm(right, axis=1, keepdims=True)
+    ahead = origin - (m['PSIS_R'] + m['PSIS_L']) / 2
+    ahead -= (ahead * right).sum(axis=1, keepdims=True) * right
+    ahead /= np.linalg.norm(ahead, axis=1, keepdims=True)
+    up = np.cross(right, ahead)
+    f, s, u = 0.011 - 0.063 * leg, 0.008 + 0.086 * leg, -0.009 - 0.078 * leg       # metres
+    return origin + f * ahead + s * right + u * up, origin + f * ahead - s * right + u * up
+
+
+def add_joint_centres(m, leg):
+    """Six extra 'markers': hip centres (regression), knee and ankle centres (midpoints)."""
+    hips = dict(zip('RL', hip_centres(m, leg)))
+    names, paths = list(m.names), [m.xyz]
+    for s in 'RL':
+        centres = {f'HJC_{s}': hips[s]}
+        for centre, joint in ((f'KJC_{s}', 'KNEE'), (f'AJC_{s}', 'MAL')):
+            if f'{joint}_MED_{s}' in m.names:                   # inner markers may be off during the movement
+                centres[centre] = (m[f'{joint}_LAT_{s}'] + m[f'{joint}_MED_{s}']) / 2
+        names += list(centres)
+        paths += [path[:, None] for path in centres.values()]
+    return Markers(names, m.rate, np.concatenate(paths, axis=1))
+
+
+def write_trc(path, m):
+    table = osim.TimeSeriesTableVec3()
+    table.setColumnLabels(m.names)
+    for i, frame in enumerate(m.xyz):
+        row = osim.RowVectorVec3(len(m.names))
+        for j, p in enumerate(frame):
+            row[j] = osim.Vec3(*p)
+        table.appendRow(i / m.rate, row)
+    table.addTableMetaDataString('DataRate', str(m.rate))
+    table.addTableMetaDataString('Units', 'm')
+    osim.TRCFileAdapter().write(table, path)
+
+
+def read_trc(path):
+    table = osim.TimeSeriesTableVec3(path)
+    t, names, flat = table.getIndependentColumn(), list(table.getColumnLabels()), table.flatten()
+    xyz = np.stack([[flat.getDependentColumn(f'{n}_{k}').to_numpy() for k in (1, 2, 3)] for n in names])
+    return Markers(names, (len(t) - 1) / (t[-1] - t[0]), xyz.transpose(2, 0, 1))
+
+
+# ------------------------------------------------------------------ step 4: your markers on the model
+# your name -> the model's marker at the same anatomical point. These are fixed: the Scale Tool never moves them.
+LANDMARKS = {'C7': 'C7'}
+CENTRES, TRACKING = {}, {'ACROM_L': 'LACR', 'STERNUM': ('torso', (0.12, 0.20, 0.0))}
+for S, s, z in (('R', 'r', 1), ('L', 'l', -1)):
+    LANDMARKS.update({f'ASIS_{S}': f'{S}ASI', f'PSIS_{S}': f'{S}PSI', f'KNEE_LAT_{S}': f'{S}LFC', f'KNEE_MED_{S}': f'{S}MFC',
+                      f'MAL_LAT_{S}': f'{S}LMAL', f'MAL_MED_{S}': f'{S}MMAL'})
+    CENTRES.update({f'HJC_{S}': f'{S}HJC', f'KJC_{S}': (f'{S}LFC', f'{S}MFC'), f'AJC_{S}': (f'{S}LMAL', f'{S}MMAL')})
+    # tracking markers start near the right spot; step 6 places them. A tuple (body, position) where the model has none.
+    TRACKING.update({f'HEEL_{S}': f'{S}CAL', f'MTP1_{S}': f'{S}TOE', f'MTP5_{S}': f'{S}MT5',
+                     f'TROCH_{S}': (f'femur_{s}', (0.0, -0.02, z * 0.09))})
+    TRACKING.update({f'THIGH{k}_{S}': f'{S}TH{k}' for k in (1, 2, 3)})
+    TRACKING.update({f'SHANK{k}_{S}': f'{S}TB{k}' for k in (1, 2, 3)})
+ALL_MARKERS = [*LANDMARKS, *CENTRES, *TRACKING]
+
+
+def put_markers_on_model(generic, out, fix=True, places=None):
+    """Replace the model's own markers with yours. places overrides single entries (used in the sensitivity runs)."""
+    model = osim.Model(generic)
+    own = model.getMarkerSet()
+
+    def spot(name):                                             # body and position of one of the model's own markers
+        marker = own.get(name)
+        return marker.getParentFrameName().split('/')[-1], np.array([marker.get_location()[k] for k in range(3)])
+
+    spots = {}
+    for name, there in {**LANDMARKS, **CENTRES, **TRACKING, **(places or {})}.items():
+        if isinstance(there, str):
+            spots[name] = spot(there)
+        elif isinstance(there[1], str):                         # midpoint of two landmarks on one body
+            (body, a), (_, b) = spot(there[0]), spot(there[1])
+            spots[name] = body, (a + b) / 2
+        else:
+            spots[name] = there
+    model.updMarkerSet().clearAndDestroy()
+    for name in ALL_MARKERS:
+        body, xyz = spots[name]
+        marker = osim.Marker(name, model.getBodySet().get(body), osim.Vec3(*map(float, xyz)))
+        marker.set_fixed(fix and name not in TRACKING)
+        model.addMarker(marker)
+    model.finalizeConnections()
+    model.printToXML(out)
+
+
+# ------------------------------------------------------------------ step 5 and 6: the Scale Tool
+# one measurement: name, marker pairs, bodies it resizes
+MEASUREMENTS = [('trunk', [('C7', 'PSIS_R'), ('C7', 'PSIS_L')], ['torso'])]
+for S, s in (('R', 'r'), ('L', 'l')):
+    MEASUREMENTS += [(f'thigh_{s}', [(f'HJC_{S}', f'KJC_{S}')], [f'femur_{s}', f'patella_{s}']),
+                     (f'shank_{s}', [(f'KJC_{S}', f'AJC_{S}')], [f'tibia_{s}']),
+                     (f'foot_{s}', [(f'HEEL_{S}', f'MTP1_{S}')], [f'talus_{s}', f'calcn_{s}', f'toes_{s}'])]
+
+
+def model_markers(model_file):
+    """The model's markers in its default pose, as a one-frame recording."""
+    model = osim.Model(model_file)
+    state = model.initSystem()
+    markers = [model.getMarkerSet().get(i) for i in range(model.getNumMarkers())]
+    xyz = np.array([[[m.getLocationInGround(state)[k] for k in range(3)] for m in markers]])
+    return Markers([m.getName() for m in markers], 1.0, xyz)
+
+
+def pelvis_size(m):
+    """Width, depth and height of the pelvis as Kainz et al. (2017) define them (metres)."""
+    right, left, back = m['ASIS_R'], m['ASIS_L'], (m['PSIS_R'] + m['PSIS_L']) / 2
+    unit = lambda v: v / np.linalg.norm(v, axis=1, keepdims=True)
+    dot = lambda a, b: (a * b).sum(axis=1, keepdims=True)
+    across, normal = unit(right - left), unit(np.cross(right - back, left - back))
+    depth = (back - left) - dot(back - left, across) * across
+    height = [np.abs(dot(m[f'HJC_{s}'] - back, normal)) for s in 'RL']
+    return {'width': np.nanmean(np.linalg.norm(right - left, axis=1)),
+            'depth': np.nanmean(np.linalg.norm(depth, axis=1)), 'height': np.nanmean(height)}
+
+
+def pelvis_factors(static, model_file, axes=('width', 'height', 'width')):
+    person, model = pelvis_size(static), pelvis_size(model_markers(model_file))
+    return tuple(float(person[a] / model[a]) for a in axes)
+
+
+def shank_lean(m, side):
+    """How far the shank leans forward, in degrees, seen from the side: the knee centre over the ankle centre."""
+    line = np.nanmean(m[f'KJC_{side}'] - m[f'AJC_{side}'], axis=0)
+    return float(np.degrees(np.arctan2(line[0], line[1])))
+
+
+def standing_ankles(static, model_file):
+    """The ankle angles of somebody who stands with the whole foot on the floor: the lean of each shank, measured
+    from the model's own shank at 0 degrees."""
+    model = model_markers(model_file)
+    return {f'ankle_angle_{s.lower()}': shank_lean(static, s) - shank_lean(model, s) for s in 'RL'}
+
+
+def standing_weight(name):
+    return 0.0 if name in TRACKING else 1.0                     # only the fixed markers take part
+
+
+def marker_tasks(tasks, weight):
+    for name in ALL_MARKERS:
+        task = osim.IKMarkerTask()
+        task.setName(name)
+        task.setApply(weight(name) > 0)
+        task.setWeight(float(weight(name)))
+        tasks.cloneAndAppend(task)
+
+
+def scale_setup(path, generic, static_trc, seconds, mass, name, pelvis, ankles, measurements=None, weight=standing_weight):
+    """Write the Scale Tool's setup file. The program can load it; osim.ScaleTool(path).run() runs it.
+    pelvis: three typed-in factors. ankles: known standing angles in degrees, {'ankle_angle_r': 4.3, ...}."""
+    tool = osim.ScaleTool()
+    tool.setName(name)
+    tool.setSubjectMass(mass)
+    tool.getGenericModelMaker().setModelFileName(generic)
+    when = osim.ArrayDouble()
+    for t in seconds:
+        when.append(float(t))
+
+    scaler = tool.getModelScaler()                              # job 1: resize the bones
+    order = osim.ArrayStr()
+    for how in ('measurements', 'manualScale'):
+        order.append(how)
+    scaler.setScalingOrder(order)
+    for label, pairs, bodies in (measurements or MEASUREMENTS):
+        one = osim.Measurement()
+        one.setName(label)
+        one.setApply(True)
+        for a, b in pairs:
+            one.getMarkerPairSet().cloneAndAppend(osim.MarkerPair(a, b))
+        for body in bodies:
+            part = osim.BodyScale()
+            part.setName(body)
+            part.setAxisNames(xyz_axes())
+            one.getBodyScaleSet().cloneAndAppend(part)
+        scaler.getMeasurementSet().cloneAndAppend(one)
+    typed = osim.Scale()                                        # the pelvis: three factors typed in
+    typed.setSegmentName('pelvis')
+    typed.setScaleFactors(osim.Vec3(*pelvis))
+    typed.setApply(True)
+    scaler.getScaleSet().cloneAndAppend(typed)
+    scaler.setMarkerFileName(static_trc)
+    scaler.setTimeRange(when)
+    scaler.setPreserveMassDist(True)
+    scaler.setOutputModelFileName(f'{name}_scaled_only.osim')
+    scaler.setOutputScaleFileName(f'{name}_scale_factors.xml')
+
+    placer = tool.getMarkerPlacer()                             # jobs 2 and 3: fit the standing pose, place the markers
+    marker_tasks(placer.getIKTaskSet(), weight)
+    for coordinate, degrees in ankles.items():                  # known standing angles; the file holds radians
+        task = osim.IKCoordinateTask()
+        task.setName(coordinate)
+        task.setApply(True)
+        task.setWeight(1.0)
+        task.setValueType(osim.IKCoordinateTask.ManualValue)
+        task.setValue(float(np.radians(degrees)))
+        placer.getIKTaskSet().cloneAndAppend(task)
+    placer.setMarkerFileName(static_trc)
+    placer.setTimeRange(when)
+    placer.setOutputMotionFileName(f'{name}_standing.mot')
+    placer.setOutputModelFileName(f'{name}_scaled.osim')
+    placer.setMaxMarkerMovement(-1.0)
+    tool.printToXML(path)
+
+
+def xyz_axes():
+    axes = osim.ArrayStr()
+    for a in 'XYZ':
+        axes.append(a)
+    return axes
+
+
+def run_scale(path):
+    if not osim.ScaleTool(path).run():
+        raise RuntimeError('the Scale Tool did not finish; read opensim.log')
+
+
+def scale_factors(path):
+    factors = osim.ScaleSet(path)
+    return {factors.get(i).getSegmentName(): tuple(factors.get(i).getScaleFactors()[k] for k in range(3))
+            for i in range(factors.getSize())}
+
+
+def set_pose(model, state, pose_file, row=0):
+    """Put the model in one row of a motion file (.mot/.sto, radians or degrees, full paths or plain names)."""
+    table = osim.TimeSeriesTable(pose_file)
+    degrees = table.hasTableMetaDataKey('inDegrees') and table.getTableMetaDataString('inDegrees') == 'yes'
+    coords = model.getCoordinateSet()
+    for label in table.getColumnLabels():
+        name = label.split('/')[-2] if '/' in label else label
+        if label.endswith('/speed') or not coords.contains(name):
+            continue
+        value, c = table.getDependentColumn(label)[row], coords.get(name)
+        turn = degrees and c.getMotionType() == 1 and not name.endswith('_beta')     # the kneecap stays in radians
+        c.setValue(state, np.radians(value) if turn else value, False)
+    model.assemble(state)
+
+
+def standing_errors(model_file, pose_file, static):
+    """Model minus measured, in mm (x forward, y up, z right), for every marker, and the standing angles in degrees."""
+    model = osim.Model(model_file)
+    state = model.initSystem()
+    set_pose(model, state, pose_file)
+    errors = {}
+    for i in range(model.getNumMarkers()):
+        marker = model.getMarkerSet().get(i)
+        here = np.array([marker.getLocationInGround(state)[k] for k in range(3)])
+        errors[marker.getName()] = 1000 * (here - np.nanmean(static[marker.getName()], axis=0))
+    angles = {c.getName(): float(np.degrees(c.getValue(state))) for c in model.getCoordinateSet() if c.getMotionType() == 1}
+    return errors, angles
+
+
+def rms(x):
+    x = np.asarray(x, float)
+    return float(np.sqrt(np.nanmean(x ** 2)))
+
+
+# ------------------------------------------------------------------ step 7: inverse kinematics
+def walking_weight(name):
+    return 0.0 if name in CENTRES else 1.0                      # every measured marker counts the same
+
+
+def ik_setup(path, model_file, trc, seconds, out, weight=walking_weight, accuracy=1e-7):
+    tool = osim.InverseKinematicsTool()
+    tool.setName(out.rsplit('.', 1)[0])
+    tool.set_model_file(model_file)
+    tool.set_marker_file(trc)
+    tool.setStartTime(float(seconds[0]))
+    tool.setEndTime(float(seconds[1]))
+    marker_tasks(tool.upd_IKTaskSet(), weight)
+    tool.set_accuracy(accuracy)                                 # OpenSim's default, 1e-5, leaves jumps of up to 1 degree
+    tool.set_output_motion_file(out)
+    tool.set_report_errors(True)                                # RMS and largest error, frame by frame
+    tool.set_report_marker_locations(True)                      # where every model marker went
+    tool.printToXML(path)
+
+
+def run_ik(path):
+    if not osim.InverseKinematicsTool(path).run():
+        raise RuntimeError('inverse kinematics did not finish; read opensim.log')
+
+
+def read_motion(path):
+    """time, {column: values}"""
+    table = osim.TimeSeriesTable(path)
+    return np.array(table.getIndependentColumn()), {n: table.getDependentColumn(n).to_numpy() for n in table.getColumnLabels()}
+
+
+def walking_errors(measured, model_locations, weight=walking_weight):
+    """Distance (mm) between every measured marker and its model marker, frames x markers."""
+    t, where = read_motion(model_locations)
+    names = [n for n in ALL_MARKERS if weight(n) > 0]
+    first = int(round(t[0] * measured.rate))
+    out = np.empty((len(t), len(names)))
+    for j, n in enumerate(names):
+        model_path = np.stack([where[f'{n}_t{a}'] for a in 'xyz'], axis=1)
+        out[:, j] = 1000 * np.linalg.norm(model_path - measured[n][first:first + len(t)], axis=1)
+    return t, names, out
+
+
+GROUPS = {'Pelvis': ('ASIS', 'PSIS'), 'Hips (trochanters)': ('TROCH',), 'Thigh': ('THIGH',), 'Knee': ('KNEE',), 'Shank': ('SHANK',),
+          'Ankle': ('MAL',), 'Foot': ('HEEL', 'MTP'), 'Trunk': ('C7', 'STERNUM', 'ACROM'), 'Joint centres': ('HJC', 'KJC', 'AJC')}
+
+
+# ------------------------------------------------------------------ step 8: gait cycles
+def foot_contacts(m, side):
+    """Contacts and toe-offs of one foot from the markers (Zeni et al. 2008), for a person facing +x."""
+    from scipy.signal import find_peaks
+    pelvis = (m['PSIS_R'] + m['PSIS_L'])[:, 0] / 2
+    gap = int(0.5 * m.rate)                                     # one foot's contacts are more than 0.5 s apart
+    contacts, _ = find_peaks(m[f'HEEL_{side}'][:, 0] - pelvis, distance=gap, prominence=0.1)
+    offs, _ = find_peaks(pelvis - m[f'MTP1_{side}'][:, 0], distance=gap, prominence=0.1)
+    return contacts / m.rate, offs / m.rate
+
+
+def to_cycles(t, y, contacts, points=101):
+    """One row per complete gait cycle, resampled at 0 to 100%."""
+    pairs = [(a, b) for a, b in zip(contacts[:-1], contacts[1:]) if a >= t[0] and b <= t[-1]]
+    return np.array([np.interp(np.linspace(a, b, points), t, y) for a, b in pairs])
+
+
+def three_point_angle(hip, knee, ankle):
+    """Bend between the thigh line and the shank line, in degrees; needs no model."""
+    a, b = hip - knee, ankle - knee
+    cos = (a * b).sum(axis=1) / np.linalg.norm(a, axis=1) / np.linalg.norm(b, axis=1)
+    return 180 - np.degrees(np.arccos(np.clip(cos, -1, 1)))
+
+
+# ------------------------------------------------------------------ step 9: force plates
+def read_plates(path, plates, frame, seconds, rate, cutoff=6.0, order=5, threshold=20.0, flip_origin=(), empty=None):
+    """Force, centre of pressure and free moment of the chosen plates, in the markers' frame and at their rate.
+    plates: {'l': 1} means the left foot stood on plate 1 (counted from 0). frame: what facing() returned.
+    flip_origin: ADAPT, plates whose stored origin has the wrong sign (step 9 shows how to tell).
+    empty: (start, end) in seconds, where to look for moments at which nobody stands on the plate; what the plate reads
+    then is taken away. Default: the same seconds as the trial (on a treadmill, while the foot is in the air)."""
+    c = recording(path, plates=True)
+    fast = float(c['parameters']['ANALOG']['RATE']['value'][0])
+    turn, shift = frame
+    i, j, step = int(round(seconds[0] * fast)), int(round(seconds[1] * fast)) + 1, int(round(fast / rate))
+    out = {}
+    for foot, k in plates.items():
+        plate = c['data']['platform'][k]
+        force, moment = plate['force'].T, plate['moment'].T / 1000.0      # N and N m, about the middle of the plate
+        if k in flip_origin:
+            moment = moment + 2 * np.cross(plate_axes(plate['corners']) @ plate['origin'] / 1000.0, force)
+        if empty is not False:
+            free = nobody_on(force[:, 2], fast, threshold, empty or seconds)
+            force, moment = force - force[free].mean(axis=0), moment - moment[free].mean(axis=0)
+        moment = moment + np.cross(plate['corners'].mean(axis=1) / 1000.0, force)          # about the lab's origin
+        force, moment = (low_pass(to_opensim_axes(v), fast, cutoff, order) @ turn.T for v in (force, moment))
+        # the point of application follows from the filtered force and moment. Filtering the point itself would smear
+        # its jump from one step to the next into the start and the end of every step.
+        on = force[:, 1] > threshold
+        fy = np.where(on, force[:, 1], np.nan)
+        point = np.stack([moment[:, 2] / fy, np.zeros(len(fy)), -moment[:, 0] / fy], axis=1)
+        good = np.flatnonzero(on)
+        point = np.stack([np.interp(np.arange(len(fy)), good, point[good, a]) for a in range(3)], axis=1)
+        free = moment[:, 1] - (point[:, 2] * force[:, 0] - point[:, 0] * force[:, 2])
+        force[~on], free[~on] = 0.0, 0.0
+        twist = np.stack([np.zeros(len(free)), free, np.zeros(len(free))], axis=1)
+        out[foot] = [force[i:j:step], (point - shift)[i:j:step], twist[i:j:step]]
+    return out
+
+
+def nobody_on(vertical, rate, threshold, seconds, margin=0.05):
+    """True where the plate is empty: the vertical force stays under the threshold for the margin (s) before and after."""
+    n = int(margin * rate)
+    loaded = np.convolve(np.abs(vertical) > threshold, np.ones(2 * n + 1), 'same') > 0
+    t = np.arange(len(vertical)) / rate
+    return ~loaded & (t >= seconds[0]) & (t <= seconds[1])
+
+
+def empty_reading(path, k, frame, seconds, threshold=20.0):
+    """What plate k reads on average (N: ahead, up, right) while nobody stands on it. It should be zero."""
+    c = recording(path, plates=True)
+    force = c['data']['platform'][k]['force']
+    free = nobody_on(force[2], float(c['parameters']['ANALOG']['RATE']['value'][0]), threshold, seconds)
+    return to_opensim_axes(force.T[free].mean(axis=0)) @ frame[0].T
+
+
+def distance_to_foot(m, side, force, point, loaded=200.0):
+    """How far the point of application lies from the middle of the foot (cm, median while the foot carries weight)."""
+    foot = (m[f'HEEL_{side}'] + m[f'MTP1_{side}'])[:len(point)] / 2
+    ahead, right = (point - foot)[force[:, 1] > loaded][:, [0, 2]].T
+    return 100 * float(np.median(np.hypot(ahead, right)))
+
+
+def plate_axes(corners):
+    """The plate's own x, y and z axes in the lab, from its four corners (C3D order)."""
+    x = corners[:, 0] - corners[:, 1]
+    z = np.cross(x, corners[:, 0] - corners[:, 3])
+    x, z = x / np.linalg.norm(x), z / np.linalg.norm(z)
+    return np.stack([x, np.cross(z, x), z], axis=1)
+
+
+def write_loads(mot, xml, loads, rate, body='calcn_{}'):
+    """The forces as a table (.mot) and the file that says which body each one pushes on (.xml)."""
+    labels = [f'{kind}_{foot}_{part}{a}' for foot in loads for kind, part in (('force', 'v'), ('force', 'p'), ('torque', '')) for a in 'xyz']
+    table = osim.TimeSeriesTable()
+    table.setColumnLabels(labels)
+    n = len(next(iter(loads.values()))[0])
+    for i in range(n):
+        table.appendRow(i / rate, osim.RowVector([float(x) for foot in loads for v in loads[foot] for x in v[i]]))
+    table.addTableMetaDataString('inDegrees', 'no')
+    osim.STOFileAdapter.write(table, mot)
+    external = osim.ExternalLoads()
+    external.setDataFileName(mot)
+    for foot in loads:
+        push = osim.ExternalForce()
+        push.setName(f'ground_on_foot_{foot}')
+        push.set_applied_to_body(body.format(foot))
+        push.set_force_identifier(f'force_{foot}_v')
+        push.set_point_identifier(f'force_{foot}_p')
+        push.set_torque_identifier(f'torque_{foot}_')
+        push.set_force_expressed_in_body('ground')
+        push.set_point_expressed_in_body('ground')
+        push.set_data_source_name(mot)
+        external.cloneAndAppend(push)
+    external.printToXML(xml)
+
+
+# ------------------------------------------------------------------ step 10: inverse dynamics
+def id_setup(path, model_file, motion, loads_xml, seconds, out, cutoff=6.0):
+    tool = osim.InverseDynamicsTool()
+    tool.setName(out.rsplit('.', 1)[0])
+    tool.setModelFileName(model_file)
+    tool.setCoordinatesFileName(motion)
+    tool.setLowpassCutoffFrequency(cutoff)                      # accelerations amplify noise: filter the angles
+    if loads_xml:
+        tool.setExternalLoadsFileName(loads_xml)
+    tool.setStartTime(float(seconds[0]))
+    tool.setEndTime(float(seconds[1]))
+    leave_out = osim.ArrayStr()
+    leave_out.append('Muscles')
+    tool.setExcludedForces(leave_out)
+    tool.setResultsDir('.')
+    tool.setOutputGenForceFileName(out)
+    tool.printToXML(path)
+
+
+def run_id(path):
+    if not osim.InverseDynamicsTool(path).run():
+        raise RuntimeError('inverse dynamics did not finish; read opensim.log')
+
+
+# ------------------------------------------------------------------ steps 11 and 12: muscle forces, joint loads
+def write_helpers(path, model_file, residual=100.0, reserve=1.0):
+    """Extra actuators for static optimization. Six residuals push on the pelvis; a small reserve helps every other
+    free coordinate. Their optimal force is low, so using them is expensive and shows where muscles were not enough."""
+    model = osim.Model(model_file)
+    state = model.initSystem()
+    helpers = osim.ForceSet()
+    for c in model.getCoordinateSet():
+        name = c.getName()
+        if name.endswith('_beta') or c.getLocked(state):
+            continue
+        push = osim.CoordinateActuator(name)
+        on_pelvis = name.startswith('pelvis_')
+        push.setName(('residual_' if on_pelvis else 'reserve_') + name)
+        push.setOptimalForce(residual if on_pelvis else reserve)
+        push.setMinControl(-float('inf'))
+        push.setMaxControl(float('inf'))
+        helpers.cloneAndAppend(push)
+    helpers.printToXML(path)
+
+
+def so_setup(path, model_file, motion, loads_xml, helpers_xml, seconds, name, cutoff=6.0, exponent=2):
+    tool = analysis_tool(model_file, motion, loads_xml, helpers_xml, seconds, name, cutoff)
+    share = osim.StaticOptimization()
+    share.setName('StaticOptimization')
+    share.setStartTime(float(seconds[0]))
+    share.setEndTime(float(seconds[1]))
+    share.setUseModelForceSet(True)
+    share.setActivationExponent(exponent)
+    share.setUseMusclePhysiology(True)
+    share.setMaxIterations(500)
+    tool.updAnalysisSet().cloneAndAppend(share)
+    tool.printToXML(path)
+
+
+def jr_setup(path, model_file, motion, loads_xml, helpers_xml, forces_sto, seconds, name, joints, cutoff=6.0):
+    """Joint reaction: the load each listed joint carries, on the child body, in that body's own axes."""
+    tool = analysis_tool(model_file, motion, loads_xml, helpers_xml, seconds, name, cutoff)
+    load = osim.JointReaction()
+    load.setName('JointReaction')
+    load.setStartTime(float(seconds[0]))
+    load.setEndTime(float(seconds[1]))
+    load.setForcesFileName(forces_sto)                          # the muscle forces of step 11
+    which, child = osim.ArrayStr(), osim.ArrayStr()
+    for joint in joints:
+        which.append(joint)
+    child.append('child')
+    load.setJointNames(which)
+    load.setOnBody(child)
+    load.setInFrame(child)
+    tool.updAnalysisSet().cloneAndAppend(load)
+    tool.printToXML(path)
+
+
+def net_moments(id_file, forces_sto, out):
+    """A force file for joint reaction with the net moments of step 10 in place of the muscles: every muscle is zero, and
+    each helper gives the whole moment of its joint. With all forces at zero the model would collapse instead."""
+    t, moment = read_motion(id_file)
+    columns = list(osim.TimeSeriesTable(forces_sto).getColumnLabels())
+    table = osim.TimeSeriesTable()
+    table.setColumnLabels(columns)
+    nothing = np.zeros(len(t))
+    def values(name):
+        coordinate = name.split('_', 1)[1] if name.startswith(('reserve_', 'residual_')) else ''
+        return next((moment[coordinate + end] for end in ('_moment', '_force') if coordinate + end in moment), nothing)
+    rows = np.array([values(c) for c in columns])
+    for i in range(len(t)):
+        table.appendRow(float(t[i]), osim.RowVector(rows[:, i].tolist()))
+    table.addTableMetaDataString('inDegrees', 'no')
+    osim.STOFileAdapter.write(table, out)
+
+
+def read_emg(path, channels, seconds, rate, band=(20.0, 450.0), envelope=6.0):
+    """Linear envelopes of the muscle signals: band-pass, rectify, low-pass. channels: {'LTA': 'Sensor 1.IM EMG1', ...}"""
+    from scipy.signal import butter, filtfilt
+    c = recording(path)
+    analog = c['parameters']['ANALOG']
+    labels = analog['LABELS']['value'] + (analog['LABELS2']['value'] if 'LABELS2' in analog else [])   # C3D splits long lists
+    fast = float(analog['RATE']['value'][0])
+    b, a = butter(4, [band[0] / (fast / 2), band[1] / (fast / 2)], btype='band')
+    i, j, step = int(round(seconds[0] * fast)), int(round(seconds[1] * fast)) + 1, int(round(fast / rate))
+    out = {}
+    for muscle, channel in channels.items():
+        raw = c['data']['analogs'][0][labels.index(channel)]
+        out[muscle] = low_pass(np.abs(filtfilt(b, a, raw)), fast, envelope)[i:j:step]
+    return out
+
+
+def analysis_tool(model_file, motion, loads_xml, helpers_xml, seconds, name, cutoff):
+    tool = osim.AnalyzeTool()
+    tool.setName(name)
+    tool.setModelFilename(model_file)
+    tool.setCoordinatesFileName(motion)
+    tool.setLowpassCutoffFrequency(cutoff)
+    tool.setExternalLoadsFileName(loads_xml)
+    files = osim.ArrayStr()
+    files.append(helpers_xml)
+    tool.setForceSetFiles(files)
+    tool.setReplaceForceSet(False)                              # add the helpers to the muscles, do not replace them
+    tool.setInitialTime(float(seconds[0]))
+    tool.setFinalTime(float(seconds[1]))
+    tool.setSolveForEquilibrium(False)
+    tool.setResultsDir('.')
+    return tool
+
+
+def muscle_names(model_file):
+    model = osim.Model(model_file)
+    return [muscle.getName() for muscle in model.getMuscles()]
+
+
+def run_analysis(path):
+    if not osim.AnalyzeTool(path).run():
+        raise RuntimeError('the Analyze Tool did not finish; read opensim.log')

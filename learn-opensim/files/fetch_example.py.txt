@@ -1,0 +1,77 @@
+"""Download the example's files from the dataset of Scherpereel et al. (2023), Scientific Data 10:924, without downloading
+the whole archive. The marker recordings are in C3Ds.zip (about 36 GB) in the Georgia Tech repository
+(doi:10.35090/gatech/70296, licence CC BY 4.0). This script reads the archive's table of contents and then only the
+bytes of the files you ask for (HTTP range requests): 8 MB for the standing trial, 532 MB for the treadmill trial (it also holds
+the force and muscle-activity signals). Needs: pip install requests.
+
+    python fetch_example.py                      # the core example: AB09's static_2.c3d and normal_walk_1.c3d
+    python fetch_example.py AB11/ViconData/static_1.c3d AB11/ViconData/normal_walk_1.c3d    # any other files
+
+AB09's files are saved in the current folder, where run_example.py expects them; every other participant's files go to
+a folder named after the participant (AB11/static_1.c3d, ...), so that two participants' trials of the same name
+(normal_walk_1.c3d) never overwrite each other.
+
+If the download fails, download C3Ds.zip from the repository page yourself and unzip the files you need."""
+import os, struct, sys, zlib
+
+ARCHIVE = ('https://repository.gatech.edu/server/api/core/bitstreams/'
+           'f06aedc5-f41a-4208-82b2-ea2bf74bc51d/content')            # C3Ds.zip
+CORE = ['AB09/ViconData/static_2.c3d', 'AB09/ViconData/normal_walk_1.c3d']
+
+def fetch_from_zip(url, wanted, folder='.'):
+    """Copy the members named in wanted out of the remote zip archive at url into folder (file name only)."""
+    import requests
+    session = requests.Session()
+    def get(first, last):                                             # bytes first..last of the archive
+        r = session.get(url, headers={'Range': f'bytes={first}-{last}'}, timeout=600)
+        if r.status_code != 206:
+            raise RuntimeError(f'the server did not send part of the file (status {r.status_code})')
+        return r.content
+    size = int(session.get(url, headers={'Range': 'bytes=0-9'}).headers['Content-Range'].split('/')[1])
+    tail = get(size - 200000, size - 1)                               # the zip's table of contents is at its end
+    z64 = tail.rfind(b'PK\x06\x07')                                   # zip64 locator: archives over 4 GB have one
+    if z64 >= 0:
+        record, = struct.unpack('<Q', tail[z64 + 8:z64 + 16])
+        dir_size, dir_start = struct.unpack('<QQ', get(record, record + 55)[40:56])
+    else:
+        end = tail.rfind(b'PK\x05\x06')
+        dir_size, dir_start = struct.unpack('<II', tail[end + 12:end + 20])
+    directory = get(dir_start, dir_start + dir_size - 1)
+    found, p = {}, 0
+    while directory[p:p + 4] == b'PK\x01\x02':                        # one entry per file in the archive
+        method, = struct.unpack('<H', directory[p + 10:p + 12])
+        csize, usize = struct.unpack('<II', directory[p + 20:p + 28])
+        nlen, xlen, clen = struct.unpack('<HHH', directory[p + 28:p + 34])
+        offset, = struct.unpack('<I', directory[p + 42:p + 46])
+        name = directory[p + 46:p + 46 + nlen].decode('utf8', 'replace')
+        extra, q = directory[p + 46 + nlen:p + 46 + nlen + xlen], 0
+        while q < len(extra):                                         # zip64: large values are stored here
+            hid, hlen = struct.unpack('<HH', extra[q:q + 4])
+            if hid == 1:
+                values, k = extra[q + 4:q + 4 + hlen], 0
+                if usize == 0xFFFFFFFF: usize, = struct.unpack('<Q', values[k:k + 8]); k += 8
+                if csize == 0xFFFFFFFF: csize, = struct.unpack('<Q', values[k:k + 8]); k += 8
+                if offset == 0xFFFFFFFF: offset, = struct.unpack('<Q', values[k:k + 8]); k += 8
+            q += 4 + hlen
+        if name in wanted:
+            found[name] = (method, csize, usize, offset)
+        p += 46 + nlen + xlen + clen
+    for name in wanted:
+        if name not in found:
+            raise KeyError(f'{name} is not in the archive (check the spelling: subject/ViconData/file.c3d)')
+        method, csize, usize, offset = found[name]
+        header = get(offset, offset + 29)                             # the file's own header, then its data
+        nlen, xlen = struct.unpack('<HH', header[26:30])
+        start = offset + 30 + nlen + xlen
+        data = get(start, start + csize - 1)
+        data = data if method == 0 else zlib.decompress(data, -15)    # method 8: deflate
+        assert len(data) == usize, f'{name}: wrong size'
+        subject = name.split('/')[0]
+        sub = folder if subject == 'AB09' else os.path.join(folder, subject)
+        os.makedirs(sub, exist_ok=True)
+        out = os.path.join(sub, os.path.basename(name))
+        open(out, 'wb').write(data)
+        print(f'{name} -> {out} ({usize / 1e6:.1f} MB)')
+
+if __name__ == '__main__':
+    fetch_from_zip(ARCHIVE, sys.argv[1:] or CORE)

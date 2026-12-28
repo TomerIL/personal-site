@@ -1,0 +1,36 @@
+"""case_squat.py: a residual that is exactly the weight in the person's hands (the guide's third case).
+Squats, first holding a 25 lb (11.3 kg) weight, then without it; both feet on their own force plate.
+
+    python fetch_example.py AB09/ViconData/squats_1.c3d
+    then run this script after run_example.py, in the same folder."""
+import json
+import numpy as np
+import opensim as osim
+import opensim_guide as g
+
+osim.Logger.setLevelString('error')
+RATE, MASS, SPAN = 200.0, 84.1, (0.0, 39.0)
+found = {}
+squat = g.smooth(g.read_c3d('squats_1.c3d')).window(*SPAN)
+frame = g.facing(squat)
+squat = g.face(squat, frame)
+g.write_trc('squat.trc', squat)
+loads = g.read_plates('squats_1.c3d', {'r': 6, 'l': 7}, frame, SPAN, RATE, empty=False)      # nobody ever steps off these plates
+g.write_loads('squat_grf.mot', 'squat_loads.xml', loads, RATE)
+g.ik_setup('squat_ik.xml', 'AB09_scaled.osim', 'squat.trc', SPAN, 'squat_ik.mot')
+g.run_ik('squat_ik.xml')
+g.id_setup('squat_id.xml', 'AB09_scaled.osim', 'squat_ik.mot', 'squat_loads.xml', SPAN, 'squat_id.sto')
+g.run_id('squat_id.xml')
+t, q = g.read_motion('squat_id.sto')
+ta, a = g.read_motion('squat_ik.mot')
+total = loads['r'][0][:, 1] + loads['l'][0][:, 1]
+for name, (i, j) in {'with the weight': (1.0, 14.5), 'without': (20.0, 35.0)}.items():
+    k = (t > i) & (t < j)
+    y = q['pelvis_ty_force'][k]
+    print(f'>> {name} ({i:.0f} to {j:.0f} s): vertical residual {y.mean():.1f} N on average (SD {y.std():.1f}); that is {y.mean() / 9.81:.1f} kg; '
+          f'tilt moment {q["pelvis_tilt_moment"][k].mean():.1f} N m; knee flexion up to {max(a["knee_angle_r"][(ta > i) & (ta < j)].max(), a["knee_angle_l"][(ta > i) & (ta < j)].max()):.0f} degrees')
+    found[name] = dict(vertical=float(y.mean()), sd=float(y.std()), tilt=float(q['pelvis_tilt_moment'][k].mean()))
+found['t'] = t[::20].tolist()
+found['residual'] = q['pelvis_ty_force'][::20].tolist()
+found['knee'] = np.interp(t[::20], ta, a['knee_angle_r']).tolist()
+json.dump(found, open('case_squat.json', 'w'), default=float)

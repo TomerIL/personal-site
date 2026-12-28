@@ -1,0 +1,51 @@
+.lab{--l-bg:#0d2526;--l-pan:#14383a;--l-line:#2d5a5b;--l-ink:#f6f1e7;--l-dim:#b3c9c5;--l-est:#6cc8ff;--l-hot:#ffb199;color-scheme:dark;container-type:inline-size;color:var(--l-ink);background:var(--l-pan);display:block;position:relative;font-size:16px;line-height:1.45;overflow:clip}
+.lab *{box-sizing:border-box;min-width:0}.lab p{margin:0;max-width:none}
+.lab .l-stage{position:relative;overflow:hidden;height:min(54vh,520px);position:sticky;top:var(--l-top,0px);z-index:2;background:radial-gradient(70% 62% at 50% 44%,#2f6765 0,#1a4546 48%,#0d2526 100%)}
+.lab .l-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+.lab .tag{position:absolute;left:0;top:0;pointer-events:none;font-size:14px;font-weight:600;white-space:nowrap;padding:3px 9px;border-radius:99px;background:#0d2526d9;color:var(--l-ink);will-change:transform}.lab .tag.b{color:#0a2533;background:var(--l-est)}
+.lab .l-view{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.lab .l-view button{padding:0 8px;font-size:14px}
+.lab .l-rail{position:absolute;right:8px;top:12px;bottom:12px;width:48px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--l-ink);text-shadow:0 0 4px #0d2526}
+.lab .l-along{writing-mode:vertical-lr;direction:rtl;flex:1;min-height:0;width:44px;margin:0;accent-color:var(--l-ink);touch-action:none;cursor:ns-resize}
+.lab .l-load{position:absolute;inset:auto 0 45%;text-align:center;color:var(--l-dim)}.lab .l-lost{inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#0d2526;color:var(--l-ink);padding:20px;z-index:3}
+.lab button{font:600 15px/1.1 inherit;font-family:inherit;color:var(--l-ink);background:#0d2526b8;border:1px solid var(--l-line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+.lab .l-zoom{position:absolute;left:12px;top:12px;display:grid;gap:6px}.lab .l-zoom button{width:44px;padding:0;font-size:20px}
+.lab button:hover{border-color:#6f9d9a}.lab button[aria-pressed=true]{background:var(--l-ink);color:#0d2526;border-color:var(--l-ink)}
+.lab :focus-visible{outline:3px solid var(--l-est);outline-offset:2px}
+.lab .l-side{background:var(--l-pan);padding:18px 16px 24px;display:flex;flex-direction:column;gap:16px}
+.lab .l-segs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lab .l-sets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.lab .l-sets.p{grid-template-columns:repeat(3,minmax(0,1fr))}.lab .l-sets button{height:72px;padding:6px 2px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.lab .l-sets svg{width:30px;height:32px;overflow:visible}
+.lab .l-ttl{font-size:22px;line-height:1.15;font-weight:700;letter-spacing:-.01em;color:var(--l-ink)}.lab .l-say{color:var(--l-dim);margin-top:6px}
+.lab .l-out{display:grid;gap:0;margin:0}.lab .l-out div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--l-line)}.lab .l-out dt{color:var(--l-dim)}.lab .l-out dd{margin:0;font-weight:700;text-align:right}.lab .l-out .big dd{font-size:30px;line-height:1;color:var(--l-est);letter-spacing:-.02em}.lab .l-out .big small{font-size:17px;letter-spacing:0}.lab .l-out .free dd{color:var(--l-hot)}
+.lab label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-weight:600}.lab label small{grid-column:1/-1;font-weight:400;font-size:14px;color:var(--l-dim)}
+.lab label input{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--l-est);background:none}.lab input:disabled{opacity:.35}
+.lab .l-foot{font-size:13px;line-height:1.4;color:var(--l-dim);margin-top:auto}.lab a{color:var(--l-ink)}
+/* hold its own look inside another page */
+.lab{font-weight:400;letter-spacing:0}.lab p,.lab dt,.lab label,.lab output{font-weight:400;font-size:inherit;color:inherit}.lab .l-ttl{font-weight:700}
+.lab input[type=range]{-webkit-appearance:none;appearance:none;background:none;border:0;color:#6f9d9a}
+.lab input[type=range]::-webkit-slider-runnable-track{height:4px;width:auto;background:currentColor;border-radius:2px}
+.lab input[type=range]::-moz-range-track{height:4px;background:currentColor;border-radius:2px}
+.lab input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--l-ink);border:0;box-shadow:0 0 0 4px #0d252699;margin:-9px 0 0}
+.lab input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--l-ink);border:0;box-shadow:0 0 0 4px #0d252699}
+.lab input.l-along::-webkit-slider-runnable-track{width:4px;height:auto;margin:0 auto}
+.lab input.l-along::-webkit-slider-thumb{margin:0 0 0 -9px}
+.lab input.l-along::-moz-range-track{width:4px;height:100%}
+/* the second view, straight along the bone */
+.lab .l-end{position:absolute;left:10px;bottom:10px;width:132px;margin:0;pointer-events:none}.lab .l-c2{display:block;width:100%;aspect-ratio:1;border-radius:50%;background:#0d2526;border:1.5px solid #6f9d9a}
+.lab .l-end figcaption{font-size:12px;line-height:1.25;text-align:center;margin:5px 0 0;color:var(--l-ink);text-shadow:0 0 4px #0d2526,0 0 4px #0d2526}.lab .l-ang{font-size:17px;color:var(--l-est);font-weight:700}.lab .l-fro{position:absolute;left:0;right:0;top:5px;text-align:center;font-size:11px;color:var(--l-dim)}.lab .l-fro.p{left:auto;right:7px;top:59px}
+/* colour scale of the calculated bone */
+.lab .l-bar{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;font-size:14px;gap:5px 0}.lab .l-bar span{grid-column:1/-1;font-weight:600;font-size:15px}.lab .l-key .l-bar i{grid-column:1/-1;width:auto;height:14px;border-radius:7px;background:linear-gradient(90deg,#ede0c7,#ffd140 25%,#ff801a 50%,#e01a6b 75%,#6b1a8c)}.lab .l-bar em{font-style:normal;color:var(--l-dim)}.lab .l-bar em:nth-of-type(3){text-align:right;white-space:nowrap}
+.lab .l-key .l-next{grid-column:1/-1}
+/* key: names the two bones off the bone itself; a tap hides or shows one */
+.lab .l-key{display:grid;grid-template-columns:auto 1fr;gap:16px 18px}.lab .l-key button{display:flex;align-items:center;gap:8px;min-height:44px;margin:-8px 0;padding:0;font-size:15px;text-align:left;background:none;border:0}
+.lab .l-key button[aria-pressed]{background:none;color:var(--l-ink)}.lab .l-key i{width:18px;height:18px;border-radius:4px;background:#e9d9ba;flex:none}.lab .l-key .l-kC i{background:linear-gradient(135deg,#ede0c7,#ffd140 35%,#ff801a 60%,#e01a6b)}.lab .l-key .l-kR i{background:none;border:2.5px solid #fff}
+.lab .l-key [aria-pressed=false]{color:var(--l-dim)}.lab .l-key [aria-pressed=false] i{background:none!important;box-shadow:inset 0 0 0 2px currentColor}.lab .l-key [aria-pressed=false] span{text-decoration:line-through}
+.lab .l-hjk{display:grid;gap:4px;font-size:15px}.lab .l-hjk span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:9px}
+
+@container (min-width:800px){.lab .l-in{display:grid;grid-template-columns:minmax(0,1fr) 360px}.lab .l-stage{height:min(100%,calc(100vh - var(--l-top,0px) - 60px))}.lab .l-side{padding:20px 22px}.lab .l-say{min-height:4.3em}.lab .l-end{left:20px;bottom:16px;width:172px}.lab .l-ang{font-size:22px}.lab .l-end figcaption{font-size:14px}.lab .l-fro{font-size:13px}.lab .l-fro.p{top:77px}.lab .l-zoom{left:20px;top:18px}.lab .l-rail{right:12px;top:16px;bottom:16px}}
+.lab .l-key button.l-next{justify-content:center;margin:0;padding:0 14px;border:1px solid var(--l-line);background:#0d2526b8}
+/* two jobs of markers: follow the bone, or find the joint centres */
+.lab .l-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#0d2526}.lab .l-mode button{border-color:transparent;background:none}.lab .l-mode button[aria-pressed=true]{background:var(--l-ink)}
+.lab .l-jts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lab .l-sets.e{grid-template-columns:repeat(3,minmax(0,1fr))}.lab .l-sets.e button{height:56px;font-size:15px}.lab .l-sets.e small{font-size:13px;font-weight:400}
+.lab:not(.j) .m-j,.lab.j .m-b,.lab .l-hjk:empty{display:none}
+.lab.j .l-out,.lab.j .l-view,.lab.j .l-foot{order:1}
+.lab .l-view{grid-template-columns:repeat(3,1fr)}.lab .l-view button{padding:0 4px}
