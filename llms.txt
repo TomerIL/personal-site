@@ -55,8 +55,8 @@ Not measured: load on the spine, injury risk, flexibility, training outcomes. Th
 
 Learn OpenSim is a free interactive guide to OpenSim 4.6 by Tomer Yona, for people in biomechanics, physiotherapy and sports science. It follows one recorded walk through the whole analysis, for the OpenSim program and for Python. Beta version, December 2026.
 
-- The 13 steps: choose a model, record the person, make the files, place the markers, scale, check the standing fit, inverse kinematics, judge the angles, ground forces, inverse dynamics, static optimization (muscle forces), joint reaction (knee load), report.
-- Further chapters: marker numbers and placement, joint centres, scaling, uncertainty, residuals, muscles, Moco, and a list of common errors with their causes.
+- The 13 steps: choose a model, record the person, make the files, place the markers, scale, check the static pose, inverse kinematics, evaluate the angles, ground reaction forces, inverse dynamics, static optimization (muscle forces), joint reaction analysis (knee joint reaction force), report.
+- Further chapters: marker numbers and placement, joint centres, scaling, uncertainty, residuals, muscles, Moco, a list of common errors with their causes, and a page that explains the technical terms.
 - Limits and recommendations name their source, or are marked "Not based on a source".
 - Not done yet: a test with real learners.
 - [Open the guide](https://www.tomeryona.com/learn-opensim/)

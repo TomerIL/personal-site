@@ -100,7 +100,7 @@ def face(m, frame):
 
 
 def leg_length(m):
-    """ASIS to medial malleolus, mean of both legs, from the standing trial (metres)."""
+    """ASIS to medial malleolus, mean of both legs, from the static trial (metres)."""
     return float(np.nanmean([np.linalg.norm(m[f'ASIS_{s}'] - m[f'MAL_MED_{s}'], axis=1) for s in 'RL']))
 
 
@@ -124,7 +124,7 @@ def add_joint_centres(m, leg):
     for s in 'RL':
         centres = {f'HJC_{s}': hips[s]}
         for centre, joint in ((f'KJC_{s}', 'KNEE'), (f'AJC_{s}', 'MAL')):
-            if f'{joint}_MED_{s}' in m.names:                   # inner markers may be off during the movement
+            if f'{joint}_MED_{s}' in m.names:                   # medial markers may be off during the movement
                 centres[centre] = (m[f'{joint}_LAT_{s}'] + m[f'{joint}_MED_{s}']) / 2
         names += list(centres)
         paths += [path[:, None] for path in centres.values()]
@@ -231,13 +231,13 @@ def pelvis_factors(static, model_file, axes=('width', 'height', 'width')):
 
 
 def shank_lean(m, side):
-    """How far the shank leans forward, in degrees, seen from the side: the knee centre over the ankle centre."""
+    """Forward inclination of the shank, in degrees, in the sagittal plane: the knee centre over the ankle centre."""
     line = np.nanmean(m[f'KJC_{side}'] - m[f'AJC_{side}'], axis=0)
     return float(np.degrees(np.arctan2(line[0], line[1])))
 
 
 def standing_ankles(static, model_file):
-    """The ankle angles of somebody who stands with the whole foot on the floor: the lean of each shank, measured
+    """The ankle angles of somebody who stands with the whole foot on the floor: the inclination of each shank, measured
     from the model's own shank at 0 degrees."""
     model = model_markers(model_file)
     return {f'ankle_angle_{s.lower()}': shank_lean(static, s) - shank_lean(model, s) for s in 'RL'}
@@ -258,7 +258,7 @@ def marker_tasks(tasks, weight):
 
 def scale_setup(path, generic, static_trc, seconds, mass, name, pelvis, ankles, measurements=None, weight=standing_weight):
     """Write the Scale Tool's setup file. The program can load it; osim.ScaleTool(path).run() runs it.
-    pelvis: three typed-in factors. ankles: known standing angles in degrees, {'ankle_angle_r': 4.3, ...}."""
+    pelvis: three typed-in factors. ankles: known angles of the static pose in degrees, {'ankle_angle_r': 4.3, ...}."""
     tool = osim.ScaleTool()
     tool.setName(name)
     tool.setSubjectMass(mass)
@@ -295,9 +295,9 @@ def scale_setup(path, generic, static_trc, seconds, mass, name, pelvis, ankles, 
     scaler.setOutputModelFileName(f'{name}_scaled_only.osim')
     scaler.setOutputScaleFileName(f'{name}_scale_factors.xml')
 
-    placer = tool.getMarkerPlacer()                             # jobs 2 and 3: fit the standing pose, place the markers
+    placer = tool.getMarkerPlacer()                             # jobs 2 and 3: fit the static pose, place the markers
     marker_tasks(placer.getIKTaskSet(), weight)
-    for coordinate, degrees in ankles.items():                  # known standing angles; the file holds radians
+    for coordinate, degrees in ankles.items():                  # known angles of the static pose; the file holds radians
         task = osim.IKCoordinateTask()
         task.setName(coordinate)
         task.setApply(True)
@@ -341,13 +341,13 @@ def set_pose(model, state, pose_file, row=0):
         if label.endswith('/speed') or not coords.contains(name):
             continue
         value, c = table.getDependentColumn(label)[row], coords.get(name)
-        turn = degrees and c.getMotionType() == 1 and not name.endswith('_beta')     # the kneecap stays in radians
+        turn = degrees and c.getMotionType() == 1 and not name.endswith('_beta')     # the patella (_beta) stays in radians
         c.setValue(state, np.radians(value) if turn else value, False)
     model.assemble(state)
 
 
 def standing_errors(model_file, pose_file, static):
-    """Model minus measured, in mm (x forward, y up, z right), for every marker, and the standing angles in degrees."""
+    """Model minus measured, in mm (x forward, y up, z right), for every marker, and the joint angles of the static pose in degrees."""
     model = osim.Model(model_file)
     state = model.initSystem()
     set_pose(model, state, pose_file)
@@ -430,7 +430,7 @@ def to_cycles(t, y, contacts, points=101):
 
 
 def three_point_angle(hip, knee, ankle):
-    """Bend between the thigh line and the shank line, in degrees; needs no model."""
+    """Knee flexion from the joint centres: the angle between the thigh line and the shank line, in degrees; needs no model."""
     a, b = hip - knee, ankle - knee
     cos = (a * b).sum(axis=1) / np.linalg.norm(a, axis=1) / np.linalg.norm(b, axis=1)
     return 180 - np.degrees(np.arccos(np.clip(cos, -1, 1)))
@@ -473,7 +473,7 @@ def read_plates(path, plates, frame, seconds, rate, cutoff=6.0, order=5, thresho
 
 
 def nobody_on(vertical, rate, threshold, seconds, margin=0.05):
-    """True where the plate is empty: the vertical force stays under the threshold for the margin (s) before and after."""
+    """True where the plate is unloaded: the vertical force stays under the threshold for the margin (s) before and after."""
     n = int(margin * rate)
     loaded = np.convolve(np.abs(vertical) > threshold, np.ones(2 * n + 1), 'same') > 0
     t = np.arange(len(vertical)) / rate
@@ -504,7 +504,7 @@ def plate_axes(corners):
 
 
 def write_loads(mot, xml, loads, rate, body='calcn_{}'):
-    """The forces as a table (.mot) and the file that says which body each one pushes on (.xml)."""
+    """The forces as a table (.mot) and the file that says which body each one acts on (.xml)."""
     labels = [f'{kind}_{foot}_{part}{a}' for foot in loads for kind, part in (('force', 'v'), ('force', 'p'), ('torque', '')) for a in 'xyz']
     table = osim.TimeSeriesTable()
     table.setColumnLabels(labels)
@@ -553,9 +553,9 @@ def run_id(path):
         raise RuntimeError('inverse dynamics did not finish; read opensim.log')
 
 
-# ------------------------------------------------------------------ steps 11 and 12: muscle forces, joint loads
+# ------------------------------------------------------------------ steps 11 and 12: muscle forces, joint reaction forces
 def write_helpers(path, model_file, residual=100.0, reserve=1.0):
-    """Extra actuators for static optimization. Six residuals push on the pelvis; a small reserve helps every other
+    """Extra actuators for static optimization. Six residual actuators act on the pelvis; a small reserve actuator helps every other
     free coordinate. Their optimal force is low, so using them is expensive and shows where muscles were not enough."""
     model = osim.Model(model_file)
     state = model.initSystem()
@@ -589,7 +589,7 @@ def so_setup(path, model_file, motion, loads_xml, helpers_xml, seconds, name, cu
 
 
 def jr_setup(path, model_file, motion, loads_xml, helpers_xml, forces_sto, seconds, name, joints, cutoff=6.0):
-    """Joint reaction: the load each listed joint carries, on the child body, in that body's own axes."""
+    """Joint reaction: the force and moment each listed joint carries, on the child body, in that body's own axes."""
     tool = analysis_tool(model_file, motion, loads_xml, helpers_xml, seconds, name, cutoff)
     load = osim.JointReaction()
     load.setName('JointReaction')
@@ -609,7 +609,7 @@ def jr_setup(path, model_file, motion, loads_xml, helpers_xml, forces_sto, secon
 
 def net_moments(id_file, forces_sto, out):
     """A force file for joint reaction with the net moments of step 10 in place of the muscles: every muscle is zero, and
-    each helper gives the whole moment of its joint. With all forces at zero the model would collapse instead."""
+    each reserve or residual actuator gives the whole moment of its joint. With all forces at zero the model would collapse instead."""
     t, moment = read_motion(id_file)
     columns = list(osim.TimeSeriesTable(forces_sto).getColumnLabels())
     table = osim.TimeSeriesTable()
@@ -626,7 +626,7 @@ def net_moments(id_file, forces_sto, out):
 
 
 def read_emg(path, channels, seconds, rate, band=(20.0, 450.0), envelope=6.0):
-    """Linear envelopes of the muscle signals: band-pass, rectify, low-pass. channels: {'LTA': 'Sensor 1.IM EMG1', ...}"""
+    """Linear envelopes of the EMG signals: band-pass, rectify, low-pass. channels: {'LTA': 'Sensor 1.IM EMG1', ...}"""
     from scipy.signal import butter, filtfilt
     c = recording(path)
     analog = c['parameters']['ANALOG']
@@ -651,7 +651,7 @@ def analysis_tool(model_file, motion, loads_xml, helpers_xml, seconds, name, cut
     files = osim.ArrayStr()
     files.append(helpers_xml)
     tool.setForceSetFiles(files)
-    tool.setReplaceForceSet(False)                              # add the helpers to the muscles, do not replace them
+    tool.setReplaceForceSet(False)                              # add the reserve and residual actuators to the muscles, do not replace them
     tool.setInitialTime(float(seconds[0]))
     tool.setFinalTime(float(seconds[1]))
     tool.setSolveForEquilibrium(False)

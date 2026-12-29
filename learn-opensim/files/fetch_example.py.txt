@@ -1,7 +1,7 @@
 """Download the example's files from the dataset of Scherpereel et al. (2023), Scientific Data 10:924, without downloading
 the whole archive. The marker recordings are in C3Ds.zip (about 36 GB) in the Georgia Tech repository
 (doi:10.35090/gatech/70296, licence CC BY 4.0). This script reads the archive's table of contents and then only the
-bytes of the files you ask for (HTTP range requests): 8 MB for the standing trial, 532 MB for the treadmill trial (it also holds
+bytes of the files you ask for (HTTP range requests): 8 MB for the static trial, 532 MB for the treadmill trial (it also holds
 the force and muscle-activity signals). Needs: pip install requests.
 
     python fetch_example.py                      # the core example: AB09's static_2.c3d and normal_walk_1.c3d

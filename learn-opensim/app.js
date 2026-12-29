@@ -25,19 +25,25 @@ function show(id,jump){
   $$("#rail a").forEach(a=>{const k=a.getAttribute("href").slice(1);k===id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");a.classList.toggle("seen",seen.has(k))});
   const h=$("h1",$("#"+id));document.title=id==="start"?"Learn OpenSim: interactive guide to OpenSim 4.6":h.textContent.trim()+" · Learn OpenSim";const a=$("#rail a[aria-current]");if(a&&a.offsetParent){const r=$("#rail");r.scrollTop=a.offsetTop-r.clientHeight/2}
   if(jump!==false){scrollTo(0,0);if(jump&&id!=="start")h.focus({preventScroll:true})}wake()}
- menu(false);if(sub)sub.scrollIntoView({block:"start"})}
+ menu(false);popClose();if(sub)sub.scrollIntoView({block:"start"})}
 const go=j=>show(decodeURIComponent(location.hash.slice(1))||"start",j);addEventListener("hashchange",()=>go(true));
 $$("main>.view").forEach(v=>v.addEventListener("beforematch",()=>{history.replaceState(null,"","#"+v.id);show(v.id,false)}));
 document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute("href")===location.hash){e.preventDefault();show(a.getAttribute("href").slice(1),true);scrollTo(0,0)}});
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{const v=$("#"+cur);fold(v);drawCharts(v);if(cur==="test")quizFigs(v)},160)});
 /* contents on small screens */
 const pop=$("#pop");
-const menu=o=>{B.classList.toggle("menu",o);$("#menubtn").setAttribute("aria-expanded",o)};$("#menubtn").onclick=()=>menu(!B.classList.contains("menu"));addEventListener("keydown",e=>{if(e.key==="Escape"){menu(false);pop.hidden=true}});
+const menu=o=>{B.classList.toggle("menu",o);$("#menubtn").setAttribute("aria-expanded",o)};$("#menubtn").onclick=()=>menu(!B.classList.contains("menu"));addEventListener("keydown",e=>{if(e.key==="Escape"){menu(false);popClose()}});
 /* start page */
-const LT=["35 markers on the skin, seen by cameras 200 times per second. This is all that was measured of the movement.","OpenSim finds the pose in which the model's own markers (pink) come closest to the measured ones (blue). Steps 1 to 8.","The plates under the two belts measure how hard the floor pushes, and where. From this follow the joint moments. Steps 9 and 10.","Which muscles pull, and how hard? OpenSim shares the work so that the total effort is smallest. Red means active. Step 11.","What presses on the left knee: the floor's push and, for the larger part, the muscles that cross the joint. Step 12."];
+const LT=["35 markers on the skin, seen by cameras 200 times per second. This is all that was measured of the movement.","OpenSim finds the pose in which the model's own markers (pink) come closest to the measured ones (blue). Steps 1 to 8.","The force plates under the two belts measure the force of the floor on each foot, its direction and where: the ground reaction force. From this follow the joint moments. Steps 9 and 10.","The muscle forces that could produce these moments. Static optimization shares the load so that the total effort is smallest. Red means active. Step 11.","The force between femur and tibia at the left knee. It comes from the ground reaction force and, for the larger part, from the muscles that cross the joint. Step 12."];
 const lay=$("#layer"),setL=v=>{lay.value=v;$$(".layers button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==v));$("#layertext").textContent=LT[v];V3.level=+v;V3.hero(+v)};lay.oninput=()=>setL(lay.value);$$(".layers button").forEach(b=>b.onclick=()=>setL(b.dataset.l));
-/* words */
-document.addEventListener("click",e=>{const t=e.target.closest(".term");if(!t){if(!pop.contains(e.target))pop.hidden=true;return}const k=t.dataset.t;pop.textContent="";pop.append(el("b",{text:k[0].toUpperCase()+k.slice(1)}),document.createTextNode(GUIDE.gloss[k]||""));pop.hidden=false;const r=t.getBoundingClientRect(),w=Math.min(330,innerWidth-24);pop.style.width=w+"px";pop.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left))+"px";const h=pop.offsetHeight;pop.style.top=(r.bottom+h+12>innerHeight?r.top-h-8:r.bottom+8)+scrollY+"px"});
+/* terms: the explanation opens when the mouse rests on a term, on click or tap, and with the keyboard */
+let popOn=null,popPin=false,popT=0;
+const popClose=()=>{clearTimeout(popT);if(popOn)popOn.removeAttribute("aria-describedby");popOn=null;popPin=false;pop.hidden=true};
+const popShow=(t,pin)=>{clearTimeout(popT);popPin=pin;if(popOn!==t||pop.hidden){if(popOn)popOn.removeAttribute("aria-describedby");popOn=t;const k=t.dataset.t;pop.textContent="";pop.append(el("b",{text:k.startsWith("pelvis_")?k:k[0].toUpperCase()+k.slice(1)}),el("span",{text:GUIDE.gloss[k]||""}),el("a",{href:"#t-"+k.toLowerCase().replace(/[^a-z0-9]+/g,"-"),text:"All terms"}));t.setAttribute("aria-describedby","pop");pop.hidden=false}
+ const R=[...t.getClientRects()],r=R[0]||t.getBoundingClientRect(),z=R[R.length-1]||r,w=Math.min(330,document.documentElement.clientWidth-24);pop.style.width=w+"px";pop.style.left=Math.max(12,Math.min(document.documentElement.clientWidth-w-12,r.left))+"px";const h=pop.offsetHeight;pop.style.top=(z.bottom+h+12>innerHeight&&r.top-h-8>0?r.top-h-6:z.bottom+6)+scrollY+"px"};
+document.addEventListener("click",e=>{const t=e.target.closest(".term");if(t){popOn===t&&popPin&&!pop.hidden?popClose():popShow(t,true);return}if(!pop.contains(e.target)||e.target.closest("a"))popClose()});
+document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const t=e.target.closest(".term");if(t){if(popPin)return;clearTimeout(popT);popT=setTimeout(()=>popShow(t,false),popOn?60:180)}else if(pop.contains(e.target))clearTimeout(popT);else if(!popPin){clearTimeout(popT);if(popOn)popT=setTimeout(popClose,260)}});
+document.addEventListener("focusin",e=>{const t=e.target.closest(".term");if(t&&t.matches(":focus-visible"))popShow(t,false);else if(!t&&!pop.contains(e.target)&&!popPin)popClose()});
 document.addEventListener("keydown",e=>{const t=e.target.closest&&e.target.closest(".term");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();t.click()}});
 /* search */
 const find=$("#find"),q=$("#q"),hits=$("#hits");

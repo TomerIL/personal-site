@@ -13,7 +13,7 @@ def muscle_model(stiffness):
     model.finalizeConnections()
     osim.DeGrooteFregly2016Muscle().replaceMuscles(model)      # smooth curves, made for this kind of solver
     if stiffness:
-        spring = osim.SpringGeneralizedForce('knee_angle_r')   # torque = stiffness x knee angle: pushes towards straight
+        spring = osim.SpringGeneralizedForce('knee_angle_r')   # torque = stiffness x knee angle: an extension moment
         spring.setName('spring')
         spring.setStiffness(stiffness); spring.setRestLength(0); spring.setViscosity(0)
         model.addForce(spring)
@@ -36,7 +36,7 @@ def stand_up(stiffness, out, intervals=25, guess=None):
     problem.setStateInfo('/jointset/knee_r/knee_angle_r/value', [-2, 0], -2, 0)
     problem.setStateInfo('/jointset/ankle_r/ankle_angle_r/value', [-0.5, 0.7], -0.5, 0)
     problem.setStateInfoPattern('/jointset/.*/speed', [], 0, 0)          # still at both ends
-    problem.addGoal(osim.MocoInitialActivationGoal('start'))   # muscles may not start the movement already switched on for free
+    problem.addGoal(osim.MocoInitialActivationGoal('start'))   # muscles may not start the movement already activated for free
     problem.addGoal(osim.MocoControlGoal('effort'))            # among all movements that fit, the one with least effort
     solver = study.initCasADiSolver()
     solver.set_num_mesh_intervals(intervals)
