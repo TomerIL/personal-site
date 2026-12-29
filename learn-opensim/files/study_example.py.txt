@@ -62,10 +62,10 @@ def analyse(p):
     t, moment = g.read_motion('walk_id.sto')
     k = (t > strides['L'][0]) & (t < strides['L'][-1])
     knee = {s: g.to_cycles(t, moment[f'knee_angle_{s.lower()}_moment'] / mass, strides[s]).mean(axis=0) for s in 'LR'}
-    return {'standing RMS, mm': round(g.rms(list(miss.values())), 1), 'standing largest, mm': round(float(max(miss.values())), 1),
+    return {'static pose RMS, mm': round(g.rms(list(miss.values())), 1), 'static pose largest, mm': round(float(max(miss.values())), 1),
             'walk RMS, mm': round(float(np.sqrt((error ** 2).mean(axis=1)).mean()), 1), 'walk largest, mm': round(float(error.max()), 1),
             'thigh error, mm': round(float(thigh.mean()), 1), 'its SD over time, mm': round(float(thigh.std()), 1),
-            'empty plate, N': round(float(empty), 1), 'plates carry, kg': round(float(carried), 1), 'body mass, kg': mass,
+            'zero offset, N': round(float(empty), 1), 'mass from the plates, kg': round(float(carried), 1), 'body mass, kg': mass,
             'residual force up, N RMS': round(g.rms(moment['pelvis_ty_force'][k])), 'residual tilt, N m RMS': round(g.rms(moment['pelvis_tilt_moment'][k])),
             'knee moment left, N m/kg': round(float(knee['L'][5:31].min()), 2), 'knee moment right, N m/kg': round(float(knee['R'][5:31].min()), 2)}
 

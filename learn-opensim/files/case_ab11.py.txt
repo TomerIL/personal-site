@@ -1,4 +1,4 @@
-"""case_ab11.py: the same walk analysed with the wrong and with the right standing trial (the guide's first case).
+"""case_ab11.py: the same walk analysed with the wrong and with the right static trial (the guide's first case).
 
     python fetch_example.py AB11/ViconData/static_1.c3d AB11/ViconData/static_8.c3d AB11/ViconData/normal_walk_1.c3d
     then run this script in the folder AB11 (with opensim_guide.py and RajagopalLaiUhlrich2023.osim)."""
@@ -43,7 +43,7 @@ for trial in ('static_8', 'static_1'):
     _, names, E = g.walking_errors(walk, trial + '_walk_ik_model_marker_locations.sto')
     group = {k: E[:, [j for j, n in enumerate(names) if n.startswith(v)]] for k, v in g.GROUPS.items() if any(n.startswith(v) for n in names)}
     over_time = {k: np.sqrt((e ** 2).mean(axis=1)) for k, e in group.items()}
-    print(f'>> {trial}: standing {g.rms(fixed):.1f} mm RMS (largest {max(fixed):.1f}); walk {np.sqrt((E ** 2).mean(axis=1)).mean():.1f} mm RMS per frame')
+    print(f'>> {trial}: static pose {g.rms(fixed):.1f} mm RMS (largest {max(fixed):.1f}); walk {np.sqrt((E ** 2).mean(axis=1)).mean():.1f} mm RMS per frame')
     print('>>   by group: RMS (SD over time)', {k: (round(g.rms(group[k]), 1), round(float(v.std()), 1)) for k, v in over_time.items()})
     contacts = {s: g.foot_contacts(walk, s)[0] for s in 'RL'}
     curves = {f'{c}_{s.lower()}': g.to_cycles(t, a[f'{c}_{s.lower()}'], contacts[s]).mean(axis=0).tolist() for s in 'RL' for c in ('knee_angle', 'hip_flexion', 'hip_rotation')}
@@ -60,9 +60,9 @@ found['walk_cluster'] = {f'{s} {seg}': v for (s, seg), v in w.items()}
 for k in ('knee_angle_r', 'hip_rotation_r', 'hip_flexion_r'):
     d = found['static_8']['motion'][k] - found['static_1']['motion'][k]
     print(f'>> {k}: static_8 minus static_1 {d.mean():.1f} degrees on average, largest {np.abs(d).max():.1f}')
-# the plates of this session: what do they read when empty, and what is left over at the pelvis?
+# the plates of this session: what is their zero offset, and how large are the residuals at the pelvis?
 for plate in (0, 1):
-    print('>> plate', plate, 'with nobody on it reads', g.empty_reading('normal_walk_1.c3d', plate, frame, WALK).round(1), 'N (ahead, up, right)')
+    print('>> plate', plate, 'unloaded reads', g.empty_reading('normal_walk_1.c3d', plate, frame, WALK).round(1), 'N (ahead, up, right)')
 loads = g.read_plates('normal_walk_1.c3d', {'l': 1, 'r': 0}, frame, WALK, RATE, flip_origin=(0, 1))
 g.write_loads('grf.mot', 'loads.xml', loads, RATE)
 g.id_setup('id.xml', 'static_1_scaled.osim', 'static_1_walk.mot', 'loads.xml', (0, END), 'id.sto')

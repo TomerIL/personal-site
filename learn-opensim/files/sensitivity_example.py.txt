@@ -1,4 +1,4 @@
-"""sensitivity_example.py: change one choice at a time and follow it from the angle to the load on the knee.
+"""sensitivity_example.py: change one choice at a time and follow it from the angle to the knee joint reaction force.
 One left gait cycle of the walk; about 2 minutes per row. Run run_example.py first (same folder).
 It also needs Rajagopal2016.osim (folder Models/Rajagopal, beside the 2023 model)."""
 import json, os, shutil, sys
@@ -90,7 +90,7 @@ def run(name, model=NEW, cutoff=6.0, force_cutoff=None, places=None, weight=g.wa
         os.chdir(here)
     k, m = np.array(out['knee_load']), np.array(out['knee_angle_moment'])
     print(f'>> {name}: knee angle {np.min(out["knee_angle"]):.1f}..{np.max(out["knee_angle"]):.1f}, knee moment {m[:35].min():.2f}, '
-          f'hip abduction {np.min(out["hip_adduction_moment"]):.2f}, knee load {k[:30].max():.2f} / {k[35:70].max():.2f}', flush=True)
+          f'hip abduction {np.min(out["hip_adduction_moment"]):.2f}, knee joint reaction force {k[:30].max():.2f} / {k[35:70].max():.2f}', flush=True)
     json.dump(out, open(f'runs/{name}.json', 'w'))
 
 

@@ -1,5 +1,5 @@
 /* Where a scaled model puts its markers in a given pose: reads an .osim file (version 4) and a pose, and does the arithmetic that OpenSim does.
-   Used by "Look at your results" for the standing fit of step 6. Joints: custom, pin, universal, gimbal, ball, planar, slider, free, weld. */
+   Used by "Look at your results" for the static pose of step 6. Joints: custom, pin, universal, gimbal, ball, planar, slider, free, weld. */
 "use strict";
 const OSIM=(()=>{
 const vec=s=>s.trim().split(/\s+/).map(Number),I=[1,0,0,0,1,0,0,0,1];
