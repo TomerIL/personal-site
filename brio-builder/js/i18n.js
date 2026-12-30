@@ -29,6 +29,7 @@
         ['Ab welchem Alter ist BRIO Builder?', 'BRIO empfiehlt Builder ab 3 Jahren. Am besten mit den leichten Modellen anfangen.']
       ],
       foot: ['Inoffizielle Fanseite, nicht von BRIO erstellt oder geprüft. BRIO und BRIO Builder sind Marken ihres Inhabers.', 'Kleinteile. Nicht für Kinder unter 3 Jahren.', 'Anleitungen von BRIO'],
+      contact: { nav: 'Kontakt', title: 'Schreib mir', text: 'Fehlt dir ein Modell? Hast du eins gebaut und möchtest etwas dazu sagen, oder kommst du bei einem Schritt nicht weiter? Schick mir eine E-Mail, am besten auf Englisch.', ask: 'Neues Modell wünschen', on: 'Modell kommentieren', other: 'Etwas anderes', copy: 'Adresse kopieren', done: 'Kopiert' },
       tested: 'Getestet', miss: 'Teile fehlen',
       names: N('Motorrad|Greifzange|Kran|Radlader|Zahnradmaschine|Stethoskop|Schnecke|Schubkarre|Eule|Herd|Zwei Schmiede|Kuckucksuhr|Hochrad|Blumen-Zeichenmaschine|U-Boot|Gabelstapler als Handyhalter|Seilbahn|Mars-Rover|Drehbrücke|Waage|Skateboard|Geländewagen|Hüpfender Hase|Segelwagen|Gokart|Zahnrad-Auto|Rennauto|Roboter|Düsenflugzeug|Dampflok|Traktor|Hubschrauber|Feuerwehrauto|Bagger|Rakete|Müllwagen|Kleiner Müllwagen|Langhals-Dinosaurier|T-Rex|Raddampfer|Segelschiff|Angel')
     },
@@ -53,6 +54,7 @@
         ['Från vilken ålder passar BRIO Builder?', 'BRIO rekommenderar Builder från 3 år. Börja gärna med de lätta byggena.']
       ],
       foot: ['Inofficiell fansida, inte gjord eller godkänd av BRIO. BRIO och BRIO Builder är varumärken som tillhör sin ägare.', 'Smådelar. Inte för barn under 3 år.', 'BRIOs egna instruktioner'],
+      contact: { nav: 'Kontakt', title: 'Skriv till mig', text: 'Saknar du ett bygge? Har du byggt något och vill berätta om det, eller har du fastnat på ett steg? Skicka ett mejl till mig, helst på engelska.', ask: 'Önska ett nytt bygge', on: 'Kommentera ett bygge', other: 'Något annat', copy: 'Kopiera adressen', done: 'Kopierad' },
       tested: 'Testad', miss: 'Delar saknas',
       names: N('Motorcykel|Gripklo|Lyftkran|Hjullastare|Kugghjulsmaskin|Stetoskop|Snigel|Skottkärra|Uggla|Spis|Två smeder|Gökur|Höghjuling|Blomritare|Ubåt|Gaffeltruck som mobilhållare|Linbana|Marsbil|Svängbro|Våg|Skateboard|Terrängbil|Hoppande kanin|Segelbil|Gokart|Kugghjulsbil|Racerbil|Robot|Jetplan|Ånglok|Traktor|Helikopter|Brandbil|Grävmaskin|Raket|Sopbil|Liten sopbil|Långhalsad dinosaurie|T. rex|Hjulångare|Segelfartyg|Metspö')
     },
@@ -77,6 +79,7 @@
         ['Minkä ikäisille BRIO Builder sopii?', 'BRIO suosittelee Builderia 3-vuotiaasta alkaen. Aloita helpoista malleista.']
       ],
       foot: ['Epävirallinen fanisivu, jota BRIO ei ole tehnyt eikä hyväksynyt. BRIO ja BRIO Builder ovat omistajansa tavaramerkkejä.', 'Pieniä osia. Ei alle 3-vuotiaille.', 'BRIOn omat ohjeet'],
+      contact: { nav: 'Yhteys', title: 'Kirjoita minulle', text: 'Puuttuuko jokin malli? Rakensitko mallin ja haluat kertoa siitä, tai jäitkö jumiin johonkin vaiheeseen? Lähetä minulle sähköpostia, mieluiten englanniksi.', ask: 'Toivo uutta mallia', on: 'Kommentoi mallia', other: 'Muu asia', copy: 'Kopioi osoite', done: 'Kopioitu' },
       tested: 'Testattu', miss: 'Osia puuttuu',
       names: N('Moottoripyörä|Tarttumapihdit|Nosturi|Pyöräkuormaaja|Hammasrataskone|Stetoskooppi|Etana|Kottikärryt|Pöllö|Liesi|Kaksi seppää|Käkikello|Vanhan ajan polkupyörä|Kukkapiirturi|Sukellusvene|Trukki puhelintelineenä|Köysirata|Mars-mönkijä|Kääntösilta|Vaaka|Skeittilauta|Maastoauto|Hyppivä pupu|Purjeauto|Mikroauto|Hammasratasauto|Kilpa-auto|Robotti|Suihkukone|Höyryjuna|Traktori|Helikopteri|Paloauto|Kaivinkone|Raketti|Roska-auto|Pieni roska-auto|Pitkäkaulainen dinosaurus|T. rex|Siipiratasalus|Purjelaiva|Onkivapa')
     },
@@ -101,6 +104,7 @@
         ['Fra hvilken alder er BRIO Builder?', 'BRIO anbefaler Builder fra 3 år. Start med de lette modeller.']
       ],
       foot: ['Uofficiel fanside, ikke lavet eller godkendt af BRIO. BRIO og BRIO Builder er varemærker, der tilhører deres ejer.', 'Små dele. Ikke til børn under 3 år.', 'BRIOs egne vejledninger'],
+      contact: { nav: 'Kontakt', title: 'Skriv til mig', text: 'Mangler du en model? Har du bygget en og vil fortælle om den, eller sidder du fast i et trin? Send mig en e-mail, helst på engelsk.', ask: 'Ønsk en ny model', on: 'Kommentér en model', other: 'Noget andet', copy: 'Kopiér adressen', done: 'Kopieret' },
       tested: 'Testet', miss: 'Dele mangler',
       names: N('Motorcykel|Gribetang|Kran|Gummiged|Tandhjulsmaskine|Stetoskop|Snegl|Trillebør|Ugle|Komfur|To smede|Kukur|Væltepeter|Blomstertegner|Ubåd|Gaffeltruck som mobilholder|Svævebane|Marsbil|Svingbro|Vægt|Skateboard|Terrænbil|Hoppende kanin|Sejlbil|Gokart|Tandhjulsbil|Racerbil|Robot|Jetfly|Damplokomotiv|Traktor|Helikopter|Brandbil|Gravemaskine|Raket|Skraldebil|Lille skraldebil|Langhalset dinosaur|T. rex|Hjuldamper|Sejlskib|Fiskestang')
     },
@@ -125,6 +129,7 @@
         ['Fra hvilken alder passer BRIO Builder?', 'BRIO anbefaler Builder fra 3 år. Begynn gjerne med de lette modellene.']
       ],
       foot: ['Uoffisiell fanside, ikke laget eller godkjent av BRIO. BRIO og BRIO Builder er varemerker som tilhører eieren.', 'Små deler. Ikke for barn under 3 år.', 'BRIOs egne bruksanvisninger'],
+      contact: { nav: 'Kontakt', title: 'Skriv til meg', text: 'Savner du en modell? Har du bygget en og vil si noe om den, eller står du fast på et trinn? Send meg en e-post, helst på engelsk.', ask: 'Ønsk deg en ny modell', on: 'Kommenter en modell', other: 'Noe annet', copy: 'Kopier adressen', done: 'Kopiert' },
       tested: 'Testet', miss: 'Deler mangler',
       names: N('Motorsykkel|Gripeklo|Heisekran|Hjullaster|Tannhjulsmaskin|Stetoskop|Snegl|Trillebår|Ugle|Komfyr|To smeder|Gjøkur|Veltepetter|Blomstertegner|Ubåt|Gaffeltruck som mobilholder|Taubane|Marsbil|Svingbro|Vekt|Skateboard|Terrengbil|Hoppende kanin|Seilbil|Gokart|Tannhjulsbil|Racerbil|Robot|Jetfly|Damplokomotiv|Traktor|Helikopter|Brannbil|Gravemaskin|Rakett|Søppelbil|Liten søppelbil|Langhalset dinosaur|T. rex|Hjuldamper|Seilskip|Fiskestang')
     },
@@ -149,6 +154,7 @@
         ['Vanaf welke leeftijd is BRIO Builder?', 'BRIO raadt Builder aan vanaf 3 jaar. Begin met de makkelijke modellen.']
       ],
       foot: ['Onofficiële fansite, niet gemaakt of goedgekeurd door BRIO. BRIO en BRIO Builder zijn merken van hun eigenaar.', 'Kleine onderdelen. Niet voor kinderen onder 3 jaar.', 'Instructies van BRIO zelf'],
+      contact: { nav: 'Contact', title: 'Schrijf me', text: 'Mis je een model? Heb je er een gebouwd en wil je er iets over kwijt, of kom je bij een stap niet verder? Stuur me een e-mail, liefst in het Engels.', ask: 'Vraag een nieuw model aan', on: 'Reageer op een model', other: 'Iets anders', copy: 'Adres kopiëren', done: 'Gekopieerd' },
       tested: 'Getest', miss: 'Onderdelen ontbreken',
       names: N('Motor|Grijper|Hijskraan|Shovel|Tandwielmachine|Stethoscoop|Slak|Kruiwagen|Uil|Fornuis|Twee smeden|Koekoeksklok|Hoge bi|Bloementekenmachine|Onderzeeër|Heftruck als telefoonhouder|Kabelbaan|Marsrover|Draaibrug|Weegschaal|Skateboard|Terreinwagen|Springend konijn|Zeilwagen|Kart|Tandwielauto|Raceauto|Robot|Straalvliegtuig|Stoomtrein|Tractor|Helikopter|Brandweerauto|Graafmachine|Raket|Vuilniswagen|Kleine vuilniswagen|Langnekdinosaurus|T. rex|Raderstoomboot|Zeilschip|Hengel')
     },
@@ -173,6 +179,7 @@
         ['À partir de quel âge ?', 'BRIO recommande Builder à partir de 3 ans. Commencez par les modèles faciles.']
       ],
       foot: ['Site de fan non officiel, ni réalisé ni approuvé par BRIO. BRIO et BRIO Builder sont des marques de leur propriétaire.', 'Petites pièces. Ne convient pas aux enfants de moins de 3 ans.', 'Notices officielles de BRIO'],
+      contact: { nav: 'Contact', title: 'Écrivez-moi', text: 'Il manque un modèle ? Vous en avez construit un et souhaitez en parler, ou vous êtes bloqué à une étape ? Envoyez-moi un e-mail, de préférence en anglais.', ask: 'Demander un modèle', on: 'Commenter un modèle', other: 'Autre sujet', copy: 'Copier l’adresse', done: 'Copié' },
       tested: 'Testé', miss: 'Pièces manquantes',
       names: N('Moto|Pince|Grue|Chargeuse|Machine à engrenages|Stéthoscope|Escargot|Brouette|Hibou|Cuisinière|Deux forgerons|Horloge à coucou|Grand-bi|Machine à dessiner des fleurs|Sous-marin|Chariot élévateur porte-téléphone|Téléphérique|Rover martien|Pont tournant|Balance|Skateboard|Tout-terrain|Lapin sauteur|Char à voile|Kart|Voiture à engrenages|Voiture de course|Robot|Avion à réaction|Train à vapeur|Tracteur|Hélicoptère|Camion de pompiers|Pelleteuse|Fusée|Camion-poubelle|Petit camion-poubelle|Dinosaure à long cou|T. rex|Bateau à aubes|Voilier|Canne à pêche')
     },
@@ -197,6 +204,7 @@
         ['何歳から遊べますか？', 'ブリオはビルダーを3歳から推奨しています。まずは「かんたん」な作品からどうぞ。']
       ],
       foot: ['BRIOが作成・承認したものではない、非公式のファンサイトです。BRIOおよびBRIO Builderは権利者の商標です。', '小さな部品があります。3歳未満のお子さまには与えないでください。', 'ブリオ公式の説明書'],
+      contact: { nav: 'お問い合わせ', title: 'メールを送る', text: '作ってほしい作品はありますか？作品への感想や、作り方で分からないところがあれば、メールでお知らせください。できれば英語でお願いします。', ask: '新しい作品をリクエスト', on: '作品へのコメント', other: 'その他', copy: 'アドレスをコピー', done: 'コピーしました' },
       tested: 'テスト済み', miss: 'パーツ不足',
       names: N('バイク|マジックハンド|クレーン|ホイールローダー|歯車マシン|聴診器|かたつむり|手押し車|ふくろう|コンロ|ふたりのかじ屋|はと時計|だるま自転車|お花のお絵かきマシン|潜水艦|フォークリフトのスマホスタンド|ロープウェイ|火星探査車|旋回橋|はかり|スケートボード|オフロード車|ぴょんぴょんうさぎ|帆で走る車|ゴーカート|歯車カー|レーシングカー|ロボット|ジェット機|蒸気機関車|トラクター|ヘリコプター|消防車|ショベルカー|ロケット|ごみ収集車|小さなごみ収集車|首の長い恐竜|ティラノサウルス|外輪船|帆船|つりざお')
     }

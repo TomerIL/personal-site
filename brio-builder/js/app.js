@@ -81,6 +81,7 @@
     else if (s && B) { goStep(+s); if (el.closest('.steps')) $('stage').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); }
     else if (id === 'print') { const L = eager(); Promise.all(L.map(i => i.decode ? i.decode().catch(() => { }) : 0)).then(() => print()); }
     else if (id === 'share') { const d = { title: document.title, url: location.href }; if (navigator.share) navigator.share(d).catch(() => { }); else navigator.clipboard.writeText(d.url).then(() => { el.textContent = 'Link copied'; }).catch(() => { }); }
+    else if (id === 'copy') { const a = $('addr'), say = el.textContent; Promise.resolve().then(() => navigator.clipboard.writeText(a.textContent)).then(() => { el.textContent = el.dataset.done; setTimeout(() => { el.textContent = say; }, 2000); }).catch(() => getSelection().selectAllChildren(a)); }
     else if (id === 'reset') { Object.assign(have, full); store.set('box', have); can(); kits(); }
     else if (el.dataset.kit) { const K = VIEW.KITS[el.dataset.kit].has; ORDER.forEach(k => { have[k] = K[k] || 0; }); store.set('box', have); can(); kits(); }
     else if (el.dataset.d) { const r = el.closest('[data-k]'), k = r.dataset.k; have[k] = Math.max(0, Math.min(999, have[k] + +el.dataset.d)); store.set('box', have); kits(); can(); }
@@ -194,7 +195,8 @@
   }
   /* inside an artifact only the #name of the address can change, so the other pages are drawn in place */
   function route() {
-    const h = location.hash.slice(1), b = BUILDS.find(x => x.id === h), k = b ? 'build' : h === 'pieces' ? 'pieces' : 'home', id = b ? b.id : '', lg = VIEW.LANGS[h] ? h : '';
+    const h = location.hash.slice(1); if (h === 'contact') return; /* a place on every page, not a page */
+    const b = BUILDS.find(x => x.id === h), k = b ? 'build' : h === 'pieces' ? 'pieces' : 'home', id = b ? b.id : '', lg = VIEW.LANGS[h] ? h : '';
     if (body.dataset.page === k && body.dataset.b === id && (body.dataset.lang || '') === lg) return;
     VIEW.setLang(lg); body.dataset.lang = lg; document.documentElement.lang = VIEW.str().lang;
     if (gl) { gl.stop(); gl = null; } awake(false);
