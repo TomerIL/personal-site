@@ -5,6 +5,7 @@ const el=(t,a={},...k)=>{const n=document.createElement(t);for(const x in a)x===
 const sv=(t,a={},p)=>{const n=document.createElementNS(NS,t);for(const x in a)x==="text"?n.textContent=a[x]:n.setAttribute(x,a[x]);p&&p.append(n);return n};
 const fmt=(v,d=0)=>{const s=(Math.round(v*10**d)/10**d).toFixed(d).replace("-","−");return Math.abs(v)>=1000?s.replace(/\B(?=(\d{3})+(?!\d))/g,","):s};
 const C={};let D=null;                                   // C: the charts by name, D: data/charts.json
+const at$=p=>{const v=window.GUIDE&&GUIDE.v&&GUIDE.v[p];return v?p+"?v="+v:p};   // the address of a file with its checksum
 const Stride={p:null,l:new Set(),set(p,src){this.p=p;this.l.forEach(f=>f(p,src))}};   // the point of the stride that chart and 3D view share
 
 /* one plot with lines, a band and a reading line */

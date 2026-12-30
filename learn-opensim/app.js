@@ -10,13 +10,13 @@ document.addEventListener("click",e=>{const b=e.target.closest(".switch button")
 /* chapters */
 const ids=new Set(["start",...GUIDE.order]);
 const fold=v=>$$(".scrollx>table",v).forEach(t=>{t.classList.remove("stack");if(innerWidth<=640&&(t.scrollWidth>t.parentElement.clientWidth+2||$$("thead th",t).length>=3&&t.offsetHeight>520))t.classList.add("stack")});
-const script=s=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=s;x.onload=ok;x.onerror=no;document.head.append(x)});
+const script=s=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=at$(s);x.onload=ok;x.onerror=no;document.head.append(x)});
 const tool=async(h,js,k)=>{h.textContent="Loading…";try{for(const s of js)await script(s);h.textContent="";Toy[k](h)}catch(e){h.textContent="This tool could not be loaded. Please reload the page.";toyDone.delete(h)}};   // only when this chapter is opened
 function wake(){const v=$("#"+cur);if(!v)return;fold(v);drawCharts(v);[["#conv","conv"],["#res","res"],["#toy-fit","fit"],["#toy-share","share"],["#toy-gas","gas"],["#toy-hill","hill"],["#toy-moco","moco"],["#map","map"]].forEach(([q,k])=>{const h=$(q,v);if(h&&!toyDone.has(h)){toyDone.add(h);if(k==="conv")tool(h,["c3d.js","convert.js"],k);else if(k==="res")tool(h,["osim.js","results.js"],k);else Toy[k](h)}});const s=cur==="start"?$("#herobox"):$(".stage .sbox",v);if(s)V3.mount(s,cur==="start"?"hero":s.parentElement.dataset.scene);else V3.unmount();labView(v)}
 /* the 3D leg of "Marker numbers and placement": loaded when that chapter opens, removed when it closes, so that a phone keeps its memory */
 let labOn=false;
 async function labView(v){const h=$(".lab-host",v);if(!h){if(labOn){labOn=false;Lab.unmount()}return}if(labOn||h.dataset.busy)return;h.dataset.busy=1;h.textContent="Loading the 3D view…";
- try{if(!$("#labcss")){const l=document.createElement("link");l.id="labcss";l.rel="stylesheet";l.href="lab/lab.css";const ok=new Promise((y,n)=>{l.onload=y;l.onerror=n});document.head.append(l);await ok}
+ try{if(!$("#labcss")){const l=document.createElement("link");l.id="labcss";l.rel="stylesheet";l.href=at$("lab/lab.css");const ok=new Promise((y,n)=>{l.onload=y;l.onerror=n});document.head.append(l);await ok}
   if(!window.THREE)await script("vendor/three.min.js");if(typeof Lab==="undefined")await script("lab/lab.js");delete h.dataset.busy;if(v.id!==cur){h.textContent="";return}h.textContent="";labOn=true;Lab.mount(h,"lab/")}
  catch(e){delete h.dataset.busy;h.textContent="The 3D view could not be loaded. Please reload the page."}}
 function show(id,jump){
@@ -69,11 +69,11 @@ window.losSave=async(name,files)=>{try{const blob=await zip(files);
 document.addEventListener("click",e=>{const z=e.target.closest(".zoom");if(!z)return;const i=$("img",z.parentElement),d=$("#big"),b=$("div",d);b.textContent="";b.append(el("img",{src:i.src,alt:i.alt}));d.showModal();b.scrollTo(0,0)});
 document.addEventListener("click",async e=>{const c=e.target.closest(".copy");if(c){const p=$("pre",c.parentElement);try{await navigator.clipboard.writeText(p.textContent);c.textContent="Copied"}catch(x){const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);c.textContent="Selected, now copy"}setTimeout(()=>c.textContent="Copy",2200)}
  const s=e.target.closest(".zip");if(s){const k=s.dataset.kind,old=s.textContent,name={prog:"opensim-practice-files.zip",py:"opensim-python-files.zip",second:"opensim-second-walk.zip",sheet:"opensim-check-sheet.zip"}[k],say=t=>{let p=s.parentElement.querySelector(".zipsay");if(!p){p=el("p",{class:"aside zipsay","aria-live":"polite"});s.after(p)}p.textContent=t};s.disabled=true;s.textContent="Packing…";
-  let parts=null;try{parts=await Promise.all(GUIDE.files.filter(f=>f[0]===k).map(async f=>{const r=await fetch(f[2]);if(!r.ok)throw new Error(f[2]);return[f[1],new Uint8Array(await r.arrayBuffer())]}))}catch(x){}
+  let parts=null;try{parts=await Promise.all(GUIDE.files.filter(f=>f[0]===k).map(async f=>{const r=await fetch(at$(f[2]));if(!r.ok)throw new Error(f[2]);return[f[1],new Uint8Array(await r.arrayBuffer())]}))}catch(x){}
   let msg=parts?await losSave(name,parts):0;if(k==="sheet"&&msg===SAVED)msg="Saved. Unpack it and open check_sheet.csv in a spreadsheet program.";say(parts?msg:"The files could not be loaded. Please try again.");s.disabled=false;s.textContent=old}});
 /* begin */
 $$("main table").forEach(t=>{if(!t.closest(".check,.scrollx")){const w=el("div",{class:"scrollx"});t.replaceWith(w);w.append(t)}const H=$$("thead th",t).map(h=>h.textContent.trim());if(H.length)$$("tbody tr",t).forEach(r=>[...r.children].forEach((c,i)=>{if(H[i]&&!c.dataset.l&&r.children.length===H.length)c.dataset.l=H[i]}))});
 track(mem.get("track")==="py"?"py":"prog");setL(3);go(false);
-fetch("data/charts.json").then(r=>r.json()).then(d=>{D=d;wake()}).catch(()=>{$$("figure.chart").forEach(f=>f.textContent="The chart data could not be loaded.")});
+fetch(at$("data/charts.json")).then(r=>r.json()).then(d=>{D=d;wake()}).catch(()=>{$$("figure.chart").forEach(f=>f.textContent="The chart data could not be loaded.")});
 })();
 

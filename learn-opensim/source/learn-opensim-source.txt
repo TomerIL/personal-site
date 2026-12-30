@@ -281,13 +281,27 @@ page=open(B+'shell.html').read()
 css=open(B+'style.css').read()
 page=page.replace('/*CSS*/',css).replace('<!--NAV-->',nav).replace('<!--MAIN-->',main).replace('<!--START-->',tight(inline(open(C+'start.html').read())))
 data=dict(gloss=gloss,search=searchidx,order=order,files=[[f['kind'],f['name'],f['path']] for f in FILES])
-page=page.replace('/*DATA*/','window.GUIDE='+json.dumps(data,ensure_ascii=False).replace('<','\\u003c')+';')
+page=page.replace('/*DATA*/','window.GUIDE='+json.dumps(data,ensure_ascii=False).replace('<','\\u003c')+';/*V*//*V*/')
 open(S+'index.html','w').write(page)
 for f in ('app.js','viewer.js','charts.js','toys.js','c3d.js','convert.js','osim.js','results.js'):
     if os.path.exists(B+f): open(S+f,'w').write(open(B+f).read())
+from stamp import stamp; stamp(S)
 words=lambda t:len(re.sub('<[^>]+>',' ',re.sub(r'(?s)<pre.*?</pre>|<script.*?</script>|<style.*?</style>','',t)).split())
 tot={p:sum(words(b) for c,_,b in views if c['part']==p) for p,_ in PARTS}
 print('words',tot,sum(tot.values()),'| index.html',len(page.encode())//1024,'KB'); print('missing:',sorted(missing) if missing else 'nothing')
+
+===== FILE page/stamp.py =====
+"""python3 stamp.py SITE : the page asks for every script and data file as file?v=checksum.
+A browser may keep a file for some minutes. Without this it can pair a new page with an older script, which then draws the wrong 3D view."""
+import sys, re, os, glob, json, hashlib
+def stamp(site):
+    h=lambda f:hashlib.sha1(open(f,'rb').read()).hexdigest()[:8]
+    v={os.path.relpath(f,site):h(f) for p in ('*.js','lab/*','vendor/*','data/*','files/*') for f in sorted(glob.glob(site+'/'+p)) if os.path.isfile(f)}
+    i=site+'/index.html'; s=open(i,encoding='utf-8',newline='').read()
+    s,n=re.subn(r'<script src="([\w.]+)(?:\?v=\w+)?"',lambda m:f'<script src="{m.group(1)}?v={v[m.group(1)]}"',s); assert n==4,n
+    s,n=re.subn(r'/\*V\*/.*?/\*V\*/',lambda m:'/*V*/GUIDE.v='+json.dumps(v,separators=(',',':'))+';/*V*/',s); assert n==1,n
+    open(i,'w',encoding='utf-8',newline='').write(s)
+if __name__=='__main__': stamp(sys.argv[1])
 
 ===== FILE page/lookup.py =====
 # the look-it-up part; runs inside build.py
@@ -521,7 +535,7 @@ finally: srv.kill()
 """One text file with everything needed to rebuild the page: source/learn-opensim-source.txt. Split it at the lines '===== FILE <path> ====='."""
 import glob, os
 B='/home/claude/build/'; N='/home/claude/new/'; O=B+'site/source/'; os.makedirs(O,exist_ok=True)
-L=[('page/',B,['build.py','lookup.py','values.py','readers.py','bundle.py','moco_excerpt.py','strip.py','shots.py','sheet.py','crops.py','shell.html','style.css','app.js','charts.js','toys.js','viewer.js','c3d.js','convert.js','osim.js','results.js']),
+L=[('page/',B,['build.py','stamp.py','lookup.py','values.py','readers.py','bundle.py','moco_excerpt.py','strip.py','shots.py','sheet.py','crops.py','shell.html','style.css','app.js','charts.js','toys.js','viewer.js','c3d.js','convert.js','osim.js','results.js']),
    ('page/content/',B+'content/',sorted(os.path.basename(f) for f in glob.glob(B+'content/*') if os.path.isfile(f))),
    ('science/',N,['opensim_guide.py','run_example.py','sensitivity_example.py','case_ab11.py','case_squat.py','after.py','make_data.py','export_viewer.py','extra.py','bands.py','sara.py','study_example.py','files.py','practice.py','make_raw.py','functional_axis.py','emg_file.py','second_run.py','second_walk.py']),
    ('science/more/','/root/guide/src/science/more/',['run1.py','run2.py','run3.py']),
@@ -1034,13 +1048,13 @@ document.addEventListener("click",e=>{const b=e.target.closest(".switch button")
 /* chapters */
 const ids=new Set(["start",...GUIDE.order]);
 const fold=v=>$$(".scrollx>table",v).forEach(t=>{t.classList.remove("stack");if(innerWidth<=640&&(t.scrollWidth>t.parentElement.clientWidth+2||$$("thead th",t).length>=3&&t.offsetHeight>520))t.classList.add("stack")});
-const script=s=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=s;x.onload=ok;x.onerror=no;document.head.append(x)});
+const script=s=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=at$(s);x.onload=ok;x.onerror=no;document.head.append(x)});
 const tool=async(h,js,k)=>{h.textContent="Loading…";try{for(const s of js)await script(s);h.textContent="";Toy[k](h)}catch(e){h.textContent="This tool could not be loaded. Please reload the page.";toyDone.delete(h)}};   // only when this chapter is opened
 function wake(){const v=$("#"+cur);if(!v)return;fold(v);drawCharts(v);[["#conv","conv"],["#res","res"],["#toy-fit","fit"],["#toy-share","share"],["#toy-gas","gas"],["#toy-hill","hill"],["#toy-moco","moco"],["#map","map"]].forEach(([q,k])=>{const h=$(q,v);if(h&&!toyDone.has(h)){toyDone.add(h);if(k==="conv")tool(h,["c3d.js","convert.js"],k);else if(k==="res")tool(h,["osim.js","results.js"],k);else Toy[k](h)}});const s=cur==="start"?$("#herobox"):$(".stage .sbox",v);if(s)V3.mount(s,cur==="start"?"hero":s.parentElement.dataset.scene);else V3.unmount();labView(v)}
 /* the 3D leg of "Marker numbers and placement": loaded when that chapter opens, removed when it closes, so that a phone keeps its memory */
 let labOn=false;
 async function labView(v){const h=$(".lab-host",v);if(!h){if(labOn){labOn=false;Lab.unmount()}return}if(labOn||h.dataset.busy)return;h.dataset.busy=1;h.textContent="Loading the 3D view…";
- try{if(!$("#labcss")){const l=document.createElement("link");l.id="labcss";l.rel="stylesheet";l.href="lab/lab.css";const ok=new Promise((y,n)=>{l.onload=y;l.onerror=n});document.head.append(l);await ok}
+ try{if(!$("#labcss")){const l=document.createElement("link");l.id="labcss";l.rel="stylesheet";l.href=at$("lab/lab.css");const ok=new Promise((y,n)=>{l.onload=y;l.onerror=n});document.head.append(l);await ok}
   if(!window.THREE)await script("vendor/three.min.js");if(typeof Lab==="undefined")await script("lab/lab.js");delete h.dataset.busy;if(v.id!==cur){h.textContent="";return}h.textContent="";labOn=true;Lab.mount(h,"lab/")}
  catch(e){delete h.dataset.busy;h.textContent="The 3D view could not be loaded. Please reload the page."}}
 function show(id,jump){
@@ -1093,12 +1107,12 @@ window.losSave=async(name,files)=>{try{const blob=await zip(files);
 document.addEventListener("click",e=>{const z=e.target.closest(".zoom");if(!z)return;const i=$("img",z.parentElement),d=$("#big"),b=$("div",d);b.textContent="";b.append(el("img",{src:i.src,alt:i.alt}));d.showModal();b.scrollTo(0,0)});
 document.addEventListener("click",async e=>{const c=e.target.closest(".copy");if(c){const p=$("pre",c.parentElement);try{await navigator.clipboard.writeText(p.textContent);c.textContent="Copied"}catch(x){const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);c.textContent="Selected, now copy"}setTimeout(()=>c.textContent="Copy",2200)}
  const s=e.target.closest(".zip");if(s){const k=s.dataset.kind,old=s.textContent,name={prog:"opensim-practice-files.zip",py:"opensim-python-files.zip",second:"opensim-second-walk.zip",sheet:"opensim-check-sheet.zip"}[k],say=t=>{let p=s.parentElement.querySelector(".zipsay");if(!p){p=el("p",{class:"aside zipsay","aria-live":"polite"});s.after(p)}p.textContent=t};s.disabled=true;s.textContent="Packing…";
-  let parts=null;try{parts=await Promise.all(GUIDE.files.filter(f=>f[0]===k).map(async f=>{const r=await fetch(f[2]);if(!r.ok)throw new Error(f[2]);return[f[1],new Uint8Array(await r.arrayBuffer())]}))}catch(x){}
+  let parts=null;try{parts=await Promise.all(GUIDE.files.filter(f=>f[0]===k).map(async f=>{const r=await fetch(at$(f[2]));if(!r.ok)throw new Error(f[2]);return[f[1],new Uint8Array(await r.arrayBuffer())]}))}catch(x){}
   let msg=parts?await losSave(name,parts):0;if(k==="sheet"&&msg===SAVED)msg="Saved. Unpack it and open check_sheet.csv in a spreadsheet program.";say(parts?msg:"The files could not be loaded. Please try again.");s.disabled=false;s.textContent=old}});
 /* begin */
 $$("main table").forEach(t=>{if(!t.closest(".check,.scrollx")){const w=el("div",{class:"scrollx"});t.replaceWith(w);w.append(t)}const H=$$("thead th",t).map(h=>h.textContent.trim());if(H.length)$$("tbody tr",t).forEach(r=>[...r.children].forEach((c,i)=>{if(H[i]&&!c.dataset.l&&r.children.length===H.length)c.dataset.l=H[i]}))});
 track(mem.get("track")==="py"?"py":"prog");setL(3);go(false);
-fetch("data/charts.json").then(r=>r.json()).then(d=>{D=d;wake()}).catch(()=>{$$("figure.chart").forEach(f=>f.textContent="The chart data could not be loaded.")});
+fetch(at$("data/charts.json")).then(r=>r.json()).then(d=>{D=d;wake()}).catch(()=>{$$("figure.chart").forEach(f=>f.textContent="The chart data could not be loaded.")});
 })();
 
 ===== FILE page/charts.js =====
@@ -1109,6 +1123,7 @@ const el=(t,a={},...k)=>{const n=document.createElement(t);for(const x in a)x===
 const sv=(t,a={},p)=>{const n=document.createElementNS(NS,t);for(const x in a)x==="text"?n.textContent=a[x]:n.setAttribute(x,a[x]);p&&p.append(n);return n};
 const fmt=(v,d=0)=>{const s=(Math.round(v*10**d)/10**d).toFixed(d).replace("-","−");return Math.abs(v)>=1000?s.replace(/\B(?=(\d{3})+(?!\d))/g,","):s};
 const C={};let D=null;                                   // C: the charts by name, D: data/charts.json
+const at$=p=>{const v=window.GUIDE&&GUIDE.v&&GUIDE.v[p];return v?p+"?v="+v:p};   // the address of a file with its checksum
 const Stride={p:null,l:new Set(),set(p,src){this.p=p;this.l.forEach(f=>f(p,src))}};   // the point of the stride that chart and 3D view share
 
 /* one plot with lines, a band and a reading line */
@@ -1266,7 +1281,7 @@ Toy.hill=h=>{
 
 /* standing up with a spring at the knee: solved beforehand with Moco */
 Toy.moco=async h=>{
- let R;try{R=await(await fetch("data/moco.json")).json()}catch(e){h.append(el("p",{text:"The predictions could not be loaded."}));return}
+ let R;try{R=await(await fetch(at$("data/moco.json"))).json()}catch(e){h.append(el("p",{text:"The predictions could not be loaded."}));return}
  const ks=Object.keys(R).map(Number).sort((a,b)=>a-b),N=R[ks[0]].xy.length;let k=ks[0],t=0,on=true,last=0;
  h.append(el("h2",{class:"th",text:"The stiffness of the spring"}));
  const s=sv("svg",{viewBox:"0 0 320 380",role:"img","aria-label":"A stick figure standing up"}),R0=el("div",{class:"grow"});s.style.maxWidth="340px";h.append(el("div",{class:"side"},s,R0));
@@ -1297,7 +1312,7 @@ let T,W,rd,scene,cam,ctl,raf=0,box=null,cfg=null,last=0,u=0,playing=true,dirty=t
 const COL={bone:0xefe9dc,meas:0x4d74ff,model:0xff4f9a,track:0xffd91a,force:0x2fd07f,load:0xffb52e,rest:0x8f8b82,full:0xf0291a,err:0xffffff};let lin;
 const still=matchMedia("(prefers-reduced-motion: reduce)");
 const b16=s=>{const b=atob(s),n=b.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=b.charCodeAt(i);return a.buffer};
-const script=s=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=s;x.onload=ok;x.onerror=()=>no(new Error(s));document.head.append(x)});
+const script=s=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=at$(s);x.onload=ok;x.onerror=()=>no(new Error(s));document.head.append(x)});
 const LAND=/^(ASIS|PSIS|KNEE|MAL|C7)/,CENT=/^(HJC|KJC|AJC)/;
 const WHAT={ASIS:"front of the pelvis",PSIS:"back of the pelvis",C7:"seventh cervical vertebra (C7)",STERNUM:"breastbone",ACROM:"shoulder",TROCH:"lateral hip (trochanter)",THIGH:"thigh",KNEE_LAT:"lateral knee",KNEE_MED:"medial knee",SHANK:"shank",MAL_LAT:"lateral ankle",MAL_MED:"medial ankle",HEEL:"heel",MTP1:"big-toe joint",MTP5:"little-toe joint",HJC:"hip centre (calculated)",KJC:"knee centre (calculated)",AJC:"ankle centre (calculated)"};
 const what=n=>{const k=Object.keys(WHAT).filter(k=>n.startsWith(k)).sort((a,b)=>b.length-a.length)[0],s=n.endsWith("_R")?"right ":n.endsWith("_L")?"left ":"";return s+(WHAT[k]||n)};
@@ -1306,7 +1321,7 @@ async function load(){
  if(V3.ready)return V3.ready;
  return V3.ready=(async()=>{
   if(!window.THREE)await script("vendor/three.min.js");if(!THREE.OrbitControls)await script("vendor/OrbitControls.js");
-  T=THREE;lin=c=>new T.Color(c).convertSRGBToLinear();W=await(await fetch("data/view.json")).json();
+  T=THREE;lin=c=>new T.Color(c).convertSRGBToLinear();W=await(await fetch(at$("data/view.json"))).json();
   rd=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});rd.setPixelRatio(Math.min(devicePixelRatio||1,2));rd.outputEncoding=T.sRGBEncoding;
   scene=new T.Scene();cam=new T.PerspectiveCamera(30,1,.05,40);ctl=new T.OrbitControls(cam,rd.domElement);ctl.enableZoom=false;ctl.enablePan=false;ctl.maxPolarAngle=Math.PI*.56;ctl.addEventListener("change",()=>dirty=true);ctl.addEventListener("start",()=>{spin=null});
   scene.add(new T.HemisphereLight(0xffffff,0x24327c,.78));const a=new T.DirectionalLight(0xfff4e2,.95);a.position.set(2.5,4,3);scene.add(a);const c=new T.DirectionalLight(0x4d6dff,.8);c.position.set(-3,1.5,-2.5);scene.add(c);
@@ -1326,7 +1341,7 @@ async function load(){
   G.belts=new T.Group();scene.add(G.belts);W.belts.forEach((b,i)=>{const s=new T.Shape(b.map(p=>new T.Vector2(p[0],-p[1]))),m=new T.Mesh(new T.ShapeGeometry(s),new T.MeshBasicMaterial({color:lin(i?0x1c2658:0x161f4c)}));m.rotation.x=-Math.PI/2;m.position.y=-.004;G.belts.add(m)});
   const xs=W.belts.flat().map(p=>p[0]),zs=W.belts.flat().map(p=>p[1]);G.bx=[Math.min(...xs),Math.max(...xs)];G.bz=[Math.min(...zs),Math.max(...zs)];
   G.tick=rod(0x5a69b0,16,true);G.disc=new T.Mesh(new T.RingGeometry(.62,.626,96),new T.MeshBasicMaterial({color:lin(0x3c4a99)}));G.disc.rotation.x=-Math.PI/2;scene.add(G.disc);
-  new ResizeObserver(size).observe(rd.domElement.parentElement||document.body);addEventListener("resize",size);
+  new ResizeObserver(size).observe(rd.domElement.parentElement||document.body);addEventListener("resize",size);rd.domElement.addEventListener("webglcontextrestored",()=>{dirty=true});
   return true})().catch(e=>{V3.failed=e;console.error(e);throw e})}
 const m4=()=>new T.Matrix4();let _m,_q,_v,_w,_s,_y;
 function tools(){_m=m4();_q=new T.Quaternion();_v=new T.Vector3();_w=new T.Vector3();_s=new T.Vector3();_y=new T.Vector3(0,1,0)}
@@ -1377,8 +1392,8 @@ const free=()=>{if(G.name!=="hero"||!box)return null;const w=box.clientWidth,h=b
 const low=()=>bar&&bar.isConnected?bar.offsetHeight:0;
 const offset=(w,h)=>{const f=free(),b=low();if(f)cam.setViewOffset(w,h,0,f.y,w,h);else if(cfg&&(cfg.shift||cfg.up||b))cam.setViewOffset(w,h,w/h>1.25?-w*(cfg.shift||0):0,h*(cfg.up||0)+b/2,w,h);else cam.clearViewOffset()};
 function look(k,quick){const t=cfg.target||[0,.92,0],d=cfg.dist||4.4,v=new T.Vector3(...CAM[k]).normalize(),w=box.clientWidth,h=box.clientHeight,asp=w/h,fr=free(),m=(fr?fr.d:d*Math.max((cfg.need||.62)/asp,h/(h-low())))/near;ctl.target.set(...t);if(k==="top")ctl.maxPolarAngle=Math.PI;const to=ctl.target.clone().addScaledVector(v,m);if(quick||still.matches){cam.position.copy(to);ctl.update();dirty=true}else spin={a:cam.position.clone().sub(ctl.target),b:to.sub(ctl.target),t:0};offset(w,h)}
-function size(){if(!box)return;const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;if(!rd.domElement.dataset.keep)rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();cfg&&offset(w,h);if(cfg&&G.name==="hero"){const f=free();if(f){const s=cam.position.clone().sub(ctl.target).setLength(f.d);cam.position.copy(ctl.target).add(s)}}dirty=true}
-let visible=true;const io=new IntersectionObserver(e=>{visible=e[0].isIntersecting;dirty=true});
+function size(){if(!box)return;const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;const c=rd.domElement,pr=rd.getPixelRatio(),fresh=!c.dataset.keep&&(c.width!==Math.floor(w*pr)||c.height!==Math.floor(h*pr));if(fresh)rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();cfg&&offset(w,h);if(cfg&&G.name==="hero"){const f=free();if(f){const s=cam.position.clone().sub(ctl.target).setLength(f.d);cam.position.copy(ctl.target).add(s)}}dirty=true;if(fresh&&raf){dirty=false;draw()}}
+let visible=true;const io=new IntersectionObserver(e=>{const x=e.filter(x=>x.target===box).pop();if(x){visible=x.isIntersecting;dirty=true}});
 function tick(t){raf=requestAnimationFrame(tick);const dt=Math.min(.06,(t-last)/1000||0);last=t;if(!box||!visible||document.hidden)return;
  if(spin){spin.t=Math.min(1,spin.t+dt*2.1);const k=1-Math.pow(1-spin.t,3),s=spin.a.length()+(spin.b.length()-spin.a.length())*k,q=new T.Quaternion().setFromUnitVectors(spin.a.clone().normalize(),spin.b.clone().normalize()),z=new T.Quaternion().slerp(q,k);cam.position.copy(ctl.target).add(spin.a.clone().normalize().applyQuaternion(z).multiplyScalar(s));cam.lookAt(ctl.target);dirty=true;if(spin.t>=1)spin=null}
  if(cfg.set==="walk"&&playing){u=(u+dt/W.walk.period*(cfg.speed||.5))%1;Stride.set(u,"view");dirty=true}
@@ -1402,14 +1417,14 @@ const S={
  moment:{set:"walk",dist:2.9,cam:"left",target:[.05,.62,0],need:.8,ghost:.4,layers:{force:true,one:true,moment:true},views:["left","front"]},
  muscles:{set:"walk",dist:2.7,cam:"left",target:[0,.62,0],need:.7,layers:{muscles:true,force:true,right:true,bones:true},views:["left","front","back"]}};
 const VN={side:"Right",left:"Left",front:"Front",back:"Back",top:"Above"};
-let turn=0;
+let turn=0,slide=null;
 V3.mount=async(host,name)=>{
- const s=host.classList.contains("sbox")?host:host.querySelector(".sbox");if(!s||box===s)return;const my=++turn;
+ const s=host.classList.contains("sbox")?host:host.querySelector(".sbox");if(!s||box===s||!S[name])return;const my=++turn;
  s.querySelectorAll(".sui,.sinfo,.sviews,.fail").forEach(n=>n.remove());
  try{await load()}catch(e){s.append(el("div",{class:"fail",text:"The 3D view cannot be shown in this browser. The text and the charts work without it."}));return}
- if(my!==turn||!s.isConnected||!s.clientWidth)return;s.querySelectorAll(".sui,.sinfo,.sviews,.fail").forEach(n=>n.remove());tools();if(box)io.unobserve(box);box=s;io.observe(s);s.prepend(rd.domElement);cfg=Object.assign({},S[name],{layers:Object.assign({},S[name].layers)});G.name=name;near=1;W.bodies.forEach(n=>G.bones[n].material=cfg.tint&&!LEG.test(n)?G.matD:G.mat);if(cfg.set==="walk"&&name!=="hero"&&Stride.p==null)u=.15;spin=null;ctl.maxPolarAngle=Math.PI*.56;
+ if(my!==turn||!s.isConnected||!s.clientWidth)return;s.querySelectorAll(".sui,.sinfo,.sviews,.fail").forEach(n=>n.remove());tools();if(box)io.unobserve(box);box=s;visible=true;io.observe(s);s.prepend(rd.domElement);cfg=Object.assign({},S[name],{layers:Object.assign({},S[name].layers)});G.name=name;near=1;W.bodies.forEach(n=>G.bones[n].material=cfg.tint&&!LEG.test(n)?G.matD:G.mat);if(cfg.set==="walk"){if(slide)Stride.l.delete(slide);slide=null;if(name==="hero")u=0;else Stride.set(u=.15,"view");A.go=0}spin=null;ctl.maxPolarAngle=Math.PI*.56;
  const info=el("div",{class:"sinfo","aria-live":"off"});bar=el("div",{class:"sui"});ui=null;
- if(cfg.set==="walk"&&name!=="hero"){playing=!still.matches;const p=btn("Pause",()=>{playing=!playing;ui()}),r=el("input",{type:"range",min:0,max:100,step:.5,value:u*100,"aria-label":"Point of the stride in percent"}),pc=el("output",{class:"spc",text:Math.round(u*100)+"% of the stride"});r.oninput=()=>{Stride.set(+r.value/100,"slider")};ui=()=>{p.textContent=playing?"Pause":"Play"};ui();const f=v=>{if(!r.isConnected){Stride.l.delete(f);return}if(v!=null&&document.activeElement!==r||playing)r.value=v*100;if(v!=null)pc.textContent=Math.round(v*100)%100+"% of the stride"};Stride.l.add(f);bar.append(p,r,pc)}
+ if(cfg.set==="walk"&&name!=="hero"){playing=!still.matches;const p=btn("Pause",()=>{playing=!playing;ui()}),r=el("input",{type:"range",min:0,max:100,step:.5,value:u*100,"aria-label":"Point of the stride in percent"}),pc=el("output",{class:"spc",text:Math.round(u*100)+"% of the stride"});r.oninput=()=>{Stride.set(+r.value/100,"slider")};ui=()=>{p.textContent=playing?"Pause":"Play"};ui();const f=v=>{if(!r.isConnected){Stride.l.delete(f);return}if(v!=null&&document.activeElement!==r||playing)r.value=v*100;if(v!=null)pc.textContent=Math.round(v*100)%100+"% of the stride"};slide=f;Stride.l.add(f);bar.append(p,r,pc)}
  if(cfg.views){const v=el("div",{class:"sviews",role:"group","aria-label":"Look from"});let at=cfg.cam;cfg.views.forEach(k=>{const b=el("button",{type:"button",text:VN[k]});b.onclick=()=>look(at=k);v.append(b)});[["Closer",1.35],["Further",1/1.35]].forEach(([n,z])=>{const b=el("button",{type:"button",text:n,class:z>1?"z":""});b.onclick=()=>{const q=Math.max(.75,Math.min(3.4,near*z)),d=cam.position.clone().sub(ctl.target).multiplyScalar(near/q);near=q;cam.position.copy(ctl.target).add(d);ctl.update();dirty=true};v.append(b)});s.append(v)}
  if(name==="axes"){Object.assign(A,{s:0,goal:0,walk:false,go:0});u=.16;info.setAttribute("aria-live","polite");let said="";
   cfg.tell=()=>{const s=A.s,t=s<=0?"<b>File read without a change</b><br>The person lies on the back.":s<1?"<b>Quarter turn about x</b><br>The person stands up.":s<2?"<b>Quarter turn about y</b><br>The person turns to face along x.":"<b>Axes turned</b><br>The person stands along y and faces along x.";if(t!==said)info.innerHTML=said=t};cfg.tell();
@@ -1615,7 +1630,7 @@ if(typeof document!=="undefined")Toy.conv=host=>{
  const S={stat:null,move:null,map:{},extra:{},up:"z"},A=C3D,box=el("div",{class:"cv"}),files=el("div",{class:"cvfiles"}),form=el("div"),out=el("div",{class:"cvout"}),say=el("p",{class:"aside","aria-live":"polite"});
  const one=(k,t,s)=>{const i=el("input",{type:"file",accept:".c3d",id:"cv-"+k,class:"hid"}),n=el("span",{class:"cvn",text:s}),p=el("span",{class:"btn",text:"Choose a file"});i.onchange=()=>{S.demo=false;if(i.files[0])load(k,i.files[0])};const l=el("label",{class:"cvf",for:"cv-"+k},el("b",{text:t}),n,i,p);l.said=n;files.append(l);return l};
  const L={stat:one("stat","Static trial","A .c3d file, all markers on, a few seconds"),move:one("move","Movement","A .c3d file. The medial knee and ankle markers may be off")};
- const demo=el("button",{type:"button",class:"btn",text:"Try it with this guide's raw recording"});demo.onclick=async()=>{demo.disabled=true;say.textContent="Loading 1.4 MB…";try{for(const[k,f]of[["stat","standing"],["move","walk"]]){const r=await fetch("data/raw-"+f+".txt");if(!r.ok)throw 0;const s=atob((await r.text()).trim()),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);await load(k,new File([b],f+".c3d"))}S.demo=true;const m=form.querySelector("#cv-mass"),d=form.querySelector("#cv-id");if(m)m.value="84.1";if(d)d.value="AB09";say.textContent="The static trial and five seconds of the walk, exactly as they were published. The steps of this guide use 18 seconds, so a few values differ a little."}catch(e){say.textContent="The recording could not be loaded."}demo.disabled=false};
+ const demo=el("button",{type:"button",class:"btn",text:"Try it with this guide's raw recording"});demo.onclick=async()=>{demo.disabled=true;say.textContent="Loading 1.4 MB…";try{for(const[k,f]of[["stat","standing"],["move","walk"]]){const r=await fetch(at$("data/raw-"+f+".txt"));if(!r.ok)throw 0;const s=atob((await r.text()).trim()),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);await load(k,new File([b],f+".c3d"))}S.demo=true;const m=form.querySelector("#cv-mass"),d=form.querySelector("#cv-id");if(m)m.value="84.1";if(d)d.value="AB09";say.textContent="The static trial and five seconds of the walk, exactly as they were published. The steps of this guide use 18 seconds, so a few values differ a little."}catch(e){say.textContent="The recording could not be loaded."}demo.disabled=false};
  box.append(files,el("p",{},demo),say,form,out);host.append(box);
  async function load(k,f){out.textContent="";say.textContent="Reading "+f.name+"…";try{const c=await A.open(f);if(!c.nP)throw new Error("There are no markers in this file.");S[k]=c;S[k+"Name"]=f.name;L[k].said.textContent=`${f.name}: ${c.nP} markers, ${+c.rate.toFixed(1)} per second, ${(c.n/c.rate).toFixed(1)} s`+(c.plates.length?`, ${c.plates.length} force ${c.plates.length===1?"plate":"plates"}`:"");L[k].classList.add("on");say.textContent="";if(S.stat&&S.move)await ask()}catch(e){S[k]=null;L[k].classList.remove("on");say.textContent=e.message||"This file could not be read."}}
  const num=(id,t,v,u)=>el("label",{class:"cvi"},el("span",{text:t}),el("input",{id:"cv-"+id,type:id==="id"?"text":"number",step:"any",value:v}),u&&el("i",{text:u}));
@@ -1633,7 +1648,7 @@ if(typeof document!=="undefined")Toy.conv=host=>{
   const go=el("button",{type:"button",class:"btn main",text:"Make the files"}),tell=el("p",{class:"aside","aria-live":"polite"});go.onclick=()=>run(go,tell);form.append(el("p",{},go),tell)}
  async function run(go,tell){const V=k=>form.querySelector("#cv-"+k).value.trim(),mass=+V("mass"),id=V("id").replace(/[^A-Za-z0-9_-]/g,"")||"P01",o={stat:S.stat,move:S.move,moveName:S.moveName,map:S.map,extra:S.extra,up:S.up,mass,id,from:+V("from"),to:+V("to"),cut:+V("cut"),leg:form.querySelector("#cv-leg").value};out.textContent="";
   if(!(mass>5)){tell.textContent="Please enter the body mass.";form.querySelector("#cv-mass").focus();return}if(!(o.to-o.from>.3)){tell.textContent="Please choose at least half a second.";return}if(!(o.cut>0&&o.cut<S.move.rate/2)){tell.textContent="The filter must lie between 0 and half the frame rate.";return}
-  go.disabled=true;try{o.templates=Object.fromEntries(await Promise.all(["my_markers.xml","program_scale.xml","setup_ik.xml","setup_id.xml","setup_so.xml","setup_jr.xml","setup_net.xml","helpers.xml","walk_loads.xml"].map(async f=>[f,await(await fetch("files/"+f+".txt")).text()])));const R=await CV.make(o,t=>tell.textContent=t);tell.textContent="";show(R,o)}catch(e){tell.textContent=e.message||"Something went wrong."}go.disabled=false}
+  go.disabled=true;try{o.templates=Object.fromEntries(await Promise.all(["my_markers.xml","program_scale.xml","setup_ik.xml","setup_id.xml","setup_so.xml","setup_jr.xml","setup_net.xml","helpers.xml","walk_loads.xml"].map(async f=>[f,await(await fetch(at$("files/"+f+".txt"))).text()])));const R=await CV.make(o,t=>tell.textContent=t);tell.textContent="";show(R,o)}catch(e){tell.textContent=e.message||"Something went wrong."}go.disabled=false}
  function show(R,o){out.append(el("h3",{text:"What came out"}));if(S.demo)out.append(el("p",{class:"aside",text:"This demo holds the static trial and only five of the 18 seconds of the walk in this guide. So a few numbers differ a little from those in the steps."}));const W={ok:"Passed",look:"Open",fix:"Repaired",bad:"Wrong"};out.append(el("ul",{class:"cvnotes"},...R.notes.map(([k,t,x])=>el("li",{class:k},el("i",{text:W[k]}),el("span",{},el("b",{text:t}),document.createTextNode(x?" "+x:""))))));
   /* the standing person from the front and from the side, the feet from above */
   const pic=el("div",{class:"cvpics"}),G=k=>A.mean(R.stand.p[k]),J=[["HJC_R","KJC_R"],["KJC_R","AJC_R"],["HJC_L","KJC_L"],["KJC_L","AJC_L"],["HJC_R","HJC_L"]];
@@ -1796,8 +1811,8 @@ if(typeof document!=="undefined")Toy.res=host=>{
  const list=()=>{got.textContent="";for(const k in NAME)if(F[k])got.append(el("li",{},el("b",{text:NAME[k]}),document.createTextNode(" "+F[k].file)));go.disabled=!(F.trc||F.sterr||(F.still&&F.model&&F.pose))};
  const take=async fs=>{out.textContent="";const bad=[];for(const f of fs){say.textContent="Reading "+f.name+"…";await new Promise(r=>setTimeout(r));const x=RS.kind(f.name,await f.text());if(x){x.v.file=f.name;F[x.k]=x.v}else bad.push(f.name)}if(F.trc){try{const v=RS.events(F.trc).speed,q=[...sp.options].map(o=>+o.value);sp.value=q.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a).toFixed(1);say.textContent=`Walking speed about ${fmt(v,2)} m/s, so the published data at ${sp.value} m/s were chosen.`}catch(e){say.textContent=e.message}}else say.textContent=F.sterr||(F.still&&F.model&&F.pose)?"Ready for the static pose. For everything else, add walk.trc.":F.still||F.model||F.pose?"The static pose needs three files: static.trc, the scaled model (.osim) and its pose (.mot).":"Please add walk.trc as well. The strides are found from its markers.";if(bad.length)say.textContent+=" Not used: "+bad.join(", ")+".";list()};
  inp.onchange=()=>take([...inp.files]);["dragover","drop"].forEach(k=>box.addEventListener(k,e=>{e.preventDefault();if(k==="drop"&&e.dataTransfer)take([...e.dataTransfer.files])}));
- demo.onclick=async()=>{demo.disabled=true;say.textContent="Loading 6 MB…";try{const L=[["walk.trc","files/walk.trc.txt"],["walk_grf.mot","files/walk_grf.mot.txt"],["walk_emg.sto","files/walk_emg.sto.txt"],...["standing_errors.csv","net_JointReaction_ReactionLoads.sto","walk_ik.mot","walk_ik_ik_model_marker_locations.sto","walk_id.sto","walk_StaticOptimization_activation.sto","walk_StaticOptimization_force.sto","walk_JointReaction_ReactionLoads.sto"].map(n=>[n,"files/results-"+n+".txt"])],fs=await Promise.all(L.map(async([n,p])=>{const r=await fetch(p);if(!r.ok)throw 0;return new File([await r.blob()],n)}));await take(fs);form.querySelector("#rs-mass").value="84.1";form.querySelector("#rs-id").value="AB09"}catch(e){say.textContent="The files could not be loaded."}demo.disabled=false};
- let bands=null;go.onclick=async()=>{const mass=+form.querySelector("#rs-mass").value,id=form.querySelector("#rs-id").value.replace(/[^A-Za-z0-9_-]/g,"")||"P01";out.textContent="";if(!(mass>5)){say.textContent="Please enter the body mass.";form.querySelector("#rs-mass").focus();return}go.disabled=true;try{bands=bands||await(await fetch("data/bands.json")).json();if(!bands[gr.value][sp.value])throw new Error("For this age group there are no normative curves at "+sp.value+" m/s. Choose a lower speed.");show(RS.judge(F,{mass,speed:sp.value,group:gr.value,bands}),id);say.textContent=""}catch(e){say.textContent=e.message||"Something went wrong."}go.disabled=false};
+ demo.onclick=async()=>{demo.disabled=true;say.textContent="Loading 6 MB…";try{const L=[["walk.trc","files/walk.trc.txt"],["walk_grf.mot","files/walk_grf.mot.txt"],["walk_emg.sto","files/walk_emg.sto.txt"],...["standing_errors.csv","net_JointReaction_ReactionLoads.sto","walk_ik.mot","walk_ik_ik_model_marker_locations.sto","walk_id.sto","walk_StaticOptimization_activation.sto","walk_StaticOptimization_force.sto","walk_JointReaction_ReactionLoads.sto"].map(n=>[n,"files/results-"+n+".txt"])],fs=await Promise.all(L.map(async([n,p])=>{const r=await fetch(at$(p));if(!r.ok)throw 0;return new File([await r.blob()],n)}));await take(fs);form.querySelector("#rs-mass").value="84.1";form.querySelector("#rs-id").value="AB09"}catch(e){say.textContent="The files could not be loaded."}demo.disabled=false};
+ let bands=null;go.onclick=async()=>{const mass=+form.querySelector("#rs-mass").value,id=form.querySelector("#rs-id").value.replace(/[^A-Za-z0-9_-]/g,"")||"P01";out.textContent="";if(!(mass>5)){say.textContent="Please enter the body mass.";form.querySelector("#rs-mass").focus();return}go.disabled=true;try{bands=bands||await(await fetch(at$("data/bands.json"))).json();if(!bands[gr.value][sp.value])throw new Error("For this age group there are no normative curves at "+sp.value+" m/s. Choose a lower speed.");show(RS.judge(F,{mass,speed:sp.value,group:gr.value,bands}),id);say.textContent=""}catch(e){say.textContent=e.message||"Something went wrong."}go.disabled=false};
  function show(R,id){const W=RS.WORD;out.append(el("h3",{text:"The checks"}),el("ul",{class:"cvnotes"},...R.checks.map(([k,t,v,x])=>el("li",{class:k},el("i",{text:W[k]}),el("span",{},el("b",{text:t+": "}),...(v+". "+x).replace(/(\d) (?=(?:N·m|N|mm|cm|m\/s|m|s|kg|Hz|W)\b)/g,"$1\u00a0").split(/\[(Not based on a source)\]/).map((z,j)=>j%2?el("span",{class:"src own",text:z}):document.createTextNode(z)))))));
   const fig=(t,s)=>{const f=el("figure",{class:"chart wide"});out.append(f);f.append(el("p",{class:"ct",text:t}));if(s)f.append(el("p",{class:"cs",text:s}));return f},grid=(f,n,min)=>{const b=el("div",{class:"multi"});b.style.gridTemplateColumns=`repeat(auto-fit,minmax(min(100%,${min}px),1fr))`;f.append(b);return[...Array(n)].map(()=>{const h=el("div");b.append(h);return h})};
   if(R.stand){const f=fig("Marker errors of the static pose","Millimetres. Point at a row to see the direction"),H=grid(f,2,300),nm=n=>({ASIS:"Front of pelvis",PSIS:"Back of pelvis",KNEE_LAT:"Knee, lateral",KNEE_MED:"Knee, medial",MAL_LAT:"Ankle, lateral",MAL_MED:"Ankle, medial",HJC:"Hip centre",KJC:"Knee centre",AJC:"Ankle centre"})[n.replace(/_[LR]$/,"")]||n,mx=Math.max(30,Math.ceil(R.stand[0][1]/10)*10);
@@ -7597,6 +7612,7 @@ ask: How many markers a segment needs, where they go, and how marker sets for th
 /* Markers on the lower limb. Lab.mount(host, folder) builds the view, Lab.unmount() frees it. */
 "use strict";
 const Lab=(()=>{
+const url=p=>typeof at$==="function"?at$(p):p;
 const HTML=`<div class="l-in"><section class="l-stage" aria-label="3D lower limb"><canvas class="l-cv"></canvas><div class="l-load" role="status">Loading the leg</div>
 <div class="l-rail"><span>Pelvis</span><input type="range" class="l-along" min="0" max="100" step="1" value="60" aria-label="Move the view along the limb, foot to pelvis"><span>Foot</span></div>
 <div class="l-zoom"><button class="l-zi" aria-label="Zoom in">+</button><button class="l-zo" aria-label="Zoom out">−</button></div><figure class="l-end"><canvas class="l-c2"></canvas><span class="l-fro">Front</span><figcaption><b class="l-ang"></b><br><span></span></figcaption></figure></section>
@@ -7892,7 +7908,7 @@ cv.addEventListener("webglcontextlost",e=>{e.preventDefault();if(dead||lost)retu
 function stop(){dead=true;cancelAnimationFrame(raf);RO.disconnect();IO.disconnect();scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});for(const k in flats)flats[k].dispose();own.forEach(o=>o.dispose());key.shadow.map&&key.shadow.map.dispose();rd.dispose();if(!lost)try{rd.forceContextLoss()}catch(e){}}
 
 /* ---------- load ---------- */
-async function data(){if(DATA.buf)return;const j=await(await fetch(base+"leg.json")).json(),r=await fetch(base+"leg.txt");if(!r.ok)throw new Error(r.status);const rdr=r.body.getReader(),buf=new Uint8Array(j.bytes),dec=new TextDecoder,tx=[];let n=0;for(;;){const{done,value}=await rdr.read();if(done)break;tx.push(dec.decode(value,{stream:true}));n+=value.length;const l=$("load");if(l)l.textContent=`Loading the leg, ${Math.min(100,Math.round(75*n/j.bytes))}%`}
+async function data(){if(DATA.buf)return;const j=await(await fetch(url(base+"leg.json"))).json(),r=await fetch(url(base+"leg.txt"));if(!r.ok)throw new Error(r.status);const rdr=r.body.getReader(),buf=new Uint8Array(j.bytes),dec=new TextDecoder,tx=[];let n=0;for(;;){const{done,value}=await rdr.read();if(done)break;tx.push(dec.decode(value,{stream:true}));n+=value.length;const l=$("load");if(l)l.textContent=`Loading the leg, ${Math.min(100,Math.round(75*n/j.bytes))}%`}
  const s=atob(tx.join("").trim());for(let i=0;i<buf.length;i++)buf[i]=s.charCodeAt(i);DATA={j,buf}}
 async function start(){await data();if(dead)return;const{j,buf}=DATA;
  const B=buf.buffer,hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%997,7)/997;MESH.muscles=[];
