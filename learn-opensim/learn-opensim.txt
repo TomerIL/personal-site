@@ -10,7 +10,7 @@ On the page: https://www.tomeryona.com/learn-opensim/#start
 
 One recorded walk, from the markers on the skin to the knee joint reaction force, the force that the femur and the tibia exert on each other. Move the slider to see each part.
 
-Blue is measured. Pink belongs to the model. Green is the ground reaction force, the force of the floor on the foot. OpenSim colours its markers and forces this way, and so do the pictures and charts in this guide.
+Blue is measured. Pink belongs to the model. Green is the ground reaction force, the force of the floor on the foot. OpenSim colours its markers and forces this way, and so do the pictures and charts in this guide. Only in steps 4 and 6, the tracking markers of the model are yellow, to set them apart from the fixed ones.
 
 A small tag behind a sentence names its source: [Docs](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53114566 "OpenSim documentation: Checklist: Evaluating your Simulation") is a page of OpenSim's documentation, a name with a year is a paper. Not based on a source marks a limit or advice of our own. A term with a dotted line shows a short explanation when the mouse rests on it, or when you click or tap it. [Terms](https://www.tomeryona.com/learn-opensim/#words) lists them all.
 
@@ -277,9 +277,16 @@ You get
 
 `static.trc``walk.trc`
 
-Motion-capture systems save C3D files, but OpenSim reads marker positions from `.trc` files. Before the conversion, the axes, the noise and the joint centres have to be dealt with.
+OpenSim reads marker positions from `.trc` files. Qualisys QTM [Qualisys](https://docs.qualisys.com/qtm/content/processing_measurement/export_trc.htm), Vicon Nexus [Vicon](https://help.vicon.com/download/attachments/11611993/Whats%20new%20in%20Vicon%20Nexus%202.16.pdf) and OptiTrack Motive [OptiTrack](https://docs.optitrack.com/motive/data-export) can export them directly. The recording in this guide is a C3D file, so it has to be converted first. In both cases, check the axes, the noise and the joint centres.
 
-The person in our recording walks along the lab's y axis. Yours may walk along x, or in the opposite direction: look at the marker positions before you decide.
+Coloured arrows are the axes of OpenSim, white arrows those of the lab. The file holds only the markers (blue). The bones are drawn to make the position easier to see.
+
+| Recording    | OpenSim x, forward | OpenSim y, up | OpenSim z, right |
+|--------------|--------------------|---------------|------------------|
+| Walk         | lab y              | lab z         | lab x            |
+| Static trial | lab x              | lab z         | −lab y           |
+
+The axes of this guide's recordings. Another lab may use others, so look at the marker positions first.
 
 - **Axes.** In OpenSim, x points forward, y up and z to the person's right [Docs](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53090629 "OpenSim documentation: Coordinate Systems in OpenSim"). In our recording z points up, so without this step the person would lie on the floor. We also turn the person to face along x, and move the origin of the lab, the point from which all positions are measured, under the pelvis.
 - **Noise.** Recorded marker positions fluctuate a little even when the marker is still. A low-pass filter at 6 Hz keeps the slow movement and removes most of this noise. We filter as the authors of the dataset did [Scherpereel 2023](https://doi.org/10.1038/s41597-023-02840-6 "Scherpereel K, Molinaro D, Inan O, Shepherd M, Young A (2023). A human lower-limb biomechanics and wearable sensors dataset during cyclic and non-cyclic activities. Scientific Data. Data: doi.org/10.35090/gatech/70296, CC BY 4.0."). The value depends on the movement. For distance running, one study proposes about 20 Hz for markers and forces [Mai 2019](https://doi.org/10.1016/j.jbiomech.2019.08.005 "Mai P, Willwacher S (2019). Effects of low-pass filter combinations on lower extremity joint moments in distance running. Journal of Biomechanics.").
@@ -581,7 +588,7 @@ You get
 
 The model comes with markers of its own, from the lab that built it. Yours sit in other places and have other names. OpenSim compares markers *by name*, so the model needs one marker for each of yours, either as a fixed marker or as a tracking marker.
 
-Your markers on the model, before any resizing. The 19 fixed markers are large and pink. The tracking markers are small and pale, and their places are still a rough guess.
+Your markers on the model, before any resizing. The 19 fixed markers are large and pink. The tracking markers are smaller and yellow, and their places are still a rough guess.
 
 **Fixed markers** sit on anatomical landmarks that you can find both on a person and on a skeleton: the front and back of the pelvis, the sides of the knee, the sides of the ankle. Place these with care, at the same anatomical point as on the person. The calculated joint centres are fixed markers, too. The bone lengths are read from these points, so OpenSim must not move them.
 
@@ -980,7 +987,7 @@ After resizing the bones, the Scale Tool adjusted the joint angles of the model 
 
 Then the tool moved the tracking markers to where they had been measured, and fixed them to the model *in this pose*. From now on they carry the pose into every frame of the walk. **If the model's knee is flexed 5° too much here, it will be flexed about 5° too much in the walk as well.** We tried it with the left ankle: held at 0° instead of 5.7° in the static pose, its angle shifted by about 6° in the whole walk.
 
-Blue shows where the 19 fixed markers were, and pink where the model has them. The lines between them are the errors.
+Blue shows where the 19 fixed markers were, and pink where the model has them. The lines between them are the errors. The button Tracking markers adds the others in yellow. The model has them exactly where they were measured.
 
 1.  Read **Messages**, the pane at the bottom of the window. Pull its upper edge up to make it larger, and scroll to the end. The last line that begins with `Frame at (t = 0)` belongs to the run you just made. It gives the RMS and the largest error over all fixed markers, in metres, and the name of the worst one.
 2.  In the Navigator, open **AB09** and its **Motions**. Right-click **static pose**, choose **Associate Motion Data…** and pick `static.trc`. The blue markers appear beside the pink ones, and you see which way each one misses. If the program stops responding, press Enter: in version 4.6 a message box can open out of sight.
@@ -4552,6 +4559,9 @@ Statements in this guide carry a tag. Docs is the OpenSim documentation, a name 
 - [Collecting Experimental Data](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089986)
 - [HAS-Motion (Visual3D) documentation, page FP ORIGIN: notes that the plate origin of Bertec treadmills is stored incorrectly in C3D files written by Vicon.](https://wiki.has-motion.com/FP_ORIGIN)
 - [HAS-Motion (Visual3D) documentation, page Pose Estimation: segments tracked one by one (six degrees of freedom) or as a chain (inverse kinematics).](https://wiki.has-motion.com/doku.php?id=visual3d:documentation:kinematics_and_kinetics:pose_estimation)
+- [Qualisys Track Manager documentation, page Export to TRC format: File, Export, To TRC, with the choice of the axes.](https://docs.qualisys.com/qtm/content/processing_measurement/export_trc.htm)
+- [Vicon, What's new in Vicon Nexus 2.16 (PDF): the Export TRC operation, corrected in this version, page 42.](https://help.vicon.com/download/attachments/11611993/Whats%20new%20in%20Vicon%20Nexus%202.16.pdf)
+- [OptiTrack documentation, page Data Export: TRC is among the export formats, in Motive Body only.](https://docs.optitrack.com/motive/data-export)
 
 ## How this guide was made
 
