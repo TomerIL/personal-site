@@ -6,7 +6,7 @@ let T,W,rd,scene,cam,ctl,raf=0,box=null,cfg=null,last=0,u=0,playing=true,dirty=t
 const COL={bone:0xefe9dc,meas:0x4d74ff,model:0xff4f9a,track:0xffd91a,force:0x2fd07f,load:0xffb52e,rest:0x8f8b82,full:0xf0291a,err:0xffffff};let lin;
 const still=matchMedia("(prefers-reduced-motion: reduce)");
 const b16=s=>{const b=atob(s),n=b.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=b.charCodeAt(i);return a.buffer};
-const script=s=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=s;x.onload=ok;x.onerror=()=>no(new Error(s));document.head.append(x)});
+const script=s=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=at$(s);x.onload=ok;x.onerror=()=>no(new Error(s));document.head.append(x)});
 const LAND=/^(ASIS|PSIS|KNEE|MAL|C7)/,CENT=/^(HJC|KJC|AJC)/;
 const WHAT={ASIS:"front of the pelvis",PSIS:"back of the pelvis",C7:"seventh cervical vertebra (C7)",STERNUM:"breastbone",ACROM:"shoulder",TROCH:"lateral hip (trochanter)",THIGH:"thigh",KNEE_LAT:"lateral knee",KNEE_MED:"medial knee",SHANK:"shank",MAL_LAT:"lateral ankle",MAL_MED:"medial ankle",HEEL:"heel",MTP1:"big-toe joint",MTP5:"little-toe joint",HJC:"hip centre (calculated)",KJC:"knee centre (calculated)",AJC:"ankle centre (calculated)"};
 const what=n=>{const k=Object.keys(WHAT).filter(k=>n.startsWith(k)).sort((a,b)=>b.length-a.length)[0],s=n.endsWith("_R")?"right ":n.endsWith("_L")?"left ":"";return s+(WHAT[k]||n)};
@@ -15,7 +15,7 @@ async function load(){
  if(V3.ready)return V3.ready;
  return V3.ready=(async()=>{
   if(!window.THREE)await script("vendor/three.min.js");if(!THREE.OrbitControls)await script("vendor/OrbitControls.js");
-  T=THREE;lin=c=>new T.Color(c).convertSRGBToLinear();W=await(await fetch("data/view.json")).json();
+  T=THREE;lin=c=>new T.Color(c).convertSRGBToLinear();W=await(await fetch(at$("data/view.json"))).json();
   rd=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});rd.setPixelRatio(Math.min(devicePixelRatio||1,2));rd.outputEncoding=T.sRGBEncoding;
   scene=new T.Scene();cam=new T.PerspectiveCamera(30,1,.05,40);ctl=new T.OrbitControls(cam,rd.domElement);ctl.enableZoom=false;ctl.enablePan=false;ctl.maxPolarAngle=Math.PI*.56;ctl.addEventListener("change",()=>dirty=true);ctl.addEventListener("start",()=>{spin=null});
   scene.add(new T.HemisphereLight(0xffffff,0x24327c,.78));const a=new T.DirectionalLight(0xfff4e2,.95);a.position.set(2.5,4,3);scene.add(a);const c=new T.DirectionalLight(0x4d6dff,.8);c.position.set(-3,1.5,-2.5);scene.add(c);
@@ -35,7 +35,7 @@ async function load(){
   G.belts=new T.Group();scene.add(G.belts);W.belts.forEach((b,i)=>{const s=new T.Shape(b.map(p=>new T.Vector2(p[0],-p[1]))),m=new T.Mesh(new T.ShapeGeometry(s),new T.MeshBasicMaterial({color:lin(i?0x1c2658:0x161f4c)}));m.rotation.x=-Math.PI/2;m.position.y=-.004;G.belts.add(m)});
   const xs=W.belts.flat().map(p=>p[0]),zs=W.belts.flat().map(p=>p[1]);G.bx=[Math.min(...xs),Math.max(...xs)];G.bz=[Math.min(...zs),Math.max(...zs)];
   G.tick=rod(0x5a69b0,16,true);G.disc=new T.Mesh(new T.RingGeometry(.62,.626,96),new T.MeshBasicMaterial({color:lin(0x3c4a99)}));G.disc.rotation.x=-Math.PI/2;scene.add(G.disc);
-  new ResizeObserver(size).observe(rd.domElement.parentElement||document.body);addEventListener("resize",size);
+  new ResizeObserver(size).observe(rd.domElement.parentElement||document.body);addEventListener("resize",size);rd.domElement.addEventListener("webglcontextrestored",()=>{dirty=true});
   return true})().catch(e=>{V3.failed=e;console.error(e);throw e})}
 const m4=()=>new T.Matrix4();let _m,_q,_v,_w,_s,_y;
 function tools(){_m=m4();_q=new T.Quaternion();_v=new T.Vector3();_w=new T.Vector3();_s=new T.Vector3();_y=new T.Vector3(0,1,0)}
@@ -86,8 +86,8 @@ const free=()=>{if(G.name!=="hero"||!box)return null;const w=box.clientWidth,h=b
 const low=()=>bar&&bar.isConnected?bar.offsetHeight:0;
 const offset=(w,h)=>{const f=free(),b=low();if(f)cam.setViewOffset(w,h,0,f.y,w,h);else if(cfg&&(cfg.shift||cfg.up||b))cam.setViewOffset(w,h,w/h>1.25?-w*(cfg.shift||0):0,h*(cfg.up||0)+b/2,w,h);else cam.clearViewOffset()};
 function look(k,quick){const t=cfg.target||[0,.92,0],d=cfg.dist||4.4,v=new T.Vector3(...CAM[k]).normalize(),w=box.clientWidth,h=box.clientHeight,asp=w/h,fr=free(),m=(fr?fr.d:d*Math.max((cfg.need||.62)/asp,h/(h-low())))/near;ctl.target.set(...t);if(k==="top")ctl.maxPolarAngle=Math.PI;const to=ctl.target.clone().addScaledVector(v,m);if(quick||still.matches){cam.position.copy(to);ctl.update();dirty=true}else spin={a:cam.position.clone().sub(ctl.target),b:to.sub(ctl.target),t:0};offset(w,h)}
-function size(){if(!box)return;const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;if(!rd.domElement.dataset.keep)rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();cfg&&offset(w,h);if(cfg&&G.name==="hero"){const f=free();if(f){const s=cam.position.clone().sub(ctl.target).setLength(f.d);cam.position.copy(ctl.target).add(s)}}dirty=true}
-let visible=true;const io=new IntersectionObserver(e=>{visible=e[0].isIntersecting;dirty=true});
+function size(){if(!box)return;const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;const c=rd.domElement,pr=rd.getPixelRatio(),fresh=!c.dataset.keep&&(c.width!==Math.floor(w*pr)||c.height!==Math.floor(h*pr));if(fresh)rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();cfg&&offset(w,h);if(cfg&&G.name==="hero"){const f=free();if(f){const s=cam.position.clone().sub(ctl.target).setLength(f.d);cam.position.copy(ctl.target).add(s)}}dirty=true;if(fresh&&raf){dirty=false;draw()}}
+let visible=true;const io=new IntersectionObserver(e=>{const x=e.filter(x=>x.target===box).pop();if(x){visible=x.isIntersecting;dirty=true}});
 function tick(t){raf=requestAnimationFrame(tick);const dt=Math.min(.06,(t-last)/1000||0);last=t;if(!box||!visible||document.hidden)return;
  if(spin){spin.t=Math.min(1,spin.t+dt*2.1);const k=1-Math.pow(1-spin.t,3),s=spin.a.length()+(spin.b.length()-spin.a.length())*k,q=new T.Quaternion().setFromUnitVectors(spin.a.clone().normalize(),spin.b.clone().normalize()),z=new T.Quaternion().slerp(q,k);cam.position.copy(ctl.target).add(spin.a.clone().normalize().applyQuaternion(z).multiplyScalar(s));cam.lookAt(ctl.target);dirty=true;if(spin.t>=1)spin=null}
  if(cfg.set==="walk"&&playing){u=(u+dt/W.walk.period*(cfg.speed||.5))%1;Stride.set(u,"view");dirty=true}
@@ -111,14 +111,14 @@ const S={
  moment:{set:"walk",dist:2.9,cam:"left",target:[.05,.62,0],need:.8,ghost:.4,layers:{force:true,one:true,moment:true},views:["left","front"]},
  muscles:{set:"walk",dist:2.7,cam:"left",target:[0,.62,0],need:.7,layers:{muscles:true,force:true,right:true,bones:true},views:["left","front","back"]}};
 const VN={side:"Right",left:"Left",front:"Front",back:"Back",top:"Above"};
-let turn=0;
+let turn=0,slide=null;
 V3.mount=async(host,name)=>{
- const s=host.classList.contains("sbox")?host:host.querySelector(".sbox");if(!s||box===s)return;const my=++turn;
+ const s=host.classList.contains("sbox")?host:host.querySelector(".sbox");if(!s||box===s||!S[name])return;const my=++turn;
  s.querySelectorAll(".sui,.sinfo,.sviews,.fail").forEach(n=>n.remove());
  try{await load()}catch(e){s.append(el("div",{class:"fail",text:"The 3D view cannot be shown in this browser. The text and the charts work without it."}));return}
- if(my!==turn||!s.isConnected||!s.clientWidth)return;s.querySelectorAll(".sui,.sinfo,.sviews,.fail").forEach(n=>n.remove());tools();if(box)io.unobserve(box);box=s;io.observe(s);s.prepend(rd.domElement);cfg=Object.assign({},S[name],{layers:Object.assign({},S[name].layers)});G.name=name;near=1;W.bodies.forEach(n=>G.bones[n].material=cfg.tint&&!LEG.test(n)?G.matD:G.mat);if(cfg.set==="walk"&&name!=="hero"&&Stride.p==null)u=.15;spin=null;ctl.maxPolarAngle=Math.PI*.56;
+ if(my!==turn||!s.isConnected||!s.clientWidth)return;s.querySelectorAll(".sui,.sinfo,.sviews,.fail").forEach(n=>n.remove());tools();if(box)io.unobserve(box);box=s;visible=true;io.observe(s);s.prepend(rd.domElement);cfg=Object.assign({},S[name],{layers:Object.assign({},S[name].layers)});G.name=name;near=1;W.bodies.forEach(n=>G.bones[n].material=cfg.tint&&!LEG.test(n)?G.matD:G.mat);if(cfg.set==="walk"){if(slide)Stride.l.delete(slide);slide=null;if(name==="hero")u=0;else Stride.set(u=.15,"view");A.go=0}spin=null;ctl.maxPolarAngle=Math.PI*.56;
  const info=el("div",{class:"sinfo","aria-live":"off"});bar=el("div",{class:"sui"});ui=null;
- if(cfg.set==="walk"&&name!=="hero"){playing=!still.matches;const p=btn("Pause",()=>{playing=!playing;ui()}),r=el("input",{type:"range",min:0,max:100,step:.5,value:u*100,"aria-label":"Point of the stride in percent"}),pc=el("output",{class:"spc",text:Math.round(u*100)+"% of the stride"});r.oninput=()=>{Stride.set(+r.value/100,"slider")};ui=()=>{p.textContent=playing?"Pause":"Play"};ui();const f=v=>{if(!r.isConnected){Stride.l.delete(f);return}if(v!=null&&document.activeElement!==r||playing)r.value=v*100;if(v!=null)pc.textContent=Math.round(v*100)%100+"% of the stride"};Stride.l.add(f);bar.append(p,r,pc)}
+ if(cfg.set==="walk"&&name!=="hero"){playing=!still.matches;const p=btn("Pause",()=>{playing=!playing;ui()}),r=el("input",{type:"range",min:0,max:100,step:.5,value:u*100,"aria-label":"Point of the stride in percent"}),pc=el("output",{class:"spc",text:Math.round(u*100)+"% of the stride"});r.oninput=()=>{Stride.set(+r.value/100,"slider")};ui=()=>{p.textContent=playing?"Pause":"Play"};ui();const f=v=>{if(!r.isConnected){Stride.l.delete(f);return}if(v!=null&&document.activeElement!==r||playing)r.value=v*100;if(v!=null)pc.textContent=Math.round(v*100)%100+"% of the stride"};slide=f;Stride.l.add(f);bar.append(p,r,pc)}
  if(cfg.views){const v=el("div",{class:"sviews",role:"group","aria-label":"Look from"});let at=cfg.cam;cfg.views.forEach(k=>{const b=el("button",{type:"button",text:VN[k]});b.onclick=()=>look(at=k);v.append(b)});[["Closer",1.35],["Further",1/1.35]].forEach(([n,z])=>{const b=el("button",{type:"button",text:n,class:z>1?"z":""});b.onclick=()=>{const q=Math.max(.75,Math.min(3.4,near*z)),d=cam.position.clone().sub(ctl.target).multiplyScalar(near/q);near=q;cam.position.copy(ctl.target).add(d);ctl.update();dirty=true};v.append(b)});s.append(v)}
  if(name==="axes"){Object.assign(A,{s:0,goal:0,walk:false,go:0});u=.16;info.setAttribute("aria-live","polite");let said="";
   cfg.tell=()=>{const s=A.s,t=s<=0?"<b>File read without a change</b><br>The person lies on the back.":s<1?"<b>Quarter turn about x</b><br>The person stands up.":s<2?"<b>Quarter turn about y</b><br>The person turns to face along x.":"<b>Axes turned</b><br>The person stands along y and faces along x.";if(t!==said)info.innerHTML=said=t};cfg.tell();

@@ -51,7 +51,7 @@ Toy.hill=h=>{
 
 /* standing up with a spring at the knee: solved beforehand with Moco */
 Toy.moco=async h=>{
- let R;try{R=await(await fetch("data/moco.json")).json()}catch(e){h.append(el("p",{text:"The predictions could not be loaded."}));return}
+ let R;try{R=await(await fetch(at$("data/moco.json"))).json()}catch(e){h.append(el("p",{text:"The predictions could not be loaded."}));return}
  const ks=Object.keys(R).map(Number).sort((a,b)=>a-b),N=R[ks[0]].xy.length;let k=ks[0],t=0,on=true,last=0;
  h.append(el("h2",{class:"th",text:"The stiffness of the spring"}));
  const s=sv("svg",{viewBox:"0 0 320 380",role:"img","aria-label":"A stick figure standing up"}),R0=el("div",{class:"grow"});s.style.maxWidth="340px";h.append(el("div",{class:"side"},s,R0));

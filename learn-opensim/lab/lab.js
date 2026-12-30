@@ -1,6 +1,7 @@
 /* Markers on the lower limb. Lab.mount(host, folder) builds the view, Lab.unmount() frees it. */
 "use strict";
 const Lab=(()=>{
+const url=p=>typeof at$==="function"?at$(p):p;
 const HTML=`<div class="l-in"><section class="l-stage" aria-label="3D lower limb"><canvas class="l-cv"></canvas><div class="l-load" role="status">Loading the leg</div>
 <div class="l-rail"><span>Pelvis</span><input type="range" class="l-along" min="0" max="100" step="1" value="60" aria-label="Move the view along the limb, foot to pelvis"><span>Foot</span></div>
 <div class="l-zoom"><button class="l-zi" aria-label="Zoom in">+</button><button class="l-zo" aria-label="Zoom out">−</button></div><figure class="l-end"><canvas class="l-c2"></canvas><span class="l-fro">Front</span><figcaption><b class="l-ang"></b><br><span></span></figcaption></figure></section>
@@ -296,7 +297,7 @@ cv.addEventListener("webglcontextlost",e=>{e.preventDefault();if(dead||lost)retu
 function stop(){dead=true;cancelAnimationFrame(raf);RO.disconnect();IO.disconnect();scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});for(const k in flats)flats[k].dispose();own.forEach(o=>o.dispose());key.shadow.map&&key.shadow.map.dispose();rd.dispose();if(!lost)try{rd.forceContextLoss()}catch(e){}}
 
 /* ---------- load ---------- */
-async function data(){if(DATA.buf)return;const j=await(await fetch(base+"leg.json")).json(),r=await fetch(base+"leg.txt");if(!r.ok)throw new Error(r.status);const rdr=r.body.getReader(),buf=new Uint8Array(j.bytes),dec=new TextDecoder,tx=[];let n=0;for(;;){const{done,value}=await rdr.read();if(done)break;tx.push(dec.decode(value,{stream:true}));n+=value.length;const l=$("load");if(l)l.textContent=`Loading the leg, ${Math.min(100,Math.round(75*n/j.bytes))}%`}
+async function data(){if(DATA.buf)return;const j=await(await fetch(url(base+"leg.json"))).json(),r=await fetch(url(base+"leg.txt"));if(!r.ok)throw new Error(r.status);const rdr=r.body.getReader(),buf=new Uint8Array(j.bytes),dec=new TextDecoder,tx=[];let n=0;for(;;){const{done,value}=await rdr.read();if(done)break;tx.push(dec.decode(value,{stream:true}));n+=value.length;const l=$("load");if(l)l.textContent=`Loading the leg, ${Math.min(100,Math.round(75*n/j.bytes))}%`}
  const s=atob(tx.join("").trim());for(let i=0;i<buf.length;i++)buf[i]=s.charCodeAt(i);DATA={j,buf}}
 async function start(){await data();if(dead)return;const{j,buf}=DATA;
  const B=buf.buffer,hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%997,7)/997;MESH.muscles=[];
