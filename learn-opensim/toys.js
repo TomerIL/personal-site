@@ -34,7 +34,7 @@ Toy.share=h=>{
 
 /* gastrocnemius or soleus */
 Toy.gas=h=>{
- h.append(el("h2",{class:"th",text:"Gastrocnemius or soleus at push-off"}),el("p",{text:"At push-off the ankle needs 110 N·m. Both muscles have a moment arm of about 3.7 cm there in our model. A simple calculation in one plane, not the full model."}));
+ h.append(el("h2",{class:"th",text:"Gastrocnemius or soleus at push-off"}),el("p",{text:"At push-off the ankle needs 110 N·m. Both muscles have a moment arm of about 3.7 cm there in the model used here. A simple calculation in one plane, not the full model."}));
  const s=sv("svg",{viewBox:"0 0 340 292",role:"img","aria-label":"Leg with gastrocnemius and soleus and the knee joint reaction force"}),T=[0,1,2,3,4].map(()=>el("p",{class:"big"}));s.style.maxWidth="330px";T[4].className="huge";h.append(el("div",{class:"side"},s,el("div",{},...T)));
  sv("path",{d:"M176 20 L196 132",stroke:"var(--bandline)","stroke-width":20,"stroke-linecap":"round"},s);sv("path",{d:"M196 146 L170 252",stroke:"var(--bandline)","stroke-width":18,"stroke-linecap":"round"},s);sv("path",{d:"M152 262 L236 282",stroke:"var(--bandline)","stroke-width":14,"stroke-linecap":"round"},s);
  const G=sv("path",{d:"M170 104 C142 150 146 200 146 262",fill:"none",stroke:"var(--muscle)","stroke-linecap":"round"},s),O=sv("path",{d:"M182 172 C158 200 152 230 149 262",fill:"none",stroke:"var(--muted)","stroke-linecap":"round"},s);note(s,4,140,"gastrocnemius","var(--muscle)");note(s,62,236,"soleus","var(--muted)");

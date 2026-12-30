@@ -1,5 +1,7 @@
 Practice files for "Learn OpenSim", steps 3 to 12
 
+These are the files of the example recording. For your own recording, use the page "Make your own files" of the guide.
+
 1. Unpack everything into one folder, for example Documents/walk.
 2. The model is not in here. RajagopalLaiUhlrich2023.osim comes with OpenSim, in Models/Rajagopal.
 3. Follow the steps of the guide. If you start at step 9, do step 5 first (it takes a minute) and copy
