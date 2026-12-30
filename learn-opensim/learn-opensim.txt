@@ -39,21 +39,35 @@ The page [Make your own files](https://www.tomeryona.com/learn-opensim/#make) tu
 
 **What you need**
 
-- two C3D files: the person standing still (the static trial) and the movement
+- two recordings, exported from your camera software: the person standing still (the static trial) and the movement. C3D files work for all steps, TRC files for steps 3 to 8
 - markers on both sides at the front and the back of the pelvis, the lateral and medial knee, and the lateral and medial ankle. In the movement the medial ones may be missing
 - the body mass
-- for steps 9 to 12, the force plates in the file of the movement, with one foot on each plate
+- for steps 9 to 12, the force plates in the C3D file of the movement, with one foot on each plate
 - OpenSim 4.6 (the model comes with it)
 
 [**See the order of work**](https://www.tomeryona.com/learn-opensim/#ownfiles)
 
 ### The order of work with your own files
 
+You need one file of the static trial and one of the movement. What to do first depends on the files you have now. [Step 3](https://www.tomeryona.com/learn-opensim/#files) says what each kind of file holds.
+
+| What you have                                                  | What to do                                                                                                                                                                                                                                                                                                                           | Steps you can do                          |
+|----------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------|
+| no exported files yet                                          | Name the markers in your camera software and export both recordings as C3D. The manuals show how: [Qualisys](https://docs.qualisys.com/qtm/content/processing_measurement/export_to_c3d_format.htm) [Vicon](https://vicon-help.atlassian.net/wiki/x/5wqx) [OptiTrack](https://docs.optitrack.com/motive/data-export/data-export-c3d) | all, or up to step 8 without force plates |
+| only C3D files                                                 | Start with point 1 below.                                                                                                                                                                                                                                                                                                            | all, or up to step 8 without force plates |
+| only TRC files                                                 | Start with point 1 below. If the force plates were recorded too, open both recordings in the camera software again and export them as C3D.                                                                                                                                                                                           | up to step 8                              |
+| C3D and TRC files of the same recordings                       | Use the C3D files. The TRC files hold the same markers and nothing more.                                                                                                                                                                                                                                                             | all, or up to step 8 without force plates |
+| a separate file with the forces, such as the STO file from QTM | You do not need it. The forces are read from the C3D file.                                                                                                                                                                                                                                                                           | as with the files above                   |
+
+Which files to use
+
+From here on, the work is the same for C3D and TRC files:
+
 1.  Open [Make your own files](https://www.tomeryona.com/learn-opensim/#make) and choose your static trial and your movement. In Python, the list *Your own recording in Python* in [step 3](https://www.tomeryona.com/learn-opensim/#files) takes the place of points 1 to 4.
 2.  Enter the body mass, the seconds and the axis that points up. Check the list of marker names.
 3.  Read the findings under the result, and repair what they report before you go on.
 4.  Save the zip and unpack it into a new folder, one for each person. Copy `RajagopalLaiUhlrich2023.osim` into the same folder.
-5.  Do steps 5 to 12 with the files of this folder. The setup files already hold the values of your person. Your model has the short name you typed, where the guide says `AB09`.
+5.  Do steps 5 to 12 with the files of this folder, or stop after step 8 if they come from TRC files. The setup files already hold the values of your person. Your model has the short name you typed, where the guide says `AB09`.
 6.  Compare your numbers with the column *Good sign* of each check table. The numbers under *You should see* belong to the example recording.
 7.  After steps 5, 7, 10, 11 and 12, give the new files to [Look at your results](https://www.tomeryona.com/learn-opensim/#results).
 
@@ -61,7 +75,7 @@ The page [Make your own files](https://www.tomeryona.com/learn-opensim/#make) tu
 
 - [**I plan to record**Step 2: which trials, markers and measurements the later steps need, with a sheet to print for the lab.](https://www.tomeryona.com/learn-opensim/#record)
 - [**I have joint angles and force plates**Steps 9 to 12: joint moments, muscle forces, joint reaction forces. You need the scaled model of step 5 and the angles of step 7.](https://www.tomeryona.com/learn-opensim/#force)
-- [**I do not program**Every step has a switch near the top. Leave it on *In the program*. Two tools in this guide do what the program cannot: one makes OpenSim's files from your own recording (step 3), the other turns the results into average strides and checks (from step 6 on).](https://www.tomeryona.com/learn-opensim/#make)
+- [**I do not program**Every step has a switch near the top. Leave it on *In the program*. Two tools in this guide do what the program cannot do, or only by hand: one makes OpenSim's files from your own recording (step 3), the other turns the results into average strides and checks (from step 6 on).](https://www.tomeryona.com/learn-opensim/#make)
 - [**Something looks wrong**Search for what you see. Every entry gives a cause and what to do.](https://www.tomeryona.com/learn-opensim/#fix)
 - [**I know the tools already**Joint centres, residuals, uncertainty, muscles and Moco.](https://www.tomeryona.com/learn-opensim/#angle)
 
@@ -286,7 +300,7 @@ We chose this recording because it is public and complete, with markers, both fo
 
 ### With your own recording
 
-**Use:** Two recordings of your own as C3D files, the person standing still and the movement. For steps 9 to 12 the force plates must be in the file of the movement.
+**Use:** Two recordings of your own, the person standing still and the movement. Export them as C3D files, because these can also hold the force plates, which steps 9 to 12 need.
 
 **Change:** The number of markers and their names can differ from the example. Needed on both sides are the front and the back of the pelvis, the lateral and medial knee, and the lateral and medial ankle.
 
@@ -336,7 +350,17 @@ You get
 
 the static trial (.trc) example: `static.trc` the movement (.trc) example: `walk.trc`
 
-OpenSim reads marker positions from `.trc` files. Qualisys QTM [Qualisys](https://docs.qualisys.com/qtm/content/processing_measurement/export_trc.htm), Vicon Nexus [Vicon](https://help.vicon.com/download/attachments/11611993/Whats%20new%20in%20Vicon%20Nexus%202.16.pdf) and OptiTrack Motive [OptiTrack](https://docs.optitrack.com/motive/data-export) can export them directly. The example recording is stored in C3D files, so it has to be converted first. In both cases, check the axes, the noise and the joint centres.
+OpenSim reads marker positions from TRC files (`.trc`). The example recording is stored in C3D files, so it has to be converted first. Your own recording can start from either kind, because the usual camera software exports both.
+
+| File                                                                                                                                                                                                                                                             | What it holds                                                                         | Enough for                                      |
+|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|-------------------------------------------------|
+| C3D [Qualisys](https://docs.qualisys.com/qtm/content/processing_measurement/export_to_c3d_format.htm) [Vicon](https://vicon-help.atlassian.net/wiki/x/5wqx) [OptiTrack](https://docs.optitrack.com/motive/data-export/data-export-c3d)                           | the markers, and in the same file the force plates and the EMG, if they were recorded | all steps                                       |
+| TRC [Qualisys](https://docs.qualisys.com/qtm/content/processing_measurement/export_trc.htm) [Vicon](https://help.vicon.com/download/attachments/11611993/Whats%20new%20in%20Vicon%20Nexus%202.16.pdf) [OptiTrack](https://docs.optitrack.com/motive/data-export) | the names and the positions of the markers                                            | steps 3 to 8                                    |
+| STO, from QTM [Qualisys](https://docs.qualisys.com/qtm/content/processing_measurement/export_trc.htm)                                                                                                                                                            | the forces                                                                            | not needed, because the C3D file holds them too |
+
+What you can export from Qualisys QTM, Vicon Nexus and OptiTrack Motive
+
+Export C3D if you can. A TRC file of the same recording then adds nothing. If you have only a TRC file, it is not ready for step 5 yet. Its axes may point in other directions, its markers may not be filtered, and it normally has no joint centres. Without joint centres, the Scale Tool of step 5 leaves the thighs and shanks as long as those of the average adult, and says so only in **Messages**. So the three points below apply to a C3D file and to a TRC file.
 
 Coloured arrows are the axes of OpenSim, white arrows those of the lab. The file holds only the markers (blue). The bones are drawn to make the position easier to see.
 
@@ -351,10 +375,10 @@ The axes of the example recording. Another lab may use others, so look at the ma
 - **Noise.** Recorded marker positions fluctuate a little even when the marker is still. A low-pass filter at 6 Hz keeps the slow movement and removes most of this noise. We filter as the authors of the dataset did [Scherpereel 2023](https://doi.org/10.1038/s41597-023-02840-6 "Scherpereel K, Molinaro D, Inan O, Shepherd M, Young A (2023). A human lower-limb biomechanics and wearable sensors dataset during cyclic and non-cyclic activities. Scientific Data. Data: doi.org/10.35090/gatech/70296, CC BY 4.0."). The value depends on the movement. For distance running, one study proposes about 20 Hz for markers and forces [Mai 2019](https://doi.org/10.1016/j.jbiomech.2019.08.005 "Mai P, Willwacher S (2019). Effects of low-pass filter combinations on lower extremity joint moments in distance running. Journal of Biomechanics.").
 - **Joint centres.** The hip joint centre lies deep in the body, where no marker can go. A formula made from CT scans estimates it from the length of the leg [Hara 2016](https://doi.org/10.1038/srep37707 "Hara R, McGinley J, Briggs C, Baker R, Sangeux M (2016). Predicting the location of the hip joint centres, impact of age group and sex. Scientific Reports."). Hara measured this length from the front of the pelvis over the medial knee to the medial ankle. We take the straight line, and the mean of both legs Not based on a source. Here the straight line moves the hip centre by only 1 mm, but with a knee that stays flexed the difference is larger. The hip centre of the example person lies 47 mm behind, 87 mm beside and 81 mm below the midpoint between the two front markers of the pelvis. Skin and marker lie in front of the bone, so this point comes out somewhat too far forward (step 6). The knee and ankle centres are taken halfway between the lateral and the medial marker. The six points are saved in the file as if they were markers.
 
-The program cannot do this itself, because **Tools → Convert Files…** only updates older OpenSim files. The files come from the zip or from a page of this guide:
+The program can turn the axes of a TRC file [Docs](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089221 "OpenSim documentation: Previewing Motion Capture (Mocap) Data"), but its menus cannot read a C3D file, filter markers or calculate joint centres. **Tools → Convert Files…** only updates older OpenSim files. So the files come from the zip or from a page of this guide:
 
 - **For the example recording**, save the practice files. They contain `static.trc` and `walk.trc` with everything done. On Windows, right-click the zip, choose **Extract All…** and give the folder `Documents/walk`. A double click only shows what is inside. All later steps read and write in this folder.
-- **For your own recording**, use [Make your own files](https://www.tomeryona.com/learn-opensim/#make). It reads your C3D files in the browser, does the three repairs and gives you files with the same names. You can also try it on the raw example recording.
+- **For your own recording**, use [Make your own files](https://www.tomeryona.com/learn-opensim/#make). It reads your C3D or TRC files in the browser, does the three repairs and gives you files with the same names. You can also try it on the raw example recording.
 
 [Files and code](https://www.tomeryona.com/learn-opensim/#code) lists what is in the zip.
 
@@ -576,13 +600,26 @@ The result is 200 mm in the static trial and 199 mm while walking, so this mar
 7.  **Steps 11 and 12:** run steps 3 to 8 first. Step 8 prints the heel strikes, and two neighbours, with 0.02 s added at both ends, give you `STRIDE` Not based on a source. Then write the names of your EMG channels into the cell of step 11. Without EMG, write `EMG = {}`.
 8.  **The right leg.** The script follows the left leg from step 11 on. To follow the right one, change `_l` to `_r` and `'L'` to `'R'` there.
 
+**Your own recording in Python, from TRC files**
+
+`g.read_trc` reads a TRC file as it is. The names of the markers, the unit and the axis that points up may still have to be changed. Type these lines at the end of the first cell:
+
+```
+def from_trc(path):
+    m = g.read_trc(path)
+    names = [g.LAB_NAMES.get(n, n) for n in m.names]    # your names -> the names of this guide
+    return g.Markers(names, m.rate, m.xyz / 1000)       # millimetres -> metres; y must point up
+```
+
+In the cell of step 3, write `from_trc` in place of `g.read_c3d`, twice. If z points up in your file, the last line needs `g.to_opensim_axes(m.xyz) / 1000`. With the static trial of the example recording as a TRC file, the result was the same as from the C3D file, within 0.01 mm. This works up to step 8, because the script reads the force plates from the C3D file.
+
 In the example recording the left leg comes out 28 mm longer. Either it really is longer, or a marker on the pelvis or an ankle sits too high or too low. Pelvic obliquity, with one side lower than the other, also changes this distance. A tape measure and a photograph of the standing person would show which of these is true. We have neither, so the difference stays open. Steps 5 and 6 come back to it.
 
 ### With your own recording
 
-**Use:** *In the program:* Your static trial and your movement, both as C3D files, in [Make your own files](https://www.tomeryona.com/learn-opensim/#make). *In Python:* Your two C3D files in place of `static_2.c3d` and `normal_walk_1.c3d`.
+**Use:** *In the program:* Your static trial and your movement in [Make your own files](https://www.tomeryona.com/learn-opensim/#make), as C3D or TRC files. A table on the [first page](https://www.tomeryona.com/learn-opensim/#ownfiles) says which of your files to take. *In Python:* Your two C3D files in place of `static_2.c3d` and `normal_walk_1.c3d`. With TRC files, add the lines from *Your own recording in Python, from TRC files*.
 
-**Change:** *In the program:* The body mass, the seconds, the axis that points up and the names of the markers. The page asks for all of them. The whole order of work is on the [first page](https://www.tomeryona.com/learn-opensim/#ownfiles). *In Python:* The lines marked `ADAPT` in the script. The list *Your own recording in Python* above goes through them in order.
+**Change:** *In the program:* The body mass, the seconds, the axis that points up and the names of the markers. The page asks for all of them. The first page also lists the whole order of work. *In Python:* The lines marked `ADAPT` in the script. The list *Your own recording in Python* above goes through them in order.
 
 **Expect:** Files with the same names as here, `static.trc` and `walk.trc`, so keep a separate folder for each person. Compare the leg lengths and the height of C7 with what you measured on the person.
 
@@ -643,7 +680,9 @@ You get
 
 a marker file (.xml) example: `my_markers.xml` in Python, a model with these markers (.osim) example: `marked.osim`
 
-The model comes with markers of its own, from the lab that built it. Most markers of the example recording have other names, and some sit in other places. OpenSim compares markers *by name*, so the model needs one marker for each marker of the recording, either as a fixed marker or as a tracking marker. For your own recording, the same step applies to the markers in your file.
+A TRC file says where each marker was *in the room*, frame by frame. It does not say on which bone the marker sat. That belongs in the model: there, every marker has a bone and a place on this bone. OpenSim connects the two *by name* [Docs](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089972 "OpenSim documentation: Marker (.trc) Files"). So every marker of the recording needs a marker with the same name on the model, either as a fixed marker or as a tracking marker. This applies to every TRC file, also to one that comes finished from the camera software.
+
+The model already has 66 markers of its own, from the lab that built it. They fit your recording only where both the name and the place are the same. Most markers of the example recording have other names, and some sit in other places. To compare, look at the names in the fourth line of the TRC file, which you can open in a text editor, and at the markers of the model, which the program lists under **Markers** in the Navigator.
 
 | The marker of the recording                           | What to do           | In the example recording                                                                          |
 |-------------------------------------------------------|----------------------|---------------------------------------------------------------------------------------------------|
@@ -653,11 +692,26 @@ The model comes with markers of its own, from the lab that built it. Most marker
 
 What to do with a marker
 
-For the example recording, this guide puts all 41 markers on the model at once, under the names of the recording, and leaves the model's own markers unused. A lab that records with exactly the places and names of the model's own markers can use those and skip this step.
+**The 66 markers that come with the model**
+
+| Bone in the model    | Markers                                                                                                                  |
+|----------------------|--------------------------------------------------------------------------------------------------------------------------|
+| `pelvis`             | `RASI` front, `RPSI` back                                                                                                |
+| `femur_r`            | `RLFC` lateral knee, `RMFC` medial knee, `RTH1` to `RTH3` on the thigh, `RHJC` hip joint centre                          |
+| `tibia_r`            | `RLMAL` lateral ankle, `RMMAL` medial ankle, `RTB1` to `RTB3` on the shank, `RKJC` knee joint centre, `R_tibial_plateau` |
+| `talus_r`            | `RAJC` ankle joint centre                                                                                                |
+| `calcn_r`            | `RCAL` heel, `RTOE` big toe side of the ball of the foot, `RMT5` small toe side                                          |
+| `torso`              | `C7` at the neck, `CLAV` between the collarbones, `RACR` top of the shoulder, `RASH` and `RPSH` its front and back       |
+| `humerus_r`          | `RLEL` lateral elbow, `RMEL` medial elbow, `RUA1` to `RUA3` on the upper arm, `RSJC` shoulder joint centre               |
+| `ulna_r`, `radius_r` | `RFAradius` and `RFAulna` at the wrist, `RFAsuperior` on the forearm, `REJC` elbow joint centre                          |
+
+The names of the right side. On the left side they begin with L. The joint centres and `R_tibial_plateau` are points inside the body, all others sit on the skin.
+
+For the example recording, this guide puts all 41 markers on the model at once, under the names of the recording, and leaves the model's own markers unused. [Make your own files](https://www.tomeryona.com/learn-opensim/#make) does the same with your own recording. A lab that records with exactly the places and names of the model's own markers can use those and skip this step.
 
 The markers of the example recording on the model, before scaling. The 19 fixed markers are large and pink. The tracking markers are smaller and yellow, and their places are still a rough guess.
 
-**Fixed markers** sit on anatomical landmarks that you can find both on a person and on a skeleton: the front and back of the pelvis, the sides of the knee, the sides of the ankle. Place these with care, at the same anatomical point as on the person. The calculated joint centres are fixed markers, too. The bone lengths are read from these points, so OpenSim must not move them.
+**Fixed markers** sit on anatomical landmarks that you can find both on a person and on a skeleton: the front and back of the pelvis, the sides of the knee, the sides of the ankle. Place these with care, at the same anatomical point as on the person. On the person, skin lies between the marker and the bone, so the right place on the model is a little outside the bone. The model's own markers at the pelvis, the knee and the ankle stand 1 to 2 cm away from it Not based on a source. The calculated joint centres are fixed markers, too. The bone lengths are read from these points, so OpenSim must not move them.
 
 **Tracking markers** only follow the movement. Those in the middle of a thigh or shank have no matching point on the skeleton. Those on the shoulder and the trochanter do, but there the soft tissue artefact is large, because the skin slides over the bone [Docs](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53090032 "OpenSim documentation: Getting Started with Inverse Kinematics"). Put them anywhere on the bone they belong to. While it scales, OpenSim moves each one to where it was measured on the standing person. The foot is an exception: step 5 reads its length from the heel and the ball of the big toe (MTP1), so these two must start at the right place, although they may be moved later.
 
@@ -678,14 +732,15 @@ The 41 markers of the example recording (35 recorded, 6 calculated in step 3), 
 3.  Click `KNEE_LAT_R` in the list and look at **Properties**: the bone, the `location`, and `fixed`, which is ticked. Then click `THIGH1_R`: there it is not ticked.
 4.  Close the model and choose **Discard**. Open it again for step 5.
 
-**For other markers**, [Make your own files](https://www.tomeryona.com/learn-opensim/#make) writes this file for your recording. You can also make it by hand, once for each marker protocol. It then serves every person recorded with that protocol.
+**For your own recording**, [Make your own files](https://www.tomeryona.com/learn-opensim/#make) writes this file. If you use another model, or markers that the page cannot use, make the file by hand. You do this once for each marker set, and the file then serves every person recorded with it.
 
-1.  Right-click **Markers** in the Navigator and choose **Add New**. The new marker stands at the end of the list and is called `NewMarker_` with a number. It floats near the floor, because it still belongs to the room.
-2.  Click it in the list. In **Properties**, type the `name` exactly as in the recording.
-3.  Choose the bone (`parent_frame`).
-4.  Tick `fixed` for an anatomical landmark, leave it empty for a tracking marker.
-5.  Click the marker in the 3D view and drag it along the three arrows until it sits on the right spot [Docs](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53088808 "OpenSim documentation: Navigating the Visualizer Window"). The `location` is filled in automatically, in metres from the origin of that bone (for the thigh, the hip joint centre), or you can type it.
-6.  Do this for every marker. Then right-click **Markers** again and choose **Save to file…**
+1.  Start with the points where the model already has a marker. Click this marker in the list under **Markers** in the Navigator. In **Properties**, type the name from your recording into `name`, and tick `fixed` if it is an anatomical landmark. The bone and the place are already right.
+2.  For every other marker, right-click **Markers** and choose **Add New**. The new marker stands at the end of the list and is called `NewMarker_` with a number. It floats near the floor, because it still belongs to the room.
+3.  Click it in the list. In **Properties**, type the `name` exactly as in the recording.
+4.  Choose the bone (`parent_frame`).
+5.  Tick `fixed` for an anatomical landmark, leave it empty for a tracking marker.
+6.  Click the marker in the 3D view and drag it along the three arrows until it sits on the right spot [Docs](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53088808 "OpenSim documentation: Navigating the Visualizer Window"). The `location` is filled in automatically, in metres from the origin of that bone (for the thigh, the hip joint centre), or you can type it.
+7.  When every marker of the recording is on the model, right-click **Markers** again and choose **Save to file…**
 
 *Picture: Right-click menu of Markers in the Navigator.*123
 
@@ -769,7 +824,7 @@ def put_markers_on_model(generic, out, fix=True, places=None):
 
 **Change:** *In the program:* Nothing, if the file comes from that page. Otherwise make it by hand, as described above. *In Python:* `TRACKING`, so that it holds every marker of your recording that does not sit on an anatomical landmark. If you translated the names in step 3, `LANDMARKS` already fits.
 
-**Expect:** Another number of markers. Every name in your marker files must also be on the model.
+**Expect:** Another number of markers. The step is finished when every marker name in your TRC files is also on the model, on the right bone. OpenSim ignores a marker of the recording that has no partner on the model.
 
 ### Check it
 
@@ -1010,7 +1065,7 @@ For example, 433 mm lie between the right hip and knee centre on the example pe
 
 **Use:** Your own static trial (.trc), your marker file and the body mass of your person.
 
-**Change:** The body mass, the two ratios of the pelvis and the two ankle angles, because they belong to one person. *In the program:* The file `program_scale.xml` from [Make your own files](https://www.tomeryona.com/learn-opensim/#make) already holds them, so make a new one for everybody you measure. *In Python:* You enter the mass in the first cell, and the script calculates the rest again for everybody.
+**Change:** The body mass, the two ratios of the pelvis and the two ankle angles, because they belong to one person. *In the program:* The file `program_scale.xml` from [Make your own files](https://www.tomeryona.com/learn-opensim/#make) already holds them, so make a new one for everybody you measure. If you made the marker file by hand, choose your own pairs of markers under **Edit Measurement Set**, because the pairs in the practice file use the names of this guide. *In Python:* You enter the mass in the first cell, and the script calculates the rest again for everybody.
 
 **Expect:** Other scale factors. *In the program:* The names of the results begin with the short name you typed, where the guide says `AB09`. *In Python:* The results are still called `AB09`, unless you replace this name in the script. Compare the left leg with the right one and with the lengths you measured with a tape.
 
@@ -1025,6 +1080,12 @@ For example, 433 mm lie between the right hip and knee centre on the example pe
 We found no source that gives a limit for a scale factor. In CT scans, 99% of adults differed between left and right by less than 1.2 cm at the femur and 1.0 cm at the tibia [Strecker 1997](https://doi.org/10.1302/0301-620X.79B6.0791019 "Strecker W, Keppler P, Gebhard F, Kinzl L (1997). Length and torsion of the lower limb. Journal of Bone and Joint Surgery (British Volume)."). That is about 2.7% of the length. A difference between left and right can come from the markers or from the legs. Without a tape measure or photographs of the example person we cannot tell which, so we go on and name the difference in the report.
 
 ### When it goes wrong
+
+The thighs or shanks keep the length of the model, although the person is tall or short
+
+The TRC file has no joint centres, or they have other names. The program then leaves out this distance, and only **Messages** says so: `measurement not used to scale`.
+
+**Do this:** Let [Make your own files](https://www.tomeryona.com/learn-opensim/#make) prepare the TRC file, or choose other pairs of markers under **Edit Measurement Set**.
 
 The program reports `From File -- NOT FOUND!` for many markers
 
@@ -3627,13 +3688,14 @@ Where one of these tools does the scaling for you, ask it for the marker errors 
 
 On the page: https://www.tomeryona.com/learn-opensim/#make
 
-It turns your C3D recordings into the files for steps 3 to 12, here in the browser.
+It turns your C3D or TRC files into the files for steps 3 to 12, here in the browser.
 
-Choose two C3D files: the person standing still, and a movement. You get the marker files, the force file and the settings for steps 3 to 12, adapted to your person. The files are read and written on your own computer. Nothing is uploaded.
+Choose two files from your camera software: the person standing still, and a movement. You get the marker files, the force file and the settings for steps 3 to 12, adapted to your person. The files are read and written on your own computer. Nothing is uploaded.
 
+- **C3D or TRC:** a C3D file can also hold the force plates, so it gives you the files for steps 3 to 12. A TRC file holds only markers and gives you those for steps 3 to 8. If you have both, choose the C3D file. The [first page](https://www.tomeryona.com/learn-opensim/#ownfiles) has a table for all cases.
 - **Needed on both sides:** markers on the front and back of the pelvis, the lateral and medial knee, the lateral and medial ankle. Only the medial ones may be missing in the movement. They may have any name. A recording with one marker on the sacrum, or without medial markers, as in some clinical sets, cannot be used here ([step 2](https://www.tomeryona.com/learn-opensim/#record) says what to add).
 - **Better with:** C7 on the neck, heel, both sides of the ball of the foot, and a few markers anywhere on the thighs and shanks.
-- **For steps 9 to 12:** force plates in the same C3D file, with one foot on each plate.
+- **For steps 9 to 12:** the force plates in the C3D file of the movement, with one foot on each plate.
 
 ### What it needs from you
 
@@ -3649,14 +3711,32 @@ Choose two C3D files: the person standing still, and a movement. You get the mar
 1.  It turns the axes, so that x points forward, y up and z to the right (step 3). Forward is where the pelvis faces, on average over the seconds you chose. If a person walks with the pelvis turned to one side, this rotation is lost.
 2.  It filters markers and forces at the frequency you choose, with a Butterworth filter of order 5, forwards and backwards.
 3.  It adds the joint centres: the hip from the length of the leg [Hara 2016](https://doi.org/10.1038/srep37707 "Hara R, McGinley J, Briggs C, Baker R, Sangeux M (2016). Predicting the location of the hip joint centres, impact of age group and sex. Scientific Reports."), knee and ankle halfway between the markers.
-4.  It measures the pelvis and the inclination of the shanks in the static trial and writes both into `program_scale.xml` (step 5).
-5.  It finds out which foot stood on which plate. It subtracts the zero offset, what the plate reads when nobody stands on it. If the force acts far from the foot, and changing the sign of the plate's origin brings it under the foot, it does that and tells you (step 9).
-6.  It checks the recording: that the person stands upright with the right side on the right, the height of the pelvis and C7, the length of the legs, gaps, that the markers stayed in place between the two trials, and that the plates carry the body weight.
+4.  It puts your markers on the model: the anatomical landmarks where the model has its own points for them, the others on the bone with which they move (step 4).
+5.  It measures the pelvis and the inclination of the shanks in the static trial and writes both into `program_scale.xml` (step 5).
+6.  It finds out which foot stood on which plate. It subtracts the zero offset, what the plate reads when nobody stands on it. If the force acts far from the foot, and changing the sign of the plate's origin brings it under the foot, it does that and tells you (step 9).
+7.  It writes the settings for the tools of steps 5, 7 and 10 to 12.
+8.  It checks the recording: that the person stands upright with the right side on the right, the height of the pelvis and C7, the length of the legs, gaps, that the markers stayed in place between the two trials, and that the plates carry the body weight.
 
 Every finding is listed under the result and saved in the zip as `README.txt`. Read that list before you go on. Then unpack the zip into a new folder, one for each person, and go to step 5. Where the guide says `AB09`, you see your own short name.
 
-### What it cannot do
+### What OpenSim can do without this page
 
+The program can do part of this work by hand. The rest needs a script in Python or Matlab.
+
+| Work                                                 | In the program                                                                                                                                                                                                                                                                                                             |
+|------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| read a C3D file                                      | not from the menus, only with a script [Docs](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089096 "OpenSim documentation: Tools for Preparing Motion Data")                                                                                                                                         |
+| turn the axes                                        | possible for a TRC file: preview it, right-click the motion in the Navigator and choose **Transform…** [Docs](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089221 "OpenSim documentation: Previewing Motion Capture (Mocap) Data"). You find the angles yourself, and the forces need the same ones |
+| filter the markers                                   | not possible. The tools of steps 10 to 12 filter only the joint angles                                                                                                                                                                                                                                                     |
+| calculate the joint centres                          | not possible                                                                                                                                                                                                                                                                                                               |
+| put the markers on the model                         | possible, one marker after the other ([step 4](https://www.tomeryona.com/learn-opensim/#place))                                                                                                                                                                                                                            |
+| prepare the scaling                                  | possible. You measure the pelvis and the inclination of the shanks yourself and type in the ratios and the angles ([step 5](https://www.tomeryona.com/learn-opensim/#scale))                                                                                                                                               |
+| make the force file and find the foot for each plate | not possible. The program needs a finished force file, and you assign each force to a foot by hand ([step 9](https://www.tomeryona.com/learn-opensim/#force))                                                                                                                                                              |
+| check the recording                                  | only by eye, in the preview                                                                                                                                                                                                                                                                                                |
+
+### What this page cannot do
+
+- It reads no forces from a separate file, such as the STO file from QTM. They must be in the C3D file.
 - It fills no gaps and does not notice swapped labels. Repair those in your camera software.
 - When both feet stood on one plate, their forces cannot be separated. It leaves that plate out.
 - It makes files for one model, `RajagopalLaiUhlrich2023`. For another model you need other markers and settings (steps 1 and 4).
@@ -3794,6 +3874,12 @@ That hides a wrong scale factor or a misplaced skin marker.
 [Go to this step](https://www.tomeryona.com/learn-opensim/#place)
 
 ### Step 5: Scale the model
+
+The thighs or shanks keep the length of the model, although the person is tall or short
+
+The TRC file has no joint centres, or they have other names. The program then leaves out this distance, and only **Messages** says so: `measurement not used to scale`.
+
+**Do this:** Let [Make your own files](https://www.tomeryona.com/learn-opensim/#make) prepare the TRC file, or choose other pairs of markers under **Edit Measurement Set**.
 
 The program reports `From File -- NOT FOUND!` for many markers
 
@@ -4121,6 +4207,12 @@ Step 7 calculates 3,678 frames and takes two to five minutes. Step 11 takes on
 
 **Do this:** Open **Messages**. As long as new lines appear, the tool is working.
 
+My TRC file comes finished from the camera software, but OpenSim does not use its markers
+
+The file holds the names of the markers and where they were in the room. The markers of the model have other names.
+
+**Do this:** Match the names (step 4), or give the TRC file to the page "Make your own files", which does this and adds the joint centres.
+
 The page "Make your own files" does not know my markers
 
 It guesses from the names of common marker sets.
@@ -4256,6 +4348,10 @@ The recording of the person standing still, with all markers on. OpenSim uses it
 C3D
 
 The usual file format of motion-capture systems. One file can hold markers, forces and EMG.
+
+TRC
+
+The file format in which OpenSim reads marker positions. A text file with the name of each marker and its position in the room, one row for each frame.
 
 Frame
 
@@ -4700,6 +4796,9 @@ Statements in this guide carry a tag. Docs is the OpenSim documentation, a name 
 - [Scripting in Python](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53085346)
 - [What's New in OpenSim 4.6?](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/1274118147)
 - [Coordinate Systems in OpenSim](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53090629)
+- [Marker (.trc) Files](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089972)
+- [Previewing Motion Capture (Mocap) Data](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089221)
+- [Tools for Preparing Motion Data](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089096)
 - [Navigating the Visualizer Window](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53088808)
 - [Tutorial 3: Scaling, Inverse Kinematics, and Inverse Dynamics](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089741)
 - [Moco: Predict a Squat-to-stand](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089435)
@@ -4709,6 +4808,9 @@ Statements in this guide carry a tag. Docs is the OpenSim documentation, a name 
 - [Qualisys Track Manager documentation, page Export to TRC format: File, Export, To TRC, with the choice of the axes.](https://docs.qualisys.com/qtm/content/processing_measurement/export_trc.htm)
 - [Vicon, What's new in Vicon Nexus 2.16 (PDF): the Export TRC operation, corrected in this version, page 42.](https://help.vicon.com/download/attachments/11611993/Whats%20new%20in%20Vicon%20Nexus%202.16.pdf)
 - [OptiTrack documentation, page Data Export: TRC is among the export formats, in Motive Body only.](https://docs.optitrack.com/motive/data-export)
+- [Qualisys Track Manager documentation, page Export to C3D format: motion data and analog data, such as forces and EMG, in one file.](https://docs.qualisys.com/qtm/content/processing_measurement/export_to_c3d_format.htm)
+- [Vicon Nexus documentation, page Configure file export pipeline operations: Export C3D.](https://vicon-help.atlassian.net/wiki/x/5wqx)
+- [OptiTrack documentation, page Data Export: C3D: marker data and the recorded data of force plates and other devices.](https://docs.optitrack.com/motive/data-export/data-export-c3d)
 
 ## How this guide was made
 
@@ -4736,7 +4838,7 @@ All pictures of the program were taken in version 4.6 on Windows on 28 December 
 - Angles and moments with both legs of 23 young adults who walked barefoot at the same speed [Fukuchi 2018](https://doi.org/10.7717/peerj.4640 "Fukuchi CA, Fukuchi RK, Duarte M (2018). A public dataset of overground and treadmill walking kinematics and kinetics in healthy individuals. PeerJ. Data: doi.org/10.6084/m9.figshare.5722711, CC BY 4.0.").
 - Muscle activity with the recorded EMG, knee joint reaction force with contact forces measured in implants [Kutzner 2010](https://doi.org/10.1016/j.jbiomech.2010.03.046 "Kutzner I, Heinlein B, Graichen F, et al. (2010). Loading of the knee joint during activities of daily living measured in vivo in five subjects. Journal of Biomechanics.").
 - Marker errors and residuals with those of OpenSim's own [example walk](https://github.com/opensim-org/opensim-core/tree/main/OpenSim/Examples/Moco/example3DWalking), on which we ran steps 7 and 10 ([step 10](https://www.tomeryona.com/learn-opensim/#id) shows the table).
-- [Make your own files](https://www.tomeryona.com/learn-opensim/#make) with ezc3d, a widely used program library, on files from Vicon, Qualisys, Cortex, BTS, Optotrak and Kistler systems: the same markers and forces. For the example recording it gives the same files as the Python route (markers within 0.01 mm, forces within 0.01 N).
+- [Make your own files](https://www.tomeryona.com/learn-opensim/#make) with ezc3d, a widely used program library, on files from Vicon, Qualisys, Cortex, BTS, Optotrak and Kistler systems: the same markers and forces. For the example recording it gives the same files as the Python route (markers within 0.01 mm, forces within 0.01 N). The example recording as a TRC file, written in four different ways, also gave the same marker files within 0.01 mm.
 - [Look at your results](https://www.tomeryona.com/learn-opensim/#results) with the Python route: the same strides, average curves and errors. The part that reads the scaled model gave the same marker positions as OpenSim in six test poses.
 
 ### Two decisions about the plates that differ from the dataset's authors
