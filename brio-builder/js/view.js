@@ -3,7 +3,7 @@
 (function (root) {
   const node = typeof module !== 'undefined', KIT = node ? require('./parts.js') : root.KIT, IDEAS = node ? require('./more.js') : root.IDEAS, I18N = node ? require('./i18n.js') : root.I18N;
   const { PARTS, COLORS, GEAR_HOLES, KITS } = KIT, BUILDS = IDEAS.BUILDS, ORDER = Object.keys(PARTS);
-  const SET = 'BRIO Builder Creative Set', SET_NO = '34606', SITE = 'Boltwood';
+  const SET = 'BRIO Builder Creative Set', SET_NO = '34606', SITE = 'Boltwood', MAIL = 'hello@tomeryona.com';
   const LEVELS = [['easy', 'Easy', 'Few pieces, quick to build.'], ['medium', 'Medium', 'More pieces and a few more steps.'], ['hard', 'Hard', 'Many pieces and many moving parts.']];
   const count = list => list.reduce((c, p) => (c[p.t] = (c[p.t] || 0) + 1, c), {});
   const many = (n, s) => n === 1 ? s : /box$|ch$/.test(s) ? s + 'es' : s.includes(',') ? s.replace(',', 's,') : s + 's';
@@ -48,6 +48,7 @@
       ['What age is BRIO Builder for?', 'BRIO recommends it from 3 years. The easy builds are a good place to start.']
     ],
     foot: ['An unofficial fan site, not made or approved by BRIO. BRIO and BRIO Builder are trademarks of their owner.', 'Small parts. Not for children under 3.', 'BRIO’s own instructions'],
+    contact: { nav: 'Contact', title: 'Write to me', text: 'Want a build that is not here yet? Built one and have something to say about it, or stuck on a step? Send me an email.', ask: 'Ask for a new build', on: 'Comment on a build', other: 'Something else', copy: 'Copy address', done: 'Copied' },
     tested: 'Tested', miss: ''
   };
   let route = 'path', lang = '';
@@ -58,9 +59,15 @@
   const img = (src, alt, w, h, x) => `<img src="${up()}img/${src}.webp" alt="${esc(alt)}" width="${w}" height="${h}" ${x || 'loading="lazy" decoding="async"'}>`;
   const pic = k => img('piece-' + k, '', 208, 208).replace('<img ', PARTS[k].ps ? `<img style="transform:scale(${PARTS[k].ps})" ` : '<img ');
   const size = k => PARTS[k].sz ? `<small>${PARTS[k].sz}</small>` : '';
-  const top = () => { const S = str(); return `<header class="top"><a class="brand" data-home href="${href('home')}">${esc(SITE)}</a><nav><a data-home href="${href('home')}">${esc(S.nav[0])}</a><a href="${href('pieces')}">${esc(S.nav[1])}</a></nav></header>`; };
+  const top = () => { const S = str(); return `<header class="top"><a class="brand" data-home href="${href('home')}">${esc(SITE)}</a><nav><a data-home href="${href('home')}">${esc(S.nav[0])}</a><a href="${href('pieces')}">${esc(S.nav[1])}</a><a class="wide" href="#contact">${esc(S.contact.nav)}</a></nav></header>`; };
   const card = (b, i, L, now) => { const S = str(), nm = nameOf(b); return `<a class="card" href="${href(b.id)}"${lang ? ' hreflang="en"' : ''} data-b="${b.id}" style="--c:${b.field};--k:${b.ink}">${TESTED.includes(b.id) ? `<i class="seal${likeGold(b.field) ? ' dark' : ''}">${SEAL}<b>${esc(S.tested)}</b></i>` : ''}${img('brio-builder-' + b.id, S.alt.replace('{name}', nm), 880, 660, now === true ? 'decoding="async"' : '')}<b>${esc(nm)}</b><span>${esc(S.pcs.replace('{n}', b.total))}${lang ? '' : ', ' + esc(b.does)}</span><em class="kit">${esc((S.kit || EN.kit)[b.kits[0]])}</em></a>`; };
-  const foot = () => { const S = str(); return `<footer><div class="in"><p>${esc(S.foot[0])}</p><p>${esc(S.foot[1])}</p><p><a data-home href="${href('home')}">${esc(S.nav[0])}</a> <a href="${href('pieces')}">${esc(S.nav[1])}</a> <a href="${BRIO_URL}">${esc(S.foot[2])}</a></p><p class="langs">${['', ...Object.keys(I18N.LANGS)].map(l => { const n = l ? I18N.LANGS[l] : EN; return l === lang ? `<b>${n.name}</b>` : `<a href="${homeOf(l)}" hreflang="${n.lang}" lang="${n.lang}">${n.name}</a>`; }).join(' ')}</p></div></footer>`; };
+  /* The contact part stands above the footer of every page. The links open the visitor's own mail program with the subject filled in; on the page of a build, the subject names that build. Subjects are English in every language, so that Tomer can sort them. */
+  const mail = subject => esc(`mailto:${MAIL}?subject=${encodeURIComponent(`${SITE}: ${subject}`)}`);
+  const contact = b => { const C = str().contact; return `<section class="band alt" id="contact"><div class="in"><h2>${esc(C.title)}</h2><p class="lead">${esc(C.text)}</p>
+  <div class="row">${b ? `<a class="btn" href="${mail('comment on ' + the(b))}">Comment on this build</a><a class="btn line" href="${mail('idea for a new build')}">${esc(C.ask)}</a>` : `<a class="btn" href="${mail('idea for a new build')}">${esc(C.ask)}</a><a class="btn line" href="${mail('comment on a build')}">${esc(C.on)}</a>`}<a class="btn line" href="${mail('message')}">${esc(C.other)}</a></div>
+  <p class="addr"><a id="addr" href="mailto:${MAIL}">${MAIL}</a><button id="copy" data-done="${esc(C.done)}">${esc(C.copy)}</button></p>
+</div></section>`; };
+  const foot = b => { const S = str(); return `${contact(b)}<footer><div class="in"><p>${esc(S.foot[0])}</p><p>${esc(S.foot[1])}</p><p><a data-home href="${href('home')}">${esc(S.nav[0])}</a> <a href="${href('pieces')}">${esc(S.nav[1])}</a> <a href="${BRIO_URL}">${esc(S.foot[2])}</a> <a href="#contact">${esc(S.contact.nav)}</a></p><p class="langs">${['', ...Object.keys(I18N.LANGS)].map(l => { const n = l ? I18N.LANGS[l] : EN; return l === lang ? `<b>${n.name}</b>` : `<a href="${homeOf(l)}" hreflang="${n.lang}" lang="${n.lang}">${n.name}</a>`; }).join(' ')}</p></div></footer>`; };
 
   /* ---------- start page ---------- */
   function home() {
@@ -115,7 +122,7 @@
   </ol>
   <div class="row"><button class="btn line" id="print" hidden>Print these steps</button><button class="btn line" id="share" hidden>Share</button></div>
 </div></section>
-<section class="band" id="more"><div class="in"><h2>More to build</h2><div class="wall">${next.map(b => card(b)).join('')}</div><p><a class="btn line" data-home href="${href('home')}">All builds</a></p></div></section>${foot()}`;
+<section class="band" id="more"><div class="in"><h2>More to build</h2><div class="wall">${next.map(b => card(b)).join('')}</div><p><a class="btn line" data-home href="${href('home')}">All builds</a></p></div></section>${foot(b)}`;
   }
 
   /* ---------- the box ---------- */
