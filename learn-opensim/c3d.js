@@ -1,4 +1,4 @@
-/* Reads C3D files and makes the marker and force files for OpenSim, in the browser. The same steps as opensim_guide.py. */
+/* Reads C3D and TRC files and makes the marker and force files for OpenSim, in the browser. The same steps as opensim_guide.py. */
 "use strict";
 const C3D=(()=>{
 const nan=NaN;
@@ -7,7 +7,8 @@ const view=async(f,a,b)=>new DataView(await f.slice(a,b).arrayBuffer());
 /* a number of 4 bytes; DEC computers stored the two halves the other way round and four times as large */
 const real=(d,a,le,dec)=>{if(!dec)return d.getFloat32(a,le);const v=new DataView(new ArrayBuffer(4));v.setUint16(0,d.getUint16(a+2,true),true);v.setUint16(2,d.getUint16(a,true),true);return v.getFloat32(0,true)/4};
 async function open(file){
- const h=await view(file,0,512);if(h.byteLength<512||h.getUint8(1)!==0x50)throw new Error("This is not a C3D file.");
+ if(/^\uFEFF?PathFileType/.test(await file.slice(0,64).text()))return openTrc(await file.text());
+ const h=await view(file,0,512);if(h.byteLength<512||h.getUint8(1)!==0x50)throw new Error("This is not a C3D or TRC file.");
  const at=(h.getUint8(0)-1)*512,s=await view(file,at,at+512),proc=s.getUint8(3);
  const le=proc!==86,dec=proc===85,start=(h.getUint16(16,le)-1)*512,d=await view(file,at,Math.max(at+s.getUint8(2)*512,start>at?start:0));
  const G={},id={},todo=[];let o=4;
@@ -29,8 +30,17 @@ async function open(file){
  for(let k=0;k<F;k++)plates.push({k,type:type[k],corners:[0,1,2,3].map(i=>cor.slice(12*k+3*i,12*k+3*i+3)),origin:org.slice(3*k,3*k+3),channel:chP?chP.v.slice(nc*k,nc*k+nc):[],cal:type[k]===4&&cal.length>=36*(k+1)?cal.slice(36*k,36*k+36):null});
  const unit=(val("POINT","UNITS")[0]||"mm").toLowerCase(),unsigned=/^unsigned/i.test(val("ANALOG","FORMAT")[0]||"");
  return{file,le,dec,names,nP,nA,nCh,per,n,rate,fast:rate*per,scale,bytes,size,start,plates,unit,toM:unit==="m"?1:unit==="cm"?.01:unit==="dm"?.1:.001,gen:gen===undefined?1:gen,chScale:all("ANALOG","SCALE"),chOffset:all("ANALOG","OFFSET"),chUnits:all("ANALOG","UNITS"),chNames:all("ANALOG","LABELS"),unsigned,params:G}}
+/* a TRC file: text, one row for each frame, three columns for each marker. An empty field or 0, 0, 0 is a gap. It holds no forces */
+function openTrc(text){
+ const L=text.replace(/^\uFEFF/,"").split(/\r\n|\n|\r/).map(x=>x.split("\t").map(y=>y.trim())),head=Object.fromEntries((L[1]||[]).map((k,i)=>[k,(L[2]||[])[i]])),names=(L[3]||[]).slice(2).filter(Boolean).map(x=>x.split(":").pop().trim()),nP=names.length;
+ const rows=L.slice(4).filter(r=>r[0]!==""&&!Number.isNaN(+r[0])&&r.length>2),n=rows.length;if(!nP||!n)throw new Error("This TRC file has no marker names in its fourth line, or no rows of positions.");
+ if(names.includes("HJC_R")&&names.includes("KJC_R"))throw new Error("This TRC file already holds the joint centres, so step 3 is done. Choose the file that your camera software exported.");
+ const unit=(head.Units||"mm").toLowerCase(),toM=unit==="m"?1:unit==="cm"?.01:.001,xyz=names.map((_,k)=>{const v=new Float64Array(3*n).fill(nan);rows.forEach((r,i)=>{const q=[0,1,2].map(d=>{const x=r[2+3*k+d];return x===undefined||x===""?nan:+x});if(q.some(Number.isNaN)||!(q[0]||q[1]||q[2]))return;v.set(q.map(x=>x*toM),3*i)});return v});
+ const said=+head.DataRate,seen=(n-1)/(rows[n-1][1]-rows[0][1]),rate=said>0&&!(Math.abs(seen/said-1)>.005)?said:seen;if(!(rate>0&&rate<1e5))throw new Error("The frame rate of this TRC file cannot be read.");
+ return{trc:xyz,names,nP,nA:0,nCh:0,per:1,n,rate,fast:rate,plates:[],unit,toM}}
 /* frames a..b (inclusive), every step-th; markers as {name: Float64Array(3 n)} in metres, channels as arrays */
 async function read(c,a,b,{step=1,channels=[],markers=true,progress}={}){
+ if(c.trc){a=Math.max(0,a);b=Math.min(c.n-1,b);const n=Math.floor((b-a)/step)+1,p={};c.names.forEach((x,k)=>{if(!(x in p))p[x]=each(n,i=>at(c.trc[k],a+i*step))});if(progress)progress(1);return{rate:c.rate/step,n,p,channels:[]}}
  a=Math.max(0,a);b=Math.min(c.n-1,b);const n=Math.floor((b-a)/step)+1,P=markers?c.names.map(()=>new Float64Array(3*n).fill(nan)):[],Q=channels.map(()=>new Float64Array(n*c.per)),block=step>1?1:Math.max(1,Math.floor(32e6/c.size));
  const f=c.bytes===4,sc=Math.abs(c.scale),num=(d,a)=>real(d,a,c.le,c.dec);
  for(let i=0;i<n;i+=block){const m=Math.min(block,n-i),z=c.start+(a+i*step)*c.size,d=await view(c.file,z,z+m*c.size);
