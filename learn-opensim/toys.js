@@ -70,6 +70,6 @@ Toy.moco=async h=>{
 
 /* the route from the lab to the joint reaction force */
 Toy.map=h=>{
- const st=[["model","Model"],["record","Record"],["files","Marker files"],["place","Markers on the model"],["scale","Scale"],["stand","Check the static pose"],["ik","Joint angles"],["judge","Evaluate the angles"],["force","Ground reaction force"],["id","Joint moments"],["so","Muscle forces"],["jr","Knee joint reaction force"],["report","Report"]];
+ const st=[["model","Model"],["record","Record"],["files","Folder"],["place","Markers on the model"],["scale","Scale"],["stand","Check the static pose"],["ik","Joint angles"],["judge","Evaluate the angles"],["force","Ground reaction force"],["id","Joint moments"],["so","Muscle forces"],["jr","Knee joint reaction force"],["report","Report"]];
  const ol=el("ol",{class:"route"});st.forEach(([id,t],i)=>{const a=el("a",{href:"#"+id},el("i",{text:i+1}),el("span",{text:t}));ol.append(el("li",{class:[5,7].includes(i)?"chk":""},a))});h.append(ol)};
 
