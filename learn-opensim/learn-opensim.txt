@@ -81,7 +81,31 @@ a model (.osim) example: `RajagopalLaiUhlrich2023.osim`
 
 Choose the model before you record, by the joints and movements that your question is about. A knee that is modelled as a hinge, for example, cannot show knee abduction or adduction (valgus or varus), whatever you record. The [first page](https://www.tomeryona.com/learn-opensim/#start) lists the recording and the steps that each question needs. The model also decides which segments need markers. For the example recording we want to know which muscles work when the person walks, and how large the knee joint reaction force is. This is the force that the femur and the tibia exert on each other. So the model needs the hip, knee and ankle and the muscles of both legs.
 
-The model used in this guide. Move one joint at a time and watch the number.
+**Arm26** [Holzbaur 2005](https://doi.org/10.1007/s10439-005-3320-7 "Holzbaur KRS, Murray WM, Delp SL (2005). A model of the upper extremity for simulating musculoskeletal surgery and analyzing neuromuscular control. Annals of Biomedical Engineering."): 6 muscles, one angle at the shoulder and one at the elbow.
+
+**Suits:** the share of the biceps and the brachialis in the elbow flexion moment.
+
+**Does not suit:** throwing, because the shoulder cannot abduct or rotate.
+
+**Wrist model** [Gonzalez 1997](https://doi.org/10.1016/S0021-9290(97)00015-8 "Gonzalez RV, Buchanan TS, Delp SL (1997). How muscle architecture and moment arms affect wrist flexion-extension moments. Journal of Biomechanics."): 25 muscle paths. The elbow, forearm, wrist, index finger and thumb can move.
+
+**Suits:** the wrist flexion moment that the muscles can produce at each wrist angle.
+
+**Does not suit:** joint moments of a recorded movement, because the segments in this file have no mass.
+
+**Gait2392** [Delp 1990](https://doi.org/10.1109/10.102791 "Delp SL, Loan JP, Hoy MG, Zajac FE, Topp EL, Rosen JM (1990). An interactive graphics-based model of the lower extremity to study orthopaedic surgical procedures. IEEE Transactions on Biomedical Engineering."): 92 muscles of the legs and the trunk. Pelvis, legs and a rigid trunk, without arms.
+
+**Suits:** the joint moments and muscle forces of the legs in walking.
+
+**Does not suit:** the effect of the arm swing on walking, because the model has no arms.
+
+**RajagopalLaiUhlrich2023** [Rajagopal 2016](https://doi.org/10.1109/TBME.2016.2586891 "Rajagopal A, Dembia CL, DeMers MS, Delp DD, Hicks JL, Delp SL (2016). Full-body musculoskeletal model for muscle-driven simulation of human gait. IEEE Transactions on Biomedical Engineering.") [Uhlrich 2022](https://doi.org/10.1038/s41598-022-13386-9 "Uhlrich SD, Jackson RW, Seth A, Kolesar JA, Delp SL (2022). Muscle coordination retraining inspired by musculoskeletal simulations reduces knee contact force. Scientific Reports."): 80 leg muscles. Torque actuators move the trunk and the arms.
+
+**Suits:** the knee joint reaction force in walking, the question of this guide.
+
+**Does not suit:** muscle forces of the arms, because the arms have no muscles.
+
+Four models that come with OpenSim. Choose one and move its joints. The red lines are the muscles. For Gait2392 the sliders of the hip and the ankle cover only a part of the range in the file.
 
 [TABLE]
 
@@ -4797,6 +4821,9 @@ Statements in this guide carry a tag. Docs is the OpenSim documentation, a name 
 
 ### Models
 
+- Delp SL, Loan JP, Hoy MG, Zajac FE, Topp EL, Rosen JM (1990). An interactive graphics-based model of the lower extremity to study orthopaedic surgical procedures. IEEE Transactions on Biomedical Engineering. [doi.org/10.1109/10.102791](https://doi.org/10.1109/10.102791)
+- Gonzalez RV, Buchanan TS, Delp SL (1997). How muscle architecture and moment arms affect wrist flexion-extension moments. Journal of Biomechanics. [doi.org/10.1016/S0021-9290(97)00015-8](https://doi.org/10.1016/S0021-9290(97)00015-8)
+- Holzbaur KRS, Murray WM, Delp SL (2005). A model of the upper extremity for simulating musculoskeletal surgery and analyzing neuromuscular control. Annals of Biomedical Engineering. [doi.org/10.1007/s10439-005-3320-7](https://doi.org/10.1007/s10439-005-3320-7)
 - Lai AKM, Arnold AS, Wakeling JM (2017). Why are antagonist muscles co-activated in my simulation? A musculoskeletal model for analysing human locomotor tasks. Annals of Biomedical Engineering. [doi.org/10.1007/s10439-017-1920-7](https://doi.org/10.1007/s10439-017-1920-7)
 - Lerner ZF, DeMers MS, Delp SL, Browning RC (2015). How tibiofemoral alignment and contact locations affect predictions of medial and lateral tibiofemoral contact forces. Journal of Biomechanics. [doi.org/10.1016/j.jbiomech.2014.12.049](https://doi.org/10.1016/j.jbiomech.2014.12.049)
 - Rajagopal A, Dembia CL, DeMers MS, Delp DD, Hicks JL, Delp SL (2016). Full-body musculoskeletal model for muscle-driven simulation of human gait. IEEE Transactions on Biomedical Engineering. [doi.org/10.1109/TBME.2016.2586891](https://doi.org/10.1109/TBME.2016.2586891)
@@ -4949,7 +4976,7 @@ Drafts were read by AI readers who played newcomers to OpenSim, a biomechanist, 
 
 ### Thanks
 
-To the people who share their work: the OpenSim team, Keaton Scherpereel and colleagues for the recordings, Claudiane Fukuchi and colleagues for the comparison data. The bones in the 3D view are OpenSim's own; for the pelvis and one femur we use its finer versions. The leg with markers in [Marker numbers and placement](https://www.tomeryona.com/learn-opensim/#markernumbers), in the 3D view and in the pictures, comes from [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html), © The Database Center for Life Science, CC BY 4.0, simplified and recoloured.
+To the people who share their work: the OpenSim team, Keaton Scherpereel and colleagues for the recordings, Claudiane Fukuchi and colleagues for the comparison data. The bones in the 3D view are OpenSim's own; for the pelvis and one femur we use its finer versions. In [Choose a model (1)](https://www.tomeryona.com/learn-opensim/#model) the model Arm26 is adapted from work of Kate Holzbaur, CC BY 3.0, and all four models were simplified for the view. The leg with markers in [Marker numbers and placement](https://www.tomeryona.com/learn-opensim/#markernumbers), in the 3D view and in the pictures, comes from [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html), © The Database Center for Life Science, CC BY 4.0, simplified and recoloured.
 
 ## Files and code
 
