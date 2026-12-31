@@ -38,7 +38,7 @@ async function open(file){
 function openTrc(text){
  const L=text.replace(/^\uFEFF/,"").split(/\r\n|\n|\r/).map(x=>x.split("\t").map(y=>y.trim())),head=Object.fromEntries((L[1]||[]).map((k,i)=>[k,(L[2]||[])[i]])),names=once((L[3]||[]).slice(2).filter(Boolean).map(x=>x.split(":").pop().trim())),nP=names.length;
  const rows=L.slice(4).filter(r=>r[0]!==""&&!Number.isNaN(+r[0])&&r.length>2),n=rows.length;if(!nP||!n)throw new Error("This TRC file has no marker names in its fourth line, or no rows of positions.");
- if(names.includes("HJC_R")&&names.includes("KJC_R"))throw new Error("This TRC file already holds the joint centres, so step 3 is done. Choose the file that your camera software exported.");
+ if(names.includes("HJC_R")&&names.includes("KJC_R"))throw new Error("This TRC file already holds the joint centres, so Fill the folder (3) is done. Choose the file that your camera software exported.");
  const unit=(head.Units||"mm").toLowerCase(),toM=unit==="m"?1:unit==="cm"?.01:.001,xyz=names.map((_,k)=>{const v=new Float64Array(3*n).fill(nan);rows.forEach((r,i)=>{const q=[0,1,2].map(d=>{const x=r[2+3*k+d];return x===undefined||x===""?nan:+x});if(q.some(Number.isNaN)||!(q[0]||q[1]||q[2]))return;v.set(q.map(x=>x*toM),3*i)});return v});
  const said=+head.DataRate,seen=(n-1)/(rows[n-1][1]-rows[0][1]),rate=said>0&&!(Math.abs(seen/said-1)>.005)?said:seen;if(!(rate>0&&rate<1e5))throw new Error("The frame rate of this TRC file cannot be read.");
  return{trc:xyz,names,nP,nA:0,nCh:0,per:1,n,rate,fast:rate,plates:[],unit,toM}}
