@@ -69,7 +69,7 @@ On the page: https://www.tomeryona.com/learn-opensim/#model
 
 1
 
-The skeleton that represents the person.
+The body segments, joints and muscles that represent the person.
 
 You need
 

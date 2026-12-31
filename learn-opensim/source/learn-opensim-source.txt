@@ -1919,7 +1919,7 @@ id: model
 part: walk
 step: 1
 title: Choose a model
-ask: The skeleton that represents the person.
+ask: The body segments, joints and muscles that represent the person.
 in: your research question
 out: a model (.osim) | RajagopalLaiUhlrich2023.osim
 ---
