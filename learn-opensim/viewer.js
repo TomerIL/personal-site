@@ -46,7 +46,7 @@ function pose(s,f,sc){const n=W.bodies.length,k=Math.floor(f)%s.n,j=s.wrap?(k+1)
  W.bodies.forEach((name,i)=>{const o=G.bones[name],p=(k*n+i)*3,q=(j*n+i)*3,P=s.P,Q=s.Q,x=(k*n+i)*4,y=(j*n+i)*4;o.position.set(P[p]+(P[q]-P[p])*t,P[p+1]+(P[q+1]-P[p+1])*t,P[p+2]+(P[q+2]-P[p+2])*t);a.set(Q[x],Q[x+1],Q[x+2],Q[x+3]);b.set(Q[y],Q[y+1],Q[y+2],Q[y+3]);o.quaternion.copy(a.slerp(b,t));const g=W.scale[name],z=sc??1;o.scale.set(1+(g[0]-1)*z,1+(g[1]-1)*z,1+(g[2]-1)*z)})}
 const at=(A,n,k,j,t,i,o)=>{const p=(k*n+i)*3,q=(j*n+i)*3;return o.set(A[p]+(A[q]-A[p])*t,A[p+1]+(A[q+1]-A[p+1])*t,A[p+2]+(A[q+2]-A[p+2])*t)};
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-const hide=()=>{if(G.ax)Object.values(G.ax).forEach(a=>a.visible=false);["meas","model","open","pt","err","mus","line","lever","tick"].forEach(k=>G[k].count=0);G.force.visible=G.forceR.visible=G.load.visible=false};
+const hide=()=>{if(G.ax)Object.values(G.ax).forEach(a=>a.visible=false);["meas","model","open","pt","err","mus","line","lever","tick"].forEach(k=>G[k].count=0);G.force.visible=G.forceR.visible=G.load.visible=false;if(G.mods){G.cord.count=0;G.mods.children.forEach(o=>o.visible=false)}};
 /* step 3: the person as an unchanged file would show them, then turned in two quarter turns. A.s runs from 0 (raw) to 2 (turned) */
 const A={s:0,goal:0,walk:false,go:0};
 const AXES={x:["x forward",0xff5d5d,"#ff8a8a"],y:["y up",0x35d07f,"#4fe096"],z:["z right",0x6d92ff,"#9db4ff"],lx:["lab x"],ly:["lab y"],lz:["lab z"]};
@@ -60,6 +60,26 @@ function axes(f){const w=W.walk,k=Math.floor(f)%w.n,j=(k+1)%w.n,t=f-Math.floor(f
  const R=1.5,s=A.s>=2?A.go%.5:0,a=new T.Vector3();let i=0;for(let g=0;g<7;g++){const c=-R+g*.5,x=c-s+.5*(s>0);if(x<=R)seg(G.tick,i++,a.set(x,0,-R),v.set(x,0,R),.0025);seg(G.tick,i++,a.set(-R,0,c),v.set(R,0,c),.0025)}done(G.tick,i);
  const c=new T.Vector3(1,.004,-.8),b=mid.clone().add(off),put=(n,o,d,l,r)=>{G.ax[n].set(o,d,l,r);G.ax[n].end=o.clone().addScaledVector(d,l+.14)};put("x",c,X,.62,.013);put("y",c,Y,.62,.013);put("z",c,Z,.62,.013);put("lx",b,Z.clone().applyQuaternion(q),.5,.0075);put("ly",b,X.clone().applyQuaternion(q),.62,.0075);put("lz",b,Y.clone().applyQuaternion(q),1.08,.0075)}
 function axisNames(){if(!G.axn)return;const on=cfg.set==="axes"&&box;for(const n in G.axn){const x=G.axn[n];if(!on){x.remove();continue}if(x.parentNode!==box)box.append(x);const p=G.ax[n].end.clone().project(cam),w=box.clientWidth,h=box.clientHeight,m=x.offsetWidth/2+6;x.style.left=Math.max(m,Math.min(w-m,(p.x+1)/2*w))+"px";x.style.top=Math.max(12,Math.min(h-low()-10,(1-p.y)/2*h))+"px"}}
+/* step 1: four models that come with OpenSim, one joint moved at a time (data/models.json) */
+let D=null;
+const MODEL={
+ arm:{j:{r_elbow_flex:["Elbow",40],r_shoulder_elev:["Shoulder",0,1.6,.17]},r:.0042},
+ wrist:{j:{flexion:["Wrist flexion",0],deviation:["Deviation",0],pro_sup:["Rotation",0],MCP2_flex:["Finger",0]},r:.0014,cam:"front",skip:"humerus"},
+ legs:{j:{knee_angle_r:["Knee",-40],hip_flexion_r:["Hip flexion",0],ankle_angle_r:["Ankle",0]},r:.0036},
+ body:{j:{knee_angle_r:["Knee",40],hip_flexion_r:["Hip flexion",0],ankle_angle_r:["Ankle",0],elbow_flex_r:["Elbow",0]},r:.0036}};
+async function models(){if(D)return;D=await(await fetch(at$("data/models.json"))).json();
+ const f=new T.Matrix4();G.mods=new T.Group();scene.add(G.mods);
+ G.cord=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,7,1),new T.MeshStandardMaterial({color:lin(0xc8413a),roughness:.55}),620);G.cord.frustumCulled=false;G.cord.count=0;scene.add(G.cord);
+ for(const k in D){const d=D[k];d.m={};
+  for(const j in d.joints){const s=d.joints[j];s.P=Float32Array.from(new Int16Array(b16(s.p)),v=>v/1e4);s.Q=Float32Array.from(new Int16Array(b16(s.q)),v=>v/32767);s.L=Float32Array.from(new Int16Array(b16(s.l)),v=>v/1e4)}
+  (d.meshes||[]).forEach(m=>{const q=new Uint16Array(b16(m.v)),p=new Float32Array(q.length);for(let i=0;i<q.length;i++)p[i]=m.lo[i%3]+q[i]/65535*(m.hi[i%3]-m.lo[i%3]);const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(p,3));g.setIndex(new T.BufferAttribute(new Uint16Array(b16(m.f)),1));g.computeVertexNormals();const o=new T.Mesh(g,G.mat);o.visible=false;G.mods.add(o);d.m[m.body]=o});
+  if(!d.meshes)d.bodies.forEach(b=>d.m[b]=G.bones[b])}}
+function model(){const d=D[cfg.model],s=d.joints[cfg.joint],f=Math.max(0,Math.min(1,(cfg.val-s.lo)/(s.hi-s.lo)))*(s.n-1),k=Math.min(s.n-2,Math.floor(f)),t=f-k,n=d.bodies.length,a=new T.Quaternion(),b=new T.Quaternion(),v=new T.Vector3(),w=new T.Vector3();
+ for(const m in D)if(D[m].meshes)Object.values(D[m].m).forEach(o=>o.visible=m===cfg.model);W.bodies.forEach(x=>G.bones[x].visible=!d.meshes);
+ d.bodies.forEach((x,i)=>{const o=d.m[x];if(!o)return;const p=(k*n+i)*3,q=(k*n+i)*4,P=s.P,Q=s.Q,e=n*3,g=n*4;o.scale.set(1,1,1);o.position.set(P[p]+(P[p+e]-P[p])*t,P[p+1]+(P[p+e+1]-P[p+1])*t,P[p+2]+(P[p+e+2]-P[p+2])*t);a.set(Q[q],Q[q+1],Q[q+2],Q[q+3]);b.set(Q[q+g],Q[q+g+1],Q[q+g+2],Q[q+g+3]);o.quaternion.copy(a.slerp(b,t))});
+ let c=0,o=0;if(cfg.layers.muscles){const N=d.points.reduce((x,y)=>x+y,0);d.points.forEach(m=>{for(let i=0;i<m-1;i++){at(s.L,N,k,k+1,t,o+i,v);at(s.L,N,k,k+1,t,o+i+1,w);seg(G.cord,c++,v,w,MODEL[cfg.model].r)}o+=m})}done(G.cord,c)}
+/* target and distance, so that the bones of the model fill the picture */
+function frame(){const d=D[cfg.model],B=new T.Box3();model();d.bodies.forEach(x=>{const o=d.m[x];if(!o||x===MODEL[cfg.model].skip)return;o.updateMatrixWorld();B.expandByObject(o)});if(d.m.ground){B.expandByObject(d.m.ground)}const c=B.getCenter(new T.Vector3()),z=B.getSize(new T.Vector3());cfg.target=[c.x,c.y+z.y*.035,c.z];cfg.dist=z.y*2.3;cfg.need=Math.max(z.x,z.z)/z.y*1.1}
 /* one picture */
 function draw(){
  const L=cfg.layers,w=W.walk,a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();hide();G.mat.transparent=!!cfg.ghost;G.mat.opacity=cfg.ghost||1;G.mat.depthWrite=!cfg.ghost;W.bodies.forEach(n=>G.bones[n].visible=L.bones!==false&&!(cfg.noarms&&ARM.test(n)));
@@ -76,6 +96,7 @@ function draw(){
  }else if(cfg.set==="stand"){pose(W.stand,0);let x=0,y=0,z=0,o=0;W.walk.names.forEach((n,i)=>{const lm=LAND.test(n),ce=CENT.test(n),tr=!lm&&!ce;if(cfg.only&&!cfg.only(n))return;a.fromArray(W.stand.measured[i]);if(L.meas&&!(ce&&L.nocentre))dot(G.meas,x++,a,cfg.pick===n?.021:cfg.r||.0135);if(L.model){b.fromArray(W.stand[L.rough&&tr?"rough":"model"][i]);if(tr)dot(G.open,o++,b,cfg.r||.0125);else dot(G.model,y++,b,cfg.r||.0125);if(L.err)seg(G.err,z++,a,b,.0028)}});done(G.meas,x);done(G.model,y);done(G.open,o);done(G.err,z)}
  else if(cfg.set==="morph"){const z=cfg.z??1,A=W.generic,B=W.scaled,n=W.bodies.length;pose(A,0,z);W.bodies.forEach((name,i)=>{const o=G.bones[name];for(const[k,ax]of[[0,"x"],[1,"y"],[2,"z"]])o.position[ax]=A.P[i*3+k]+(B.P[i*3+k]-A.P[i*3+k])*z})}
  else if(cfg.set==="generic"){pose(W.generic,0,0);let x=0,y=0;W.walk.names.forEach((n,i)=>{a.fromArray(W.generic.model[i]);if(LAND.test(n)||CENT.test(n))dot(G.model,x++,a,cfg.pick===n?.022:.0155);else dot(G.open,y++,a,cfg.pick===n?.022:.0125)});done(G.model,x);done(G.open,y)}
+ else if(cfg.set==="models")model();
  else if(cfg.set==="sweep"){const s=W.sweep[cfg.joint];pose(s,Math.min(s.n-1.001,Math.max(0,(cfg.val-s.lo)/(s.hi-s.lo)*(s.n-1))))}
  else if(cfg.set==="axes")axes(u*w.n);
  rd.render(scene,cam);sides();axisNames()}
@@ -102,7 +123,7 @@ const S={
  hero:{set:"walk",dist:4.15,target:[0,.9,0],shift:.21,up:.085,need:.56,layers:{meas:true,model:true,bones:true,force:true,muscles:true,right:true},cam:"three",speed:.42},
  axes:{set:"axes",bare:true,dist:5.5,target:[.3,.86,-.2],need:1.25,cam:"axes",layers:{}},
  markers:{set:"stand",sides:true,dist:3.72,target:[0,.9,0],cam:"three",ghost:.3,layers:{meas:true},only:n=>!CENT.test(n),pickable:1,views:["front","left","side","back"]},
- joints:{set:"sweep",joint:"knee_angle_r",val:0,dist:3.7,cam:"three",layers:{},views:["side","front"]},
+ models:{set:"models",cam:"three",layers:{muscles:true},bare:true,views:["side","front","back"]},
  generic:{set:"generic",sides:true,dist:3.3,target:[0,.84,0],cam:"three",ghost:.45,layers:{},pickable:1,views:["front","left","side","back"]},
  scale:{set:"morph",z:1,dist:3.7,cam:"front",layers:{},views:["front","left","side"]},
  stand:{set:"stand",dist:.95,target:[0,.5,0],cam:"front",need:.42,sidey:.31,r:.0072,noarms:true,sides:true,layers:{meas:true,model:true,err:true},only:n=>LAND.test(n)||CENT.test(n),views:["front","left","side","back"]},
@@ -115,7 +136,7 @@ let turn=0,slide=null;
 V3.mount=async(host,name)=>{
  const s=host.classList.contains("sbox")?host:host.querySelector(".sbox");if(!s||box===s||!S[name])return;const my=++turn;
  s.querySelectorAll(".sui,.sinfo,.sviews,.fail").forEach(n=>n.remove());
- try{await load()}catch(e){s.append(el("div",{class:"fail",text:"The 3D view cannot be shown in this browser. The text and the charts work without it."}));return}
+ try{await load();if(name==="models")await models()}catch(e){s.append(el("div",{class:"fail",text:"The 3D view cannot be shown in this browser. The text and the charts work without it."}));return}
  if(my!==turn||!s.isConnected||!s.clientWidth)return;s.querySelectorAll(".sui,.sinfo,.sviews,.fail").forEach(n=>n.remove());tools();if(box)io.unobserve(box);box=s;visible=true;io.observe(s);s.prepend(rd.domElement);cfg=Object.assign({},S[name],{layers:Object.assign({},S[name].layers)});G.name=name;near=1;W.bodies.forEach(n=>G.bones[n].material=cfg.tint&&!LEG.test(n)?G.matD:G.mat);if(cfg.set==="walk"){if(slide)Stride.l.delete(slide);slide=null;if(name==="hero")u=0;else Stride.set(u=.15,"view");A.go=0}spin=null;ctl.maxPolarAngle=Math.PI*.56;
  const info=el("div",{class:"sinfo","aria-live":"off"});bar=el("div",{class:"sui"});ui=null;
  if(cfg.set==="walk"&&name!=="hero"){playing=!still.matches;const p=btn("Pause",()=>{playing=!playing;ui()}),r=el("input",{type:"range",min:0,max:100,step:.5,value:u*100,"aria-label":"Point of the stride in percent"}),pc=el("output",{class:"spc",text:Math.round(u*100)+"% of the stride"});r.oninput=()=>{Stride.set(+r.value/100,"slider")};ui=()=>{p.textContent=playing?"Pause":"Play"};ui();const f=v=>{if(!r.isConnected){Stride.l.delete(f);return}if(v!=null&&document.activeElement!==r||playing)r.value=v*100;if(v!=null)pc.textContent=Math.round(v*100)%100+"% of the stride"};slide=f;Stride.l.add(f);bar.append(p,r,pc)}
@@ -123,8 +144,11 @@ V3.mount=async(host,name)=>{
  if(name==="axes"){Object.assign(A,{s:0,goal:0,walk:false,go:0});u=.16;info.setAttribute("aria-live","polite");let said="";
   cfg.tell=()=>{const s=A.s,t=s<=0?"<b>File read without a change</b><br>The person lies on the back.":s<1?"<b>Quarter turn about x</b><br>The person stands up.":s<2?"<b>Quarter turn about y</b><br>The person turns to face along x.":"<b>Axes turned</b><br>The person stands along y and faces along x.";if(t!==said)info.innerHTML=said=t};cfg.tell();
   bar.append(btn("Walk",b=>{A.walk=!A.walk;b.textContent=A.walk?"Pause":"Walk"}),btn("Turn the axes",b=>{A.goal=A.goal?0:2;b.textContent=A.goal?"Back to the raw file":"Turn the axes"}))}
- if(name==="joints"){const J={hip_flexion_r:"Hip flexion",hip_adduction_r:"Hip adduction",hip_rotation_r:"Hip rotation",knee_angle_r:"Knee",ankle_angle_r:"Ankle",pelvis_tilt:"Pelvis"},r=el("input",{type:"range",step:1,"aria-label":"Angle in degrees"}),set=k=>{cfg.joint=k;const q=W.sweep[k];r.min=q.lo;r.max=q.hi;r.value=cfg.val=k==="knee_angle_r"?55:0;say()},say=()=>{info.innerHTML=`<code style="color:#fff">${cfg.joint}</code><br><b style="font-size:30px;font-stretch:120%">${fmt(+r.value)}°</b>`;cfg.val=+r.value;dirty=true};r.oninput=say;
-  Object.keys(J).forEach(k=>{const b=btn(J[k],b=>{bar.querySelectorAll(".sbtn").forEach(x=>x.setAttribute("aria-pressed",x===b));set(k)},k==="knee_angle_r");bar.append(b)});bar.append(r);set("knee_angle_r")}
+ if(name==="models"){const tabs=[...host.closest(".stage").querySelectorAll(".mtab")],txt=[...host.closest(".stage").querySelectorAll(".mtxt")],r=el("input",{type:"range",step:1,"aria-label":"Angle in degrees"}),js=el("div",{class:"sjoints"});let wide=false;const
+  say=()=>{cfg.val=+r.value;info.innerHTML=`<code style="color:#fff">${cfg.joint}</code><br><b style="font-size:30px;font-stretch:120%">${fmt(cfg.val)}°</b>`;dirty=true},
+  joint=k=>{const s=D[cfg.model].joints[k];cfg.joint=k;r.min=s.lo;r.max=s.hi;r.value=MODEL[cfg.model].j[k][1];js.querySelectorAll(".sbtn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.j===k));say();const[,,far,up]=MODEL[cfg.model].j[k],was=wide;wide=!!far;if(far||was){frame();if(far){cfg.dist*=far;cfg.target[1]+=up}look(cfg.cam)}},
+  pick=k=>{cfg.model=k;tabs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.model===k));txt.forEach(x=>x.hidden=x.dataset.model!==k);js.replaceChildren(...Object.entries(MODEL[k].j).map(([j,[t]])=>{const b=btn(t,()=>joint(j),false);b.dataset.j=j;return b}));joint(Object.keys(MODEL[k].j)[0]);frame();near=1;cfg.cam=MODEL[k].cam||"three"};
+  tabs.forEach(b=>b.onclick=()=>{pick(b.dataset.model);look(cfg.cam,true)});r.oninput=say;bar.append(js,toggle("Muscles","muscles"),r);pick(tabs.find(b=>b.getAttribute("aria-pressed")==="true").dataset.model)}
  if(name==="scale"){const r=el("input",{type:"range",min:0,max:1,step:.01,value:1,"aria-label":"From the average adult to the example person"}),say=()=>{cfg.z=+r.value;info.innerHTML=r.value<.02?"<b>The model as it comes</b>, 75 kg":r.value>.98?"<b>The example person</b>, 84 kg":"on the way";dirty=true};r.oninput=say;bar.append(el("span",{text:"Model"}),r,el("span",{text:"Person"}));say()}
  if(name==="stand"){const Z={Knees:[.95,.5,.42,.31],Pelvis:[1.05,1,.42,.79],Ankles:[.95,.14,.42,0],"Whole body":[3.9,.92,1.02,.05]},zb=Object.keys(Z).map(k=>btn(k,b=>{zb.forEach(x=>x.setAttribute("aria-pressed",x===b));const all=k==="Whole body";cfg.noarms=!all;[cfg.dist,cfg.target,cfg.need,cfg.sidey]=[Z[k][0],[0,Z[k][1],0],Z[k][2],Z[k][3]];near=1;look("front")},k==="Knees"));bar.append(...zb,btn("Tracking markers",b=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);cfg.only=on?null:S.stand.only},false))}
  if(name==="ik")bar.append(toggle("Errors","err"),toggle("Bones","bones"));

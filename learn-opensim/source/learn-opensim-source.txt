@@ -1,5 +1,5 @@
 Learn OpenSim: the source of the page, 31 December 2026
-Order: science/run_example.py (in a folder with the recordings and the model), after.py, emg_file.py, export_viewer.py, bands.py, sensitivity_example.py,
+Order: science/run_example.py (in a folder with the recordings and the model), after.py, emg_file.py, export_viewer.py, export_models.py, bands.py, sensitivity_example.py,
 more/run1.py to run3.py, make_data.py, files.py, practice.py, second_run.py, second_walk.py, make_data.py again; then page/values.py, page/build.py, page/strip.py. Paths at the top of each script point to the folders of the machine it was made on.
 Files are separated by lines of the form  ===== FILE <path> =====
 
@@ -550,11 +550,11 @@ import glob, os
 B='/home/claude/build/'; N='/home/claude/new/'; O=B+'site/source/'; os.makedirs(O,exist_ok=True)
 L=[('page/',B,['build.py','stamp.py','lookup.py','values.py','readers.py','bundle.py','moco_excerpt.py','strip.py','shots.py','sheet.py','crops.py','shell.html','style.css','app.js','charts.js','toys.js','viewer.js','c3d.js','convert.js','osim.js','results.js']),
    ('page/content/',B+'content/',sorted(os.path.basename(f) for f in glob.glob(B+'content/*') if os.path.isfile(f))),
-   ('science/',N,['opensim_guide.py','run_example.py','sensitivity_example.py','case_ab11.py','case_squat.py','after.py','make_data.py','export_viewer.py','extra.py','bands.py','sara.py','study_example.py','files.py','practice.py','make_raw.py','functional_axis.py','emg_file.py','second_run.py','second_walk.py']),
+   ('science/',N,['opensim_guide.py','run_example.py','sensitivity_example.py','case_ab11.py','case_squat.py','after.py','make_data.py','export_viewer.py','export_models.py','extra.py','bands.py','sara.py','study_example.py','files.py','practice.py','make_raw.py','functional_axis.py','emg_file.py','second_run.py','second_walk.py']),
    ('science/more/','/root/guide/src/science/more/',['run1.py','run2.py','run3.py']),
    ('science/',N,['fetch_example.py']),('science/',N,['stand_up.py']),('science/',N,['fetch_fuk.py','pub.py','spd.py'])]
 T='''Learn OpenSim: the source of the page, 28 December 2026
-Order: science/run_example.py (in a folder with the recordings and the model), after.py, emg_file.py, export_viewer.py, bands.py, sensitivity_example.py,
+Order: science/run_example.py (in a folder with the recordings and the model), after.py, emg_file.py, export_viewer.py, export_models.py, bands.py, sensitivity_example.py,
 more/run1.py to run3.py, make_data.py, files.py, practice.py, second_run.py, second_walk.py, make_data.py again; then page/values.py, page/build.py, page/strip.py. Paths at the top of each script point to the folders of the machine it was made on.
 Files are separated by lines of the form  ===== FILE <path> =====
 
@@ -1063,6 +1063,11 @@ td code,th code{overflow-wrap:normal;white-space:nowrap}
 .ways .btn{display:inline-flex;align-items:center;text-decoration:none}.cvdone{display:flex;gap:10px;align-items:center;min-height:44px;margin:4px 0 8px}.cvdone input{width:20px;height:20px}
 
 .goal td:last-child{min-width:7.5em}@media(max-width:600px){.goal{font-size:15px}.goal td,.goal th{padding-right:8px}}
+/* step 1: choice of a model above the 3D view */
+.mtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#3a4272}.mtab{min-height:56px;padding:8px 12px;border:0;background:#10163a;color:#cfd2ea;text-align:left;font-size:15px;line-height:1.3}.mtab b,.mtab span{display:block;color:inherit}.mtab span{font-size:13px;opacity:.85}.mtab[aria-pressed="true"]{background:#f6f3ec;color:#080c28}.mtab:focus-visible{outline-offset:-4px}
+.sjoints{display:contents}.mtxt{margin-top:14px;padding:12px 16px;background:var(--card);border-left:4px solid var(--cobalt)}.mtxt p{margin:0 0 4px}.mtxt[hidden]{display:none}
+@media (max-width:640px){.mtabs{grid-template-columns:1fr 1fr}.sjoints .sbtn{padding:0 10px}}
+@media print{.mtxt[hidden]{display:block}.mtabs{display:none}}
 
 ===== FILE page/app.js =====
 /* Chapters, search, program/Python switch, glossary, self-test, saving files. */
@@ -1381,7 +1386,7 @@ function pose(s,f,sc){const n=W.bodies.length,k=Math.floor(f)%s.n,j=s.wrap?(k+1)
  W.bodies.forEach((name,i)=>{const o=G.bones[name],p=(k*n+i)*3,q=(j*n+i)*3,P=s.P,Q=s.Q,x=(k*n+i)*4,y=(j*n+i)*4;o.position.set(P[p]+(P[q]-P[p])*t,P[p+1]+(P[q+1]-P[p+1])*t,P[p+2]+(P[q+2]-P[p+2])*t);a.set(Q[x],Q[x+1],Q[x+2],Q[x+3]);b.set(Q[y],Q[y+1],Q[y+2],Q[y+3]);o.quaternion.copy(a.slerp(b,t));const g=W.scale[name],z=sc??1;o.scale.set(1+(g[0]-1)*z,1+(g[1]-1)*z,1+(g[2]-1)*z)})}
 const at=(A,n,k,j,t,i,o)=>{const p=(k*n+i)*3,q=(j*n+i)*3;return o.set(A[p]+(A[q]-A[p])*t,A[p+1]+(A[q+1]-A[p+1])*t,A[p+2]+(A[q+2]-A[p+2])*t)};
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-const hide=()=>{if(G.ax)Object.values(G.ax).forEach(a=>a.visible=false);["meas","model","open","pt","err","mus","line","lever","tick"].forEach(k=>G[k].count=0);G.force.visible=G.forceR.visible=G.load.visible=false};
+const hide=()=>{if(G.ax)Object.values(G.ax).forEach(a=>a.visible=false);["meas","model","open","pt","err","mus","line","lever","tick"].forEach(k=>G[k].count=0);G.force.visible=G.forceR.visible=G.load.visible=false;if(G.mods){G.cord.count=0;G.mods.children.forEach(o=>o.visible=false)}};
 /* step 3: the person as an unchanged file would show them, then turned in two quarter turns. A.s runs from 0 (raw) to 2 (turned) */
 const A={s:0,goal:0,walk:false,go:0};
 const AXES={x:["x forward",0xff5d5d,"#ff8a8a"],y:["y up",0x35d07f,"#4fe096"],z:["z right",0x6d92ff,"#9db4ff"],lx:["lab x"],ly:["lab y"],lz:["lab z"]};
@@ -1395,6 +1400,26 @@ function axes(f){const w=W.walk,k=Math.floor(f)%w.n,j=(k+1)%w.n,t=f-Math.floor(f
  const R=1.5,s=A.s>=2?A.go%.5:0,a=new T.Vector3();let i=0;for(let g=0;g<7;g++){const c=-R+g*.5,x=c-s+.5*(s>0);if(x<=R)seg(G.tick,i++,a.set(x,0,-R),v.set(x,0,R),.0025);seg(G.tick,i++,a.set(-R,0,c),v.set(R,0,c),.0025)}done(G.tick,i);
  const c=new T.Vector3(1,.004,-.8),b=mid.clone().add(off),put=(n,o,d,l,r)=>{G.ax[n].set(o,d,l,r);G.ax[n].end=o.clone().addScaledVector(d,l+.14)};put("x",c,X,.62,.013);put("y",c,Y,.62,.013);put("z",c,Z,.62,.013);put("lx",b,Z.clone().applyQuaternion(q),.5,.0075);put("ly",b,X.clone().applyQuaternion(q),.62,.0075);put("lz",b,Y.clone().applyQuaternion(q),1.08,.0075)}
 function axisNames(){if(!G.axn)return;const on=cfg.set==="axes"&&box;for(const n in G.axn){const x=G.axn[n];if(!on){x.remove();continue}if(x.parentNode!==box)box.append(x);const p=G.ax[n].end.clone().project(cam),w=box.clientWidth,h=box.clientHeight,m=x.offsetWidth/2+6;x.style.left=Math.max(m,Math.min(w-m,(p.x+1)/2*w))+"px";x.style.top=Math.max(12,Math.min(h-low()-10,(1-p.y)/2*h))+"px"}}
+/* step 1: four models that come with OpenSim, one joint moved at a time (data/models.json) */
+let D=null;
+const MODEL={
+ arm:{j:{r_elbow_flex:["Elbow",40],r_shoulder_elev:["Shoulder",0,1.6,.17]},r:.0042},
+ wrist:{j:{flexion:["Wrist flexion",0],deviation:["Deviation",0],pro_sup:["Rotation",0],MCP2_flex:["Finger",0]},r:.0014,cam:"front",skip:"humerus"},
+ legs:{j:{knee_angle_r:["Knee",-40],hip_flexion_r:["Hip flexion",0],ankle_angle_r:["Ankle",0]},r:.0036},
+ body:{j:{knee_angle_r:["Knee",40],hip_flexion_r:["Hip flexion",0],ankle_angle_r:["Ankle",0],elbow_flex_r:["Elbow",0]},r:.0036}};
+async function models(){if(D)return;D=await(await fetch(at$("data/models.json"))).json();
+ const f=new T.Matrix4();G.mods=new T.Group();scene.add(G.mods);
+ G.cord=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,7,1),new T.MeshStandardMaterial({color:lin(0xc8413a),roughness:.55}),620);G.cord.frustumCulled=false;G.cord.count=0;scene.add(G.cord);
+ for(const k in D){const d=D[k];d.m={};
+  for(const j in d.joints){const s=d.joints[j];s.P=Float32Array.from(new Int16Array(b16(s.p)),v=>v/1e4);s.Q=Float32Array.from(new Int16Array(b16(s.q)),v=>v/32767);s.L=Float32Array.from(new Int16Array(b16(s.l)),v=>v/1e4)}
+  (d.meshes||[]).forEach(m=>{const q=new Uint16Array(b16(m.v)),p=new Float32Array(q.length);for(let i=0;i<q.length;i++)p[i]=m.lo[i%3]+q[i]/65535*(m.hi[i%3]-m.lo[i%3]);const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(p,3));g.setIndex(new T.BufferAttribute(new Uint16Array(b16(m.f)),1));g.computeVertexNormals();const o=new T.Mesh(g,G.mat);o.visible=false;G.mods.add(o);d.m[m.body]=o});
+  if(!d.meshes)d.bodies.forEach(b=>d.m[b]=G.bones[b])}}
+function model(){const d=D[cfg.model],s=d.joints[cfg.joint],f=Math.max(0,Math.min(1,(cfg.val-s.lo)/(s.hi-s.lo)))*(s.n-1),k=Math.min(s.n-2,Math.floor(f)),t=f-k,n=d.bodies.length,a=new T.Quaternion(),b=new T.Quaternion(),v=new T.Vector3(),w=new T.Vector3();
+ for(const m in D)if(D[m].meshes)Object.values(D[m].m).forEach(o=>o.visible=m===cfg.model);W.bodies.forEach(x=>G.bones[x].visible=!d.meshes);
+ d.bodies.forEach((x,i)=>{const o=d.m[x];if(!o)return;const p=(k*n+i)*3,q=(k*n+i)*4,P=s.P,Q=s.Q,e=n*3,g=n*4;o.scale.set(1,1,1);o.position.set(P[p]+(P[p+e]-P[p])*t,P[p+1]+(P[p+e+1]-P[p+1])*t,P[p+2]+(P[p+e+2]-P[p+2])*t);a.set(Q[q],Q[q+1],Q[q+2],Q[q+3]);b.set(Q[q+g],Q[q+g+1],Q[q+g+2],Q[q+g+3]);o.quaternion.copy(a.slerp(b,t))});
+ let c=0,o=0;if(cfg.layers.muscles){const N=d.points.reduce((x,y)=>x+y,0);d.points.forEach(m=>{for(let i=0;i<m-1;i++){at(s.L,N,k,k+1,t,o+i,v);at(s.L,N,k,k+1,t,o+i+1,w);seg(G.cord,c++,v,w,MODEL[cfg.model].r)}o+=m})}done(G.cord,c)}
+/* target and distance, so that the bones of the model fill the picture */
+function frame(){const d=D[cfg.model],B=new T.Box3();model();d.bodies.forEach(x=>{const o=d.m[x];if(!o||x===MODEL[cfg.model].skip)return;o.updateMatrixWorld();B.expandByObject(o)});if(d.m.ground){B.expandByObject(d.m.ground)}const c=B.getCenter(new T.Vector3()),z=B.getSize(new T.Vector3());cfg.target=[c.x,c.y+z.y*.035,c.z];cfg.dist=z.y*2.3;cfg.need=Math.max(z.x,z.z)/z.y*1.1}
 /* one picture */
 function draw(){
  const L=cfg.layers,w=W.walk,a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();hide();G.mat.transparent=!!cfg.ghost;G.mat.opacity=cfg.ghost||1;G.mat.depthWrite=!cfg.ghost;W.bodies.forEach(n=>G.bones[n].visible=L.bones!==false&&!(cfg.noarms&&ARM.test(n)));
@@ -1411,6 +1436,7 @@ function draw(){
  }else if(cfg.set==="stand"){pose(W.stand,0);let x=0,y=0,z=0,o=0;W.walk.names.forEach((n,i)=>{const lm=LAND.test(n),ce=CENT.test(n),tr=!lm&&!ce;if(cfg.only&&!cfg.only(n))return;a.fromArray(W.stand.measured[i]);if(L.meas&&!(ce&&L.nocentre))dot(G.meas,x++,a,cfg.pick===n?.021:cfg.r||.0135);if(L.model){b.fromArray(W.stand[L.rough&&tr?"rough":"model"][i]);if(tr)dot(G.open,o++,b,cfg.r||.0125);else dot(G.model,y++,b,cfg.r||.0125);if(L.err)seg(G.err,z++,a,b,.0028)}});done(G.meas,x);done(G.model,y);done(G.open,o);done(G.err,z)}
  else if(cfg.set==="morph"){const z=cfg.z??1,A=W.generic,B=W.scaled,n=W.bodies.length;pose(A,0,z);W.bodies.forEach((name,i)=>{const o=G.bones[name];for(const[k,ax]of[[0,"x"],[1,"y"],[2,"z"]])o.position[ax]=A.P[i*3+k]+(B.P[i*3+k]-A.P[i*3+k])*z})}
  else if(cfg.set==="generic"){pose(W.generic,0,0);let x=0,y=0;W.walk.names.forEach((n,i)=>{a.fromArray(W.generic.model[i]);if(LAND.test(n)||CENT.test(n))dot(G.model,x++,a,cfg.pick===n?.022:.0155);else dot(G.open,y++,a,cfg.pick===n?.022:.0125)});done(G.model,x);done(G.open,y)}
+ else if(cfg.set==="models")model();
  else if(cfg.set==="sweep"){const s=W.sweep[cfg.joint];pose(s,Math.min(s.n-1.001,Math.max(0,(cfg.val-s.lo)/(s.hi-s.lo)*(s.n-1))))}
  else if(cfg.set==="axes")axes(u*w.n);
  rd.render(scene,cam);sides();axisNames()}
@@ -1437,7 +1463,7 @@ const S={
  hero:{set:"walk",dist:4.15,target:[0,.9,0],shift:.21,up:.085,need:.56,layers:{meas:true,model:true,bones:true,force:true,muscles:true,right:true},cam:"three",speed:.42},
  axes:{set:"axes",bare:true,dist:5.5,target:[.3,.86,-.2],need:1.25,cam:"axes",layers:{}},
  markers:{set:"stand",sides:true,dist:3.72,target:[0,.9,0],cam:"three",ghost:.3,layers:{meas:true},only:n=>!CENT.test(n),pickable:1,views:["front","left","side","back"]},
- joints:{set:"sweep",joint:"knee_angle_r",val:0,dist:3.7,cam:"three",layers:{},views:["side","front"]},
+ models:{set:"models",cam:"three",layers:{muscles:true},bare:true,views:["side","front","back"]},
  generic:{set:"generic",sides:true,dist:3.3,target:[0,.84,0],cam:"three",ghost:.45,layers:{},pickable:1,views:["front","left","side","back"]},
  scale:{set:"morph",z:1,dist:3.7,cam:"front",layers:{},views:["front","left","side"]},
  stand:{set:"stand",dist:.95,target:[0,.5,0],cam:"front",need:.42,sidey:.31,r:.0072,noarms:true,sides:true,layers:{meas:true,model:true,err:true},only:n=>LAND.test(n)||CENT.test(n),views:["front","left","side","back"]},
@@ -1450,7 +1476,7 @@ let turn=0,slide=null;
 V3.mount=async(host,name)=>{
  const s=host.classList.contains("sbox")?host:host.querySelector(".sbox");if(!s||box===s||!S[name])return;const my=++turn;
  s.querySelectorAll(".sui,.sinfo,.sviews,.fail").forEach(n=>n.remove());
- try{await load()}catch(e){s.append(el("div",{class:"fail",text:"The 3D view cannot be shown in this browser. The text and the charts work without it."}));return}
+ try{await load();if(name==="models")await models()}catch(e){s.append(el("div",{class:"fail",text:"The 3D view cannot be shown in this browser. The text and the charts work without it."}));return}
  if(my!==turn||!s.isConnected||!s.clientWidth)return;s.querySelectorAll(".sui,.sinfo,.sviews,.fail").forEach(n=>n.remove());tools();if(box)io.unobserve(box);box=s;visible=true;io.observe(s);s.prepend(rd.domElement);cfg=Object.assign({},S[name],{layers:Object.assign({},S[name].layers)});G.name=name;near=1;W.bodies.forEach(n=>G.bones[n].material=cfg.tint&&!LEG.test(n)?G.matD:G.mat);if(cfg.set==="walk"){if(slide)Stride.l.delete(slide);slide=null;if(name==="hero")u=0;else Stride.set(u=.15,"view");A.go=0}spin=null;ctl.maxPolarAngle=Math.PI*.56;
  const info=el("div",{class:"sinfo","aria-live":"off"});bar=el("div",{class:"sui"});ui=null;
  if(cfg.set==="walk"&&name!=="hero"){playing=!still.matches;const p=btn("Pause",()=>{playing=!playing;ui()}),r=el("input",{type:"range",min:0,max:100,step:.5,value:u*100,"aria-label":"Point of the stride in percent"}),pc=el("output",{class:"spc",text:Math.round(u*100)+"% of the stride"});r.oninput=()=>{Stride.set(+r.value/100,"slider")};ui=()=>{p.textContent=playing?"Pause":"Play"};ui();const f=v=>{if(!r.isConnected){Stride.l.delete(f);return}if(v!=null&&document.activeElement!==r||playing)r.value=v*100;if(v!=null)pc.textContent=Math.round(v*100)%100+"% of the stride"};slide=f;Stride.l.add(f);bar.append(p,r,pc)}
@@ -1458,8 +1484,11 @@ V3.mount=async(host,name)=>{
  if(name==="axes"){Object.assign(A,{s:0,goal:0,walk:false,go:0});u=.16;info.setAttribute("aria-live","polite");let said="";
   cfg.tell=()=>{const s=A.s,t=s<=0?"<b>File read without a change</b><br>The person lies on the back.":s<1?"<b>Quarter turn about x</b><br>The person stands up.":s<2?"<b>Quarter turn about y</b><br>The person turns to face along x.":"<b>Axes turned</b><br>The person stands along y and faces along x.";if(t!==said)info.innerHTML=said=t};cfg.tell();
   bar.append(btn("Walk",b=>{A.walk=!A.walk;b.textContent=A.walk?"Pause":"Walk"}),btn("Turn the axes",b=>{A.goal=A.goal?0:2;b.textContent=A.goal?"Back to the raw file":"Turn the axes"}))}
- if(name==="joints"){const J={hip_flexion_r:"Hip flexion",hip_adduction_r:"Hip adduction",hip_rotation_r:"Hip rotation",knee_angle_r:"Knee",ankle_angle_r:"Ankle",pelvis_tilt:"Pelvis"},r=el("input",{type:"range",step:1,"aria-label":"Angle in degrees"}),set=k=>{cfg.joint=k;const q=W.sweep[k];r.min=q.lo;r.max=q.hi;r.value=cfg.val=k==="knee_angle_r"?55:0;say()},say=()=>{info.innerHTML=`<code style="color:#fff">${cfg.joint}</code><br><b style="font-size:30px;font-stretch:120%">${fmt(+r.value)}°</b>`;cfg.val=+r.value;dirty=true};r.oninput=say;
-  Object.keys(J).forEach(k=>{const b=btn(J[k],b=>{bar.querySelectorAll(".sbtn").forEach(x=>x.setAttribute("aria-pressed",x===b));set(k)},k==="knee_angle_r");bar.append(b)});bar.append(r);set("knee_angle_r")}
+ if(name==="models"){const tabs=[...host.closest(".stage").querySelectorAll(".mtab")],txt=[...host.closest(".stage").querySelectorAll(".mtxt")],r=el("input",{type:"range",step:1,"aria-label":"Angle in degrees"}),js=el("div",{class:"sjoints"});let wide=false;const
+  say=()=>{cfg.val=+r.value;info.innerHTML=`<code style="color:#fff">${cfg.joint}</code><br><b style="font-size:30px;font-stretch:120%">${fmt(cfg.val)}°</b>`;dirty=true},
+  joint=k=>{const s=D[cfg.model].joints[k];cfg.joint=k;r.min=s.lo;r.max=s.hi;r.value=MODEL[cfg.model].j[k][1];js.querySelectorAll(".sbtn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.j===k));say();const[,,far,up]=MODEL[cfg.model].j[k],was=wide;wide=!!far;if(far||was){frame();if(far){cfg.dist*=far;cfg.target[1]+=up}look(cfg.cam)}},
+  pick=k=>{cfg.model=k;tabs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.model===k));txt.forEach(x=>x.hidden=x.dataset.model!==k);js.replaceChildren(...Object.entries(MODEL[k].j).map(([j,[t]])=>{const b=btn(t,()=>joint(j),false);b.dataset.j=j;return b}));joint(Object.keys(MODEL[k].j)[0]);frame();near=1;cfg.cam=MODEL[k].cam||"three"};
+  tabs.forEach(b=>b.onclick=()=>{pick(b.dataset.model);look(cfg.cam,true)});r.oninput=say;bar.append(js,toggle("Muscles","muscles"),r);pick(tabs.find(b=>b.getAttribute("aria-pressed")==="true").dataset.model)}
  if(name==="scale"){const r=el("input",{type:"range",min:0,max:1,step:.01,value:1,"aria-label":"From the average adult to the example person"}),say=()=>{cfg.z=+r.value;info.innerHTML=r.value<.02?"<b>The model as it comes</b>, 75 kg":r.value>.98?"<b>The example person</b>, 84 kg":"on the way";dirty=true};r.oninput=say;bar.append(el("span",{text:"Model"}),r,el("span",{text:"Person"}));say()}
  if(name==="stand"){const Z={Knees:[.95,.5,.42,.31],Pelvis:[1.05,1,.42,.79],Ankles:[.95,.14,.42,0],"Whole body":[3.9,.92,1.02,.05]},zb=Object.keys(Z).map(k=>btn(k,b=>{zb.forEach(x=>x.setAttribute("aria-pressed",x===b));const all=k==="Whole body";cfg.noarms=!all;[cfg.dist,cfg.target,cfg.need,cfg.sidey]=[Z[k][0],[0,Z[k][1],0],Z[k][2],Z[k][3]];near=1;look("front")},k==="Knees"));bar.append(...zb,btn("Tracking markers",b=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);cfg.only=on?null:S.stand.only},false))}
  if(name==="ik")bar.append(toggle("Errors","err"),toggle("Bones","bones"));
@@ -1924,7 +1953,12 @@ in: your research question
 out: a model (.osim) | RajagopalLaiUhlrich2023.osim
 ---
 <p>Choose the model before you record, by the joints and movements that your question is about. A knee that is modelled as a hinge, for example, cannot show knee abduction or adduction (valgus or varus), whatever you record. The {{go:start|first page}} lists the recording and the steps that each question needs. The model also decides which segments need markers. For the example recording we want to know which muscles work when the person walks, and how large the {{t:joint reaction force|knee joint reaction force}} is. This is the force that the femur and the tibia exert on each other. So the model needs the hip, knee and ankle and the muscles of both legs.</p>
-{{stage:joints|The model used in this guide. Move one joint at a time and watch the number.}}
+<figure class="stage" data-scene="models"><div class="mtabs" role="group" aria-label="Model"><button type="button" class="mtab" data-model="arm" aria-pressed="true"><b>Arm</b><span>Arm26</span></button><button type="button" class="mtab" data-model="wrist" aria-pressed="false"><b>Forearm and hand</b><span>Wrist model</span></button><button type="button" class="mtab" data-model="legs" aria-pressed="false"><b>Legs and trunk</b><span>Gait2392</span></button><button type="button" class="mtab" data-model="body" aria-pressed="false"><b>Whole body</b><span>used here</span></button></div><div class="sbox"></div>
+<div class="mtxt" data-model="arm"><p><b>Arm26</b> {{p:holzbaur}}: 6 muscles, one angle at the shoulder and one at the elbow.</p><p><b>Suits:</b> the share of the biceps and the brachialis in the elbow flexion moment.</p><p><b>Does not suit:</b> throwing, because the shoulder cannot abduct or rotate.</p></div>
+<div class="mtxt" data-model="wrist"><p><b>Wrist model</b> {{p:gonzalez}}: 25 muscle paths. The elbow, forearm, wrist, index finger and thumb can move.</p><p><b>Suits:</b> the wrist flexion moment that the muscles can produce at each wrist angle.</p><p><b>Does not suit:</b> joint moments of a recorded movement, because the segments in this file have no mass.</p></div>
+<div class="mtxt" data-model="legs"><p><b>Gait2392</b> {{p:delp90}}: 92 muscles of the legs and the trunk. Pelvis, legs and a rigid trunk, without arms.</p><p><b>Suits:</b> the joint moments and muscle forces of the legs in walking.</p><p><b>Does not suit:</b> the effect of the arm swing on walking, because the model has no arms.</p></div>
+<div class="mtxt" data-model="body"><p><b>RajagopalLaiUhlrich2023</b> {{p:rajagopal}} {{p:uhlrich}}: 80 leg muscles. {{t:torque actuator|Torque actuators}} move the trunk and the arms.</p><p><b>Suits:</b> the knee joint reaction force in walking, the question of this guide.</p><p><b>Does not suit:</b> muscle forces of the arms, because the arms have no muscles.</p></div>
+<figcaption>Four models that come with OpenSim. Choose one and move its joints. The red lines are the muscles. For Gait2392 the sliders of the hip and the ankle cover only a part of the range in the file.</figcaption></figure>
 <table class="nums"><caption>Models that come with OpenSim 4.6 and suit walking</caption>
 <thead><tr><th>Model</th><th>Good for</th><th>Know this</th></tr></thead><tbody>
 <tr><td><code>Gait2354</code>, <code>Gait2392</code></td><td>learning, legs and a rigid trunk</td><td>54 or 92 muscles; the knee angle is negative in flexion</td></tr>
@@ -3309,7 +3343,7 @@ ask: Programs that work together with OpenSim, and where to find help.
 <h3>Not checked</h3>
 <p>Drafts were read by AI readers who played newcomers to OpenSim, a biomechanist, a teacher and a source checker. No test with real learners has been done yet. If something is wrong or unclear, please tell us through {{link:site|tomeryona.com}}.</p>
 <h3>Thanks</h3>
-<p>To the people who share their work: the OpenSim team, Keaton Scherpereel and colleagues for the recordings, Claudiane Fukuchi and colleagues for the comparison data. The bones in the 3D view are OpenSim's own; for the pelvis and one femur we use its finer versions. The leg with markers in {{go:markernumbers|Marker numbers and placement}}, in the 3D view and in the pictures, comes from <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, CC BY 4.0, simplified and recoloured.</p>
+<p>To the people who share their work: the OpenSim team, Keaton Scherpereel and colleagues for the recordings, Claudiane Fukuchi and colleagues for the comparison data. The bones in the 3D view are OpenSim's own; for the pelvis and one femur we use its finer versions. In {{s:1}} the model Arm26 is adapted from work of Kate Holzbaur, CC BY 3.0, and all four models were simplified for the view. The leg with markers in {{go:markernumbers|Marker numbers and placement}}, in the 3D view and in the pictures, comes from <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, CC BY 4.0, simplified and recoloured.</p>
 
 ===== FILE page/content/fig-angledef.svg.html =====
 <figure class="chart wide"><svg viewBox="0 0 820 270" role="img" aria-label="Two drawings of a bent leg from the side. Left: the same hip and ankle with two different knee centres give two different angles. Right: the same leg read from two different zero positions gives 20 and 11 degrees.">
@@ -5000,6 +5034,24 @@ Surface EMG, if you compute muscle forces
    "Kainz H, Carty CP, Maine S, Walsh HPJ, Lloyd DG, Modenese L (2017). Effects of hip joint centre mislocation on gait kinematics of children with cerebral palsy calculated using patient-specific direct and inverse kinematic models. Gait & Posture.",
    "10.1016/j.gaitpost.2017.06.002",
    "Markers and pelvis"
+  ],
+  "holzbaur": [
+   "Holzbaur 2005",
+   "Holzbaur KRS, Murray WM, Delp SL (2005). A model of the upper extremity for simulating musculoskeletal surgery and analyzing neuromuscular control. Annals of Biomedical Engineering.",
+   "10.1007/s10439-005-3320-7",
+   "Models"
+  ],
+  "gonzalez": [
+   "Gonzalez 1997",
+   "Gonzalez RV, Buchanan TS, Delp SL (1997). How muscle architecture and moment arms affect wrist flexion-extension moments. Journal of Biomechanics.",
+   "10.1016/S0021-9290(97)00015-8",
+   "Models"
+  ],
+  "delp90": [
+   "Delp 1990",
+   "Delp SL, Loan JP, Hoy MG, Zajac FE, Topp EL, Rosen JM (1990). An interactive graphics-based model of the lower extremity to study orthopaedic surgical procedures. IEEE Transactions on Biomedical Engineering.",
+   "10.1109/10.102791",
+   "Models"
   ]
  },
  "links": {
@@ -6868,6 +6920,97 @@ out['sweep'] = sweep
 out['meshes'] = json.load(open('/home/claude/new/meshes.json'))
 json.dump(out, open('/home/claude/build/site/data/view.json', 'w'), separators=(',', ':'))
 import os; print('view.json', os.path.getsize('/home/claude/build/site/data/view.json'), 'path points', sum(top), 'period', period, 'toe-off', out['walk']['off'], 'stored shift', out['walk']['stored_shift'])
+
+===== FILE science/export_models.py =====
+"""Data for the figure of step 1: four models that come with OpenSim, one joint moved at a time.
+python export_models.py OPENSIM_MODELS_FOLDER OUT.json   (folder: github.com/opensim-org/opensim-models, with Models and Geometry)"""
+import sys, os, json, base64, re
+import numpy as np, opensim as osim, fast_simplification as fs
+osim.Logger.setLevelString('off'); R, OUT = sys.argv[1:3]
+b64 = lambda a, t='<i2': base64.b64encode(np.asarray(a, t).tobytes()).decode()
+vec = lambda v: [v.get(i) for i in range(3)]
+MODELS = dict(
+    arm=('Arm26/arm26.osim', .14, dict(r_elbow_flex=(0, 130), r_shoulder_elev=(-90, 180)), dict(r_elbow_flex=20)),
+    wrist=('WristModel/wrist.osim', .5, dict(flexion=(-70, 70), deviation=(-25, 35), pro_sup=(-90, 90), MCP2_flex=(-10, 90)), {}),
+    legs=('Gait2392_Simbody/gait2392_thelen2003muscle.osim', .22, dict(knee_angle_r=(-120, 10), hip_flexion_r=(-30, 120), ankle_angle_r=(-40, 30)), {}),
+    body=('Rajagopal/RajagopalLaiUhlrich2023.osim', 0, dict(knee_angle_r=(0, 140), hip_flexion_r=(-30, 120), ankle_angle_r=(-50, 50), elbow_flex_r=(0, 150)), {}))
+
+def vtp(path):
+    s = open(path).read()
+    def arr(tag, name=None):
+        block = re.search(rf'<{tag}>(.*?)</{tag}>', s, re.S).group(1)
+        m = re.search((rf'<DataArray[^>]*Name="{name}"[^>]*>' if name else r'<DataArray[^>]*>') + r'(.*?)</DataArray>', block, re.S)
+        return np.array(m.group(1).split(), float)
+    P = arr('Points').reshape(-1, 3); c = arr('Polys', 'connectivity').astype(int); o = arr('Polys', 'offsets').astype(int); F = []; a = 0
+    for b in o:
+        F += [(c[a], c[i], c[i + 1]) for i in range(a + 1, b - 1)]; a = b
+    return P, np.array(F)
+
+def weld(P, F):
+    U, inv = np.unique(np.round(P, 5), axis=0, return_inverse=True); F = inv.ravel()[F]
+    return U, F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+
+def bones(model, state, keep):
+    parts = {}
+    for c in model.getComponentsList():
+        if c.getConcreteClassName() != 'Mesh': continue
+        m = osim.Mesh.safeDownCast(c); f = m.get_mesh_file(); path = next((os.path.join(R, d, f) for d in ('Geometry', 'Models/Rajagopal/Geometry') if os.path.exists(os.path.join(R, d, f))), None)
+        if not path: print('   no drawing', f); continue
+        if 'treadmill' in f: continue
+        fr = m.getFrame(); X = fr.findTransformInBaseFrame(); base = fr.findBaseFrame().getName(); P, F = vtp(path)
+        M = X.R().asMat33(); M = np.array([[M.get(i, j) for j in range(3)] for i in range(3)])
+        P = (P * vec(m.get_scale_factors())) @ M.T + vec(X.p()); P, F = weld(P, F)
+        goal = max(60, int(len(F) * keep))
+        if goal < len(F): P, F = fs.simplify(P.astype('f4'), F.astype('i4'), target_count=goal, agg=2)
+        q = parts.setdefault(base, [[], [], 0]); q[0].append(P); q[1].append(F + q[2]); q[2] += len(P)
+    return {b: (np.vstack(p), np.vstack(f)) for b, (p, f, _) in parts.items()}
+
+def fill(path, n):                                          # the same line with n points: new ones go in the middle of its longest piece
+    p = [np.array(x) for x in path]
+    while len(p) < n:
+        i = int(np.argmax([np.linalg.norm(p[k + 1] - p[k]) for k in range(len(p) - 1)])); p.insert(i + 1, (p[i] + p[i + 1]) / 2)
+    return p
+
+def muscle_path(m, s):
+    pp = m.getGeometryPath().getCurrentPath(s); out = []
+    for i in range(pp.getSize()):
+        x = pp.get(i); w = osim.PathWrapPoint.safeDownCast(x); out.append(vec(x.getLocationInGround(s)))
+        if w and w.getWrapLength(s) > 0:                    # the curved part, bent round the wrap object
+            a = w.getWrapPath(s); k = a.getSize(); X = w.getParentFrame().getTransformInGround(s)
+            if k > 2: out[-1:] = [vec(X.shiftFrameStationToBase(a.get(j))) for j in sorted({0, k // 3, 2 * k // 3, k - 1})]
+    return out
+
+res = {}
+for key, (file, keep, joints, rest) in MODELS.items():
+    model = osim.Model(f'{R}/Models/{file}'); state = model.initSystem(); C = model.getCoordinateSet()
+    for n, v in rest.items(): C.get(n).setDefaultValue(np.radians(v))
+    state = model.initSystem(); model.assemble(state); model.realizePosition(state)
+    B = bones(model, state, keep) if key != 'body' else {b: None for b in json.load(open('/home/claude/build/site/data/view.json'))['bodies']}
+    names = [b for b in B if b != 'ground']; mus = [m for m in model.getMuscles()]; o = dict(bodies=names, muscles=[m.getName() for m in mus], joints={})
+    if key != 'body':
+        o['meshes'] = []
+        for b, (P, F) in B.items():
+            lo, hi = P.min(0), P.max(0); assert len(P) < 65536
+            o['meshes'].append(dict(body=b, lo=np.round(lo, 5).tolist(), hi=np.round(hi, 5).tolist(), v=b64(np.round((P - lo) / np.maximum(hi - lo, 1e-9) * 65535), '<u2'), f=b64(F, '<u2')))
+    o['muscle_bodies'] = None; raw = {}
+    for j, (lo, hi) in joints.items():
+        n = round((hi - lo) / 7.5) + 1; T, L = [], []; state = model.initSystem()
+        for v in np.linspace(lo, hi, n):
+            C.get(j).setValue(state, float(np.radians(v)), False); model.assemble(state); model.realizePosition(state); got = np.degrees(C.get(j).getValue(state))
+            if abs(got - v) > .2: print('   ', key, j, 'asked', round(v, 1), 'got', round(got, 1))
+            fr = []
+            for b in names:
+                X = model.getBodySet().get(b).getTransformInGround(state); q = X.R().convertRotationToQuaternion(); fr.append(vec(X.p()) + [q.get(1), q.get(2), q.get(3), q.get(0)])
+            T.append(fr); L.append([muscle_path(m, state) for m in mus])
+        raw[j] = (lo, hi, np.array(T), L)
+    top = [max(len(L[k][i]) for _, _, _, L in raw.values() for k in range(len(L))) for i in range(len(mus))]; o['points'] = top
+    for j, (lo, hi, T, L) in raw.items():
+        Q = T[:, :, 3:]
+        for k in range(1, len(Q)): Q[k][(Q[k] * Q[k - 1]).sum(1) < 0] *= -1
+        o['joints'][j] = dict(lo=lo, hi=hi, n=len(T), p=b64(np.round(T[:, :, :3] * 1e4)), q=b64(np.round(Q * 32767)), l=b64(np.round(np.array([[p for i, m in enumerate(f) for p in fill(m, top[i])] for f in L]) * 1e4)))
+    lengths = [np.linalg.norm(np.diff(np.array(x), axis=0), axis=1).sum() for x in L[0]]
+    res[key] = o; print(key, 'bones', len(names), 'faces', sum(len(F[1]) for F in B.values() if F), 'muscles', len(mus), 'path points', sum(top), 'bytes', len(json.dumps(o)))
+json.dump(res, open(OUT, 'w'), separators=(',', ':')); print(os.path.getsize(OUT))
 
 ===== FILE science/extra.py =====
 """Numbers that the text quotes and that run_example.py does not print: timing by force, residuals by plate, a knee centre further back, EMG timing.
