@@ -1,0 +1,142 @@
+www.tomeryona.com, the homepage
+
+What comes from others, and under which license
+The same notices, with those for the tools themselves, are on the pages of KineFigure (kinefigure/licences.txt)
+and of the jiu-jitsu scenes (jiu-jitsu-biomechanics/).
+
+
+1. The people and most of their movements (home/crowd_a.*.js, crowd_b.*.js, atlas.*.webp, lifter.*.webp, st_*.webp)
+   Microsoft Rocketbox Avatar Library, https://github.com/microsoft/Microsoft-Rocketbox
+   Copyright (c) 2020 Microsoft
+   Used: 16 avatars (Male_Adult_01, 04, 06, 08, 12 and 16, Business_Male_06, Sports_Male_04, Female_Adult_01, 02, 03,
+   08 and 17, Sports_Female_02, Male_Child_02, Female_Child_01) and the library's movements for walking, running,
+   standing, sitting, waving, clapping, talking, taking a photo and typing on a phone.
+   Changed for this page: each avatar was reduced to a small mesh with 22 bones; the pictures on the bodies were made
+   smaller, graded in color and put together in one picture; the lifter has bare feet. The movements were cut and
+   made to repeat.
+
+   MIT License
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+
+2. The other movements of the people (in the same files)
+   The data used in this project was obtained from mocap.cs.cmu.edu.
+   The database was created with funding from NSF EIA-0196217.
+   Carnegie Mellon University Graphics Lab Motion Capture Database, subject_trial: cartwheel 49_08, leap 49_04,
+   jump 16_03, dribbling a ball 06_02, ballet 05_06, jumping jacks 22_16, squats 22_14, hops 49_02,
+   Charleston 93_03, kazatsky 90_30, salsa 60_01 and 61_01.
+   Changed for this page: fitted to the 22 bones of the avatars, cut and made to repeat.
+
+
+3. The skeleton inside the people on the walkway (home/crowd_b.*.js)
+   Rajagopal A, Dembia CL, DeMers MS, Delp DD, Hicks JL, Delp SL. Full-body musculoskeletal model for
+   muscle-driven simulation of human gait. IEEE Trans Biomed Eng 2016;63(10):2068-2079. doi:10.1109/TBME.2016.2586891
+   Copyright (c) 2015 Stanford University
+   Changed for this page: as in KineFigure (coarse shapes made smoother, inner walls removed), then made coarser and
+   fitted to the people who are shown with it.
+
+   MIT License
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+   documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+   to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+   the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+   THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+   CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+   IN THE SOFTWARE.
+
+
+4. The shapes of the leg muscles on the walkway
+   BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution 4.0 International
+   https://creativecommons.org/licenses/by/4.0/, https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+   Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical
+   concepts. Nucleic Acids Res 2009;37:D782-D785. doi:10.1093/nar/gkn613
+   Version 4.0. Used: 34 muscles and the Achilles tendon of the right leg; the left leg is their mirror image. The
+   iliotibial tract and the patellar tendon are not from the atlas, they are drawn by the page.
+   Changed for this page: every bone of the atlas was fitted to the same bone of the Rajagopal model (stretched, turned and
+   moved), and the muscles were moved with the bones that they lie on. The surfaces were made smoother and got triangles of
+   even size; coordinates are stored with 16 bits. Six thin or flat muscles were moved outwards by 1 to 2 mm, so that
+   coarse surfaces do not cut through each other. The quadriceps tendon was cut at the kneecap. On the page the shapes
+   follow the muscle paths of the model.
+   For the homepage the shapes were made coarser.
+
+
+5. The walk on the walkway
+   From example3DWalking in OpenSim, https://github.com/opensim-org/opensim-core, Apache License, Version 2.0
+   Data and model: Rajagopal et al. 2016 (see 1), with changes after Lai AKM, Arnold AS, Wakeling JM. Ann Biomed Eng
+   2017;45:2762-2774, and Uhlrich SD, Jackson RW, Seth A, Kolesar JA, Delp SL. Sci Rep 2022;12:9842.
+   Changed for this page: joint angles, muscle activations, muscle forces and joint moments were calculated again
+   with OpenSim 4.6. Ground force and EMG were cut to 0.6 to 2.2 s and thinned to 500 values per second; markers
+   were cut to the same time.
+
+
+6. The squat, the kick and the hop on the walkway
+   From the AddBiomechanics dataset, core dataset 1.0, https://addbiomechanics.org/download_data.html
+   Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+   Werling K, Kaneda J, Tan A, et al. AddBiomechanics dataset: capturing the physics of human motion at scale. ECCV
+   2024. doi:10.1007/978-3-031-73223-2_27
+   Squats: subject 3, trial squats1, recorded by Uhlrich SD, Falisse A, Kidzinski L, et al. OpenCap: human movement
+   dynamics from smartphone videos. PLoS Comput Biol 2023;19(10):e1011462. doi:10.1371/journal.pcbi.1011462
+   Kick: subject 6, trial soccerkick_2; hop: subject 6, trial hopping_1, segment 1; both recorded by Han X, Senderling B,
+   To S, Kumar D, Whiting E, Saito J. GroundLink: a dataset unifying human body movement and ground reaction dynamics.
+   SIGGRAPH Asia 2023 Conference Papers. doi:10.1145/3610548.3618247
+   The model in these files is the Rajagopal model (see 1), scaled to each person by AddBiomechanics.
+   Changed for this page: joint angles, ground force and its moment were filtered with a second-order Butterworth filter
+   forwards and backwards (squats 6 Hz, kick and hop 10 Hz) and thinned; the times were cut and start at zero. Joint
+   moments and muscle activations were calculated from them with OpenSim 4.6 (inverse dynamics and static
+   optimization). The force left over at the pelvis was at most 4.8 % (squats), 7.0 % (kick) and 6.6 % (hop) of the
+   largest ground force, the moment left over at most 20, 79 and 96 N m.
+
+
+7. The emu on the walkway
+   Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+   van Bijlert PA. Supplementary data, models, and code for "Scaling contact force parameters across body
+   size". Zenodo 2026. doi:10.5281/zenodo.20730121. Model Dromaius_model_v4_intermed with its bone shapes,
+   and one periodic solution of the parameter sweep. The model comes from Van Bijlert PA, Van Soest AJ, Schulp AS,
+   Bates KT. Muscle-controlled physics simulations of bird locomotion resolve the grounded running paradox.
+   Sci Adv 2024;10(39):eado0936. doi:10.1126/sciadv.ado0936
+   This is a computer simulation, not a recorded bird.
+   Changed for this page: comments were removed from the model, numbers were shortened to seven digits, the bone
+   shapes were made coarser and stored with 16 bits.
+
+
+8. The skeletons in the jiu-jitsu scene
+   Adapted from BodyParts3D, (c) The Database Center for Life Science, licensed under
+   CC Attribution-Share Alike 2.1 Japan, https://creativecommons.org/licenses/by-sa/2.1/jp/
+   The adapted skeletons are shared under the same license, as on the jiu-jitsu page.
+   The two bodies of each scene were reconstructed from one photo with SAM 3D Body and SAM 3 (Meta, SAM License)
+   and MoGe-2 (Microsoft, MIT).
+   Changed for the homepage: bodies and skeletons were made coarser.
+
+
+9. The letters: Mona Sans (fonts/MonaSans-wdth-wght.woff2)
+   Copyright 2022 The Mona Sans Project Authors, https://github.com/github/mona-sans
+   SIL Open Font License, Version 1.1: fonts/MonaSans-OFL.txt. The complete, unmodified variable font.
+
+
+Made for this page, not from others: the drawing program, the two lifts (joint angles measured in one lifter),
+the toys (models from this site's Boltwood pages; BRIO Builder is a toy by BRIO, which did not make or approve them),
+the ball, the mat, the suitcase, the talk scene and the ground.
