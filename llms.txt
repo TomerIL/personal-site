@@ -88,7 +88,7 @@ KineFigure is a free web page by Tomer Yona that opens OpenSim files (.osim mode
 
 ## About
 
-- [Home](https://www.tomeryona.com/): postdoctoral researcher at Maastricht University; PhD in Biomedical Engineering (Technion); licensed physiotherapist. Work spans IMU, EMG, PPG and accelerometry, from single-patient assessments to 10,000-participant cohorts.
+- [Home](https://www.tomeryona.com/): postdoctoral researcher at Maastricht University; PhD in Biomedical Engineering (Technion); licensed physiotherapist. Work spans IMU, EMG, PPG and accelerometry, from single-patient assessments to ~10,000-participant cohorts.
 - [Reading notes](https://www.tomeryona.com/reading-notes-1.html)
 - [LinkedIn](https://www.linkedin.com/in/tomerpt/)
 - [Google Scholar](https://scholar.google.com/citations?user=PSc2gH4AAAAJ)
